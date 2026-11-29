@@ -4537,19 +4537,93 @@ document.getElementById("srkrAlertPublishToggle")
 function renderGoFan() {
     if (!featurePanelBody) return;
 
-    const locations = [
-        ["main-gate", "Main Gate"],
-        ["admin", "Administration"],
-        ["library", "Library"],
-        ["canteen", "Canteen"],
-        ["dispensary", "Dispensary"],
-        ["gym", "Gym"],
-        ["srujana-vatika", "Srujana Vatika"]
+    /*
+     * GO FAN destinations come from campusLocations.
+     * Only blocks and places are listed, not individual
+     * classrooms or labs.
+     */
+    const GO_FAN_EXCLUDED_IDS = new Set([
+        "n-block-classrooms",
+        "f-112-strength-of-materials",
+        "f-113-fluid-mechanics",
+        "area-under-construction"
+    ]);
+
+    const GO_FAN_CATEGORY_ORDER = [
+        "Academic",
+        "Administration",
+        "Campus Facilities",
+        "Food & Refreshments",
+        "Sports & Recreation",
+        "Student Activities",
+        "Research & Development",
+        "Campus Services",
+        "Campus Entrance",
+        "Campus Landmark",
+        "Parking & Transport"
     ];
 
-    const options = locations.map(([id, name]) =>
-        `<option value="${id}">${escapeHTML(name)}</option>`
-    ).join("");
+    const GO_FAN_CATEGORY_LABELS = {
+        "Academic": "🏛️ Academic Blocks & Learning",
+        "Administration": "🏢 Administration",
+        "Campus Facilities": "🏫 Campus Facilities",
+        "Food & Refreshments": "🍽️ Food & Refreshments",
+        "Sports & Recreation": "🏸 Sports & Recreation",
+        "Student Activities": "🎓 Student Activities",
+        "Research & Development": "🔬 Research & Development",
+        "Campus Services": "🛠️ Campus Services",
+        "Campus Entrance": "🚪 Campus Entrances",
+        "Campus Landmark": "📍 Campus Landmarks",
+        "Parking & Transport": "🅿️ Parking & Transport"
+    };
+
+    const goFanGroups = {};
+
+    if (
+        typeof campusLocations !== "undefined" &&
+        campusLocations
+    ) {
+        Object.entries(campusLocations).forEach(([id, loc]) => {
+            if (!loc || !loc.name) return;
+            if (GO_FAN_EXCLUDED_IDS.has(id)) return;
+
+            // Skip ids with spaces/emoji so the backend never receives odd values.
+            if (!/^[a-z0-9-]+$/.test(id)) return;
+
+            const category = loc.category || "Campus Facilities";
+
+            if (!goFanGroups[category]) goFanGroups[category] = [];
+            goFanGroups[category].push({ id, name: loc.name });
+        });
+    }
+
+    const goFanCategories = [
+        ...GO_FAN_CATEGORY_ORDER,
+        ...Object.keys(goFanGroups).filter(
+            c => !GO_FAN_CATEGORY_ORDER.includes(c)
+        )
+    ];
+
+    const options = goFanCategories
+        .filter(category => goFanGroups[category]?.length)
+        .map(category => {
+            const items = goFanGroups[category]
+                .sort((a, b) =>
+                    a.name.localeCompare(b.name, undefined, {
+                        numeric: true,
+                        sensitivity: "base"
+                    })
+                )
+                .map(item =>
+                    `<option value="${escapeHTML(item.id)}">${escapeHTML(item.name)}</option>`
+                )
+                .join("");
+
+            return `<optgroup label="${escapeHTML(
+                GO_FAN_CATEGORY_LABELS[category] || category
+            )}">${items}</optgroup>`;
+        })
+        .join("");
 
     featurePanelBody.innerHTML = `
         <div class="srkr-feature-card srkr-go-fan">
@@ -4699,7 +4773,23 @@ function formatGoFanFileSize(bytes) {
             "go-fan", { body }
         );
 
-        if (error) throw error;
+        if (error) {
+            let detail = error.message;
+
+            try {
+                const response = error.context;
+
+                if (response && typeof response.json === "function") {
+                    const json = await response.json();
+                    detail = json?.message || json?.error || detail;
+                }
+            } catch (readError) {
+                /* keep the default message */
+            }
+
+            throw new Error(detail);
+        }
+
         if (!data || data.ok !== true) {
             throw new Error(data?.message || "Request failed.");
         }
@@ -4768,6 +4858,10 @@ function formatGoFanFileSize(bytes) {
             payload.append("photo", image.files[0]);
             payload.append("caption", caption.value.trim());
             payload.append("location_id", location.value);
+            payload.append(
+                "location_name",
+                location.options[location.selectedIndex].text
+            );
 
             await callFunction(payload);
 
