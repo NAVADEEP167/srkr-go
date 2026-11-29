@@ -4579,6 +4579,12 @@ function renderGoFan() {
 
     const goFanGroups = {};
 
+    // Keep legacy campus IDs backend-safe without dropping real destinations.
+    const GO_FAN_LOCATION_ID_OVERRIDES = {
+        "🛕Vinayaka and Anjanaya swami-temple":
+            "vinayaka-and-anjanaya-swami-temple"
+    };
+
     if (
         typeof campusLocations !== "undefined" &&
         campusLocations
@@ -4587,13 +4593,18 @@ function renderGoFan() {
             if (!loc || !loc.name) return;
             if (GO_FAN_EXCLUDED_IDS.has(id)) return;
 
-            // Skip ids with spaces/emoji so the backend never receives odd values.
-            if (!/^[a-z0-9-]+$/.test(id)) return;
+            const destinationId = GO_FAN_LOCATION_ID_OVERRIDES[id] || id;
+
+            // The Edge Function accepts lowercase letters, digits and hyphens.
+            if (!/^[a-z0-9-]{2,60}$/.test(destinationId)) return;
 
             const category = loc.category || "Campus Facilities";
 
             if (!goFanGroups[category]) goFanGroups[category] = [];
-            goFanGroups[category].push({ id, name: loc.name });
+            goFanGroups[category].push({
+                id: destinationId,
+                name: loc.name
+            });
         });
     }
 
