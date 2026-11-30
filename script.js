@@ -20143,76 +20143,76 @@ function createF1MarkerIcon() {
                 >
                     <defs>
                         <linearGradient id="srkrF1Body" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0" stop-color="#22389a"/>
-                            <stop offset=".5" stop-color="#0b1a52"/>
-                            <stop offset="1" stop-color="#22389a"/>
+                            <stop offset="0" stop-color="#ff2a36"/>
+                            <stop offset=".5" stop-color="#c8001a"/>
+                            <stop offset="1" stop-color="#ff2a36"/>
                         </linearGradient>
                     </defs>
 
-                    <!-- Front wing: navy plane, yellow flap, red endplates -->
-                    <path d="M3 10 H53 V15 L48 18 H8 L3 15 Z" fill="#0b1a52"/>
-                    <rect x="17" y="10" width="22" height="7" rx="1" fill="#ffc20e"/>
-                    <rect x="1.5" y="6" width="3.5" height="14" rx="1.2" fill="#e8002d"/>
-                    <rect x="51" y="6" width="3.5" height="14" rx="1.2" fill="#e8002d"/>
+                    <!-- Front wing: black plane, gold flap, red endplates -->
+                    <path d="M3 10 H53 V15 L48 18 H8 L3 15 Z" fill="#111"/>
+                    <rect x="17" y="10" width="22" height="7" rx="1" fill="#d4af37"/>
+                    <rect x="1.5" y="6" width="3.5" height="14" rx="1.2" fill="#e10600"/>
+                    <rect x="51" y="6" width="3.5" height="14" rx="1.2" fill="#e10600"/>
 
                     <!-- Front suspension arms -->
                     <path d="M23 31 L16 29 M33 31 L40 29 M23 38 L16 38 M33 38 L40 38"
                           stroke="#2a2a2a" stroke-width="1.3" stroke-linecap="round"/>
 
-                    <!-- Front tyres -->
+                    <!-- Front tyres (gold marks) -->
                     <rect x="4.5" y="22" width="11.5" height="23" rx="3.2" fill="#0e0e0e"/>
                     <rect x="40" y="22" width="11.5" height="23" rx="3.2" fill="#0e0e0e"/>
                     <rect x="6.5" y="25" width="2" height="17" rx="1" fill="#3a3a3a"/>
                     <rect x="47.5" y="25" width="2" height="17" rx="1" fill="#3a3a3a"/>
-                    <rect x="9" y="30" width="3.5" height="7" rx="1" fill="#e8002d"/>
-                    <rect x="43.5" y="30" width="3.5" height="7" rx="1" fill="#e8002d"/>
+                    <rect x="9" y="30" width="3.5" height="7" rx="1" fill="#d4af37"/>
+                    <rect x="43.5" y="30" width="3.5" height="7" rx="1" fill="#d4af37"/>
 
                     <!-- Rear tyres -->
                     <rect x="2.5" y="74" width="13.5" height="27" rx="3.6" fill="#0e0e0e"/>
                     <rect x="40" y="74" width="13.5" height="27" rx="3.6" fill="#0e0e0e"/>
                     <rect x="4.8" y="78" width="2.2" height="19" rx="1" fill="#3a3a3a"/>
                     <rect x="49" y="78" width="2.2" height="19" rx="1" fill="#3a3a3a"/>
-                    <rect x="9.5" y="84" width="3.8" height="8" rx="1" fill="#e8002d"/>
-                    <rect x="42.7" y="84" width="3.8" height="8" rx="1" fill="#e8002d"/>
+                    <rect x="9.5" y="84" width="3.8" height="8" rx="1" fill="#d4af37"/>
+                    <rect x="42.7" y="84" width="3.8" height="8" rx="1" fill="#d4af37"/>
                     <path d="M16 87 H21 M35 87 H40" stroke="#2a2a2a" stroke-width="2"/>
 
-                    <!-- Rear wing: navy plane, red flap, yellow endplates -->
+                    <!-- Rear wing: black plane, red flap, gold endplates -->
                     <rect x="25" y="90" width="6" height="11" fill="#222"/>
-                    <rect x="9.5" y="100" width="37" height="7" rx="1.6" fill="#0b1a52"/>
-                    <rect x="14" y="101.5" width="28" height="3.5" rx="1" fill="#e8002d"/>
-                    <rect x="8" y="96" width="3.5" height="14" rx="1.2" fill="#ffc20e"/>
-                    <rect x="44.5" y="96" width="3.5" height="14" rx="1.2" fill="#ffc20e"/>
+                    <rect x="9.5" y="100" width="37" height="7" rx="1.6" fill="#111"/>
+                    <rect x="14" y="101.5" width="28" height="3.5" rx="1" fill="#e10600"/>
+                    <rect x="8" y="96" width="3.5" height="14" rx="1.2" fill="#d4af37"/>
+                    <rect x="44.5" y="96" width="3.5" height="14" rx="1.2" fill="#d4af37"/>
 
-                    <!-- Nose + body + sidepods (navy) -->
+                    <!-- Nose + body + sidepods (red) -->
                     <path d="M24 16 Q28 5 32 16 L33.5 40 H22.5 Z" fill="url(#srkrF1Body)"/>
                     <path d="M22.5 40 H33.5 L37 52 Q43 58 41.5 74 L38.5 91 H17.5 L14.5 74 Q13 58 19 52 Z"
                           fill="url(#srkrF1Body)"/>
 
-                    <!-- Yellow nose tip -->
-                    <path d="M25.2 12 Q28 6 30.8 12 L31.4 17 H24.6 Z" fill="#ffc20e"/>
+                    <!-- Gold nose tip -->
+                    <path d="M25.2 12 Q28 6 30.8 12 L31.4 17 H24.6 Z" fill="#d4af37"/>
 
-                    <!-- Red sidepod stripes -->
-                    <path d="M16.5 66 L14.5 74 L17.5 91 H20 L18.5 74 Z" fill="#e8002d"/>
-                    <path d="M39.5 66 L41.5 74 L38.5 91 H36 L37.5 74 Z" fill="#e8002d"/>
+                    <!-- Black sidepod stripes -->
+                    <path d="M16.5 66 L14.5 74 L17.5 91 H20 L18.5 74 Z" fill="#111"/>
+                    <path d="M39.5 66 L41.5 74 L38.5 91 H36 L37.5 74 Z" fill="#111"/>
 
-                    <!-- Centre stripe (yellow) -->
-                    <rect x="27" y="17" width="2" height="73" fill="#ffc20e" opacity=".9"/>
+                    <!-- Centre stripe (gold) -->
+                    <rect x="27" y="17" width="2" height="73" fill="#d4af37" opacity=".95"/>
 
                     <!-- Sidepod inlets -->
-                    <path d="M18.5 54 Q22 51.5 24 56 L23 63 Q19 63 17.5 59 Z" fill="#070d26"/>
-                    <path d="M37.5 54 Q34 51.5 32 56 L33 63 Q37 63 38.5 59 Z" fill="#070d26"/>
+                    <path d="M18.5 54 Q22 51.5 24 56 L23 63 Q19 63 17.5 59 Z" fill="#1a0206"/>
+                    <path d="M37.5 54 Q34 51.5 32 56 L33 63 Q37 63 38.5 59 Z" fill="#1a0206"/>
 
                     <!-- Cockpit, helmet, halo -->
-                    <ellipse cx="28" cy="58" rx="5.6" ry="8.2" fill="#070d26"/>
-                    <circle cx="28" cy="60.5" r="3.3" fill="#ffc20e"/>
-                    <path d="M26 59.8 H30" stroke="#e8002d" stroke-width="1.2"/>
+                    <ellipse cx="28" cy="58" rx="5.6" ry="8.2" fill="#1a0206"/>
+                    <circle cx="28" cy="60.5" r="3.3" fill="#d4af37"/>
+                    <path d="M26 59.8 H30" stroke="#111" stroke-width="1.2"/>
                     <path d="M23.2 55.5 Q28 49 32.8 55.5" stroke="#9a9a9a"
                           stroke-width="1.7" fill="none" stroke-linecap="round"/>
                     <path d="M28 51.5 V56" stroke="#9a9a9a" stroke-width="1.4"/>
 
-                    <!-- Airbox / engine cover -->
-                    <path d="M25 67 H31 L32 90 H24 Z" fill="#e8002d"/>
-                    <rect x="27" y="68" width="2" height="20" fill="#ffc20e" opacity=".9"/>
+                    <!-- Airbox / engine cover (black with gold stripe) -->
+                    <path d="M25 67 H31 L32 90 H24 Z" fill="#111"/>
+                    <rect x="27" y="68" width="2" height="20" fill="#d4af37" opacity=".95"/>
                 </svg>
             </div>
         `,
