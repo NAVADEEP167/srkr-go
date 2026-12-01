@@ -5113,9 +5113,15 @@ card.append(captionText, place, fileSize);
                         return true;
         } catch (error) {
             console.error("GO FAN host queue:", error);
+
+            // Preserve the server's rate-limit warning and lockout message.
+            // The backend remains authoritative; this is display-only.
             hostStatus.textContent =
-                "Could not open queue. Verify host password and backend.";
-                            return false;
+                error instanceof Error && error.message.trim()
+                    ? error.message.trim()
+                    : "Could not open queue. Verify host password and backend.";
+
+            return false;
         }
     }
 
