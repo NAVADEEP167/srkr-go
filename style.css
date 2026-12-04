@@ -2403,3 +2403,74 @@ html body .srkr-go-fan-delete {
     border-color: var(--danger);
     background: transparent;
 }
+/* =========================================================
+   20. FLAGSHIP MAP + POLISH
+========================================================= */
+
+/* Buildings coloured by category */
+.srkr-building {
+  --b: #f472b6;
+  stroke: var(--b);
+  fill: var(--b);
+  stroke-width: 2;
+  stroke-opacity: .9;
+  fill-opacity: .34;
+  cursor: pointer;
+  transition: fill-opacity .2s, stroke-width .2s;
+}
+.srkr-building:hover { fill-opacity: .6; stroke-width: 3; }
+.srkr-building--academic { --b: #6366f1; }
+.srkr-building--administration { --b: #f59e0b; }
+.srkr-building--campus-facilities { --b: #14b8a6; }
+.srkr-building--food-refreshments { --b: #f97316; }
+.srkr-building--sports-recreation { --b: #22c55e; }
+.srkr-building--parking-transport { --b: #64748b; }
+.srkr-building--campus-entrance,
+.srkr-building--campus-landmark { --b: #a855f7; }
+.srkr-building--construction { --b: #eab308; stroke-dasharray: 6 5; fill-opacity: .22; }
+
+/* Campus boundary + glowing route, both follow the theme accent */
+.srkr-campus-boundary {
+  stroke: var(--accent); fill: var(--accent);
+  stroke-width: 2; stroke-dasharray: 7 7;
+  stroke-opacity: .7; fill-opacity: .03;
+}
+.srkr-route-line {
+  stroke: var(--accent); stroke-width: 6; stroke-opacity: .95;
+  filter: drop-shadow(0 0 6px var(--accent));
+}
+
+/* Dark map in dark mode */
+html[data-theme="dark"] .map-container,
+html[data-theme="dark"] .map-container .leaflet-container { background: #1a2227; }
+html[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6);
+}
+.leaflet-tile-pane { transition: filter .4s; }
+
+/* Elements that had no styling */
+.srkr-popup-close {
+  width: 36px; height: 36px; flex: 0 0 36px;
+  display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--edge); border-radius: 10px;
+  background: var(--solid-2); color: var(--text);
+  font-size: 22px; line-height: 1;
+}
+.srkr-popup-close:hover { border-color: var(--accent); }
+
+.px-toggle {
+  display: flex; width: fit-content; margin: 14px auto 0;
+  padding: 7px 12px; border: 1px solid var(--edge); border-radius: 999px;
+  background: var(--glass-card); color: var(--muted);
+  font: inherit; font-size: 11px; font-weight: 600;
+}
+.px-toggle:hover { color: var(--text); border-color: var(--accent); }
+
+.srkr-voice-toggle {
+  flex: 0 0 40px; width: 40px; height: 40px;
+  display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--edge); border-radius: 12px;
+  background: var(--glass-card); color: var(--text); font-size: 18px;
+}
+.srkr-voice-toggle[aria-pressed="false"] { opacity: .55; }
+.srkr-navigation-top .srkr-voice-toggle { margin-left: auto; }

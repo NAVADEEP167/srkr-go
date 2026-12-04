@@ -167,6 +167,11 @@ html[data-theme="light"] .search-box {
 })();
 </script>
 
+    <link rel="manifest" href="./manifest.webmanifest">
+    <meta name="theme-color" content="#0E1417">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="SRKR Go">
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 </head>
 
 
@@ -1753,6 +1758,9 @@ window.SRKRDeveloperModal = {
         document.documentElement.dataset.theme =
             isLight ? "light" : "dark";
 
+        document.querySelector('meta[name="theme-color"]')
+            ?.setAttribute("content", isLight ? "#E9EEF0" : "#0E1417");
+
         pullString.setAttribute("aria-pressed", String(isLight));
 
         pullString.setAttribute(
@@ -1798,5 +1806,7 @@ window.SRKRDeveloperModal = {
 })();
 </script>
 
+    <script src="./srkr-voice-guidance.js"></script>
+    <script src="./pwa-register.js"></script>
 </body>
 </html>

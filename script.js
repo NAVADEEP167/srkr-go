@@ -5704,7 +5704,26 @@ let destinationConfirmationCountdownOverlay = null;
 const NAV_TURN_TRIGGER_DISTANCE = 18;
 const NAV_STRAIGHT_ANGLE = 25;
 const NAV_TURN_ANGLE = 35;
+srkrNavigationStop.addEventListener("click", function () {
+    srkrNavigationStop.textContent = "🛑 Stop Navigation";
+    srkrNavigationStop.setAttribute("aria-label", "Stop navigation");
 
+    navigationPending = false;
+    navigationInstructions = [];
+    currentNavigationInstruction = 0;
+
+    clearDestinationConfirmationCountdown();
+
+    const overlay = document.getElementById("srkrDestinationConfirmation");
+    if (overlay) overlay.remove();
+
+    destinationConfirmationPending = false;
+
+    if (destinationConfirmationRetryTimer !== null) {
+        clearTimeout(destinationConfirmationRetryTimer);
+        destinationConfirmationRetryTimer = null;
+    }
+});
 /* =========================================================
    15d. TURN INSTRUCTION DISPLAY
 ========================================================= */
@@ -19224,10 +19243,9 @@ if (
         routeLayer =
             L.polyline(
                 fullPath,
-                {
-                    color: "#4f46e5",
-                    weight: 5,
-                    opacity: 0.85,
+                                {
+                    className: "srkr-route-line",
+                    weight: 6,
                     lineCap: "round",
                     lineJoin: "round"
                 }
@@ -20832,14 +20850,18 @@ if (!userLocationMarker) {
 
             lastRerouteTime = now;
 
-            buildLiveRoute(
-    destinationId,
-    {
-        fitMap: false,
-        force: true,
-        liveReroute: true
-    }
-);
+                    const routeBuilt = buildLiveRoute(
+            destinationId,
+            { fitMap: false, force: true, liveReroute: true }
+        );
+
+        if (routeBuilt) {
+            navigationCameraUserInteracted = false;
+            enableNavigationCameraFollow(true);
+            hideNavigationRecenterControl();
+        }
+
+        return;
 
         }
 
@@ -21203,7 +21225,7 @@ function drawCampusOverlays() {
     if (campusOverlaysDrawn) return;
     campusOverlaysDrawn = true;
 
-    L.polygon(campusBoundary, { color: "#4f46e5", weight: 2, fillColor: "#818cf8", fillOpacity: 0.035, interactive: false }).addTo(map);
+        L.polygon(campusBoundary, { className: "srkr-campus-boundary", weight: 2, interactive: false }).addTo(map);
 
     Object.entries(campusLocations).forEach(([id, location]) => drawCampusLocation(id, location));
 document.dispatchEvent(
@@ -21245,8 +21267,14 @@ function drawCampusLocation(id, location) {
     }
 
     if (location.type === "area") {
+                const categorySlug = String(location.category || "campus")
+            .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
         const polygon = L.polygon(location.corners, {
-            color: "#f9a8d4",fillColor: "#fce7f3",fillOpacity: 0.55,weight: 2,opacity: 0.85
+            className:
+                "srkr-building srkr-building--" + categorySlug +
+                (location.showConstructionLabel ? " srkr-building--construction" : ""),
+            weight: 2
         }).addTo(map);
 
         let extra = "";
@@ -32756,14 +32784,18 @@ function openSrkrFanPhotoPopup(destinationName) {
                 renderSrkrFanPopupPhoto();
             });
 
-        document.addEventListener("keydown", event => {
-            if (
-                event.key === "Escape" &&
-                modal.classList.contains("is-open")
-            ) {
-                closeSrkrFanPhotoPopup();
-            }
-        });
+        document.addEventListener("keydown", function (event) {
+    const el = document.activeElement;
+    const typing = el && (
+        /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) ||
+        el.isContentEditable
+    );
+
+    if (event.key === "/" && !typing) {
+        event.preventDefault();
+        if (searchInput) searchInput.focus();
+    }
+});
     }
 
     document.getElementById("srkrFanPopupTitle").textContent =

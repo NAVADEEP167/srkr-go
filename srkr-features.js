@@ -4885,10 +4885,10 @@ function formatGoFanFileSize(bytes) {
             previewUrl = null;
             preview.removeAttribute("src");
             previewWrap.hidden = true;
-        } catch (error) {
+                        } catch (error) {
             console.error("GO FAN upload:", error);
             status.textContent =
-                "Upload failed. Check the Edge Function logs.";
+                error.message || "Upload failed. Please try again.";
         } finally {
             busy = false;
             updateSubmit();
@@ -5065,7 +5065,8 @@ card.append(captionText, place, fileSize);
                         await loadGallery();
                     } catch (error) {
                         console.error("GO FAN review:", error);
-                        hostStatus.textContent =
+                                                hostStatus.textContent =
+                            (error && error.message) ||
                             "Review failed. Check backend logs.";
                         buttons.forEach(button => button.disabled = false);
                     }
