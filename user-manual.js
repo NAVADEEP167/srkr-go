@@ -160,6 +160,232 @@ window.SRKRManual = {
     close: closeManual
 };
         /* =====================================================
+           MANUAL UPGRADES
+           progress · search · current section · Try it · install
+        ===================================================== */
+
+        (function setupManualUpgrades() {
+
+            const dialog = panel.querySelector(".srkr-manual-panel");
+            const progress = document.getElementById("srkrManualProgress");
+            const search = document.getElementById("srkrManualSearch");
+
+            const navLinks = Array.from(
+                panel.querySelectorAll('.srkr-manual-nav a[href^="#"]')
+            );
+            const sections = Array.from(
+                panel.querySelectorAll(".srkr-manual-section")
+            );
+            const items = Array.from(
+                panel.querySelectorAll(
+                    ".srkr-manual-steps li, .srkr-manual-tips li, " +
+                    ".srkr-manual-feature-list article, .srkr-manual-faq details"
+                )
+            );
+
+            /* ---------- progress + current section ---------- */
+
+            function updateProgress() {
+                if (!progress) return;
+                const max = content.scrollHeight - content.clientHeight;
+                progress.style.width =
+                    (max > 0
+                        ? Math.min(100, (content.scrollTop / max) * 100)
+                        : 0) + "%";
+            }
+
+            function updateCurrent() {
+                const line = content.getBoundingClientRect().top + 60;
+                let current = null;
+
+                sections.forEach(function (section) {
+                    if (
+                        !section.classList.contains("is-filtered") &&
+                        section.getBoundingClientRect().top <= line
+                    ) {
+                        current = section.id;
+                    }
+                });
+
+                navLinks.forEach(function (link) {
+                    link.classList.toggle(
+                        "is-current",
+                        link.getAttribute("href") === "#" + current
+                    );
+                });
+            }
+
+            content.addEventListener("scroll", function () {
+                updateProgress();
+                updateCurrent();
+            }, { passive: true });
+
+            /* ---------- search ---------- */
+
+            const empty = document.createElement("div");
+            empty.className = "srkr-manual-empty is-filtered";
+            empty.textContent =
+                "No match. Try another word, like location, water or offline.";
+            content.appendChild(empty);
+
+            function runSearch() {
+                const query = (search ? search.value : "")
+                    .trim()
+                    .toLowerCase();
+
+                items.forEach(function (item) {
+                    const hit = !query ||
+                        item.textContent.toLowerCase().includes(query);
+
+                    item.classList.toggle("is-filtered", !hit);
+
+                    if (hit && query && item.tagName === "DETAILS") {
+                        item.open = true;
+                    }
+                });
+
+                let anyVisible = false;
+
+                sections.forEach(function (section) {
+                    let show = true;
+
+                    if (query) {
+                        const inner = items.filter(function (item) {
+                            return section.contains(item);
+                        });
+
+                        show = inner.length
+                            ? inner.some(function (item) {
+                                return !item.classList.contains("is-filtered");
+                            })
+                            : section.textContent.toLowerCase().includes(query);
+                    }
+
+                    section.classList.toggle("is-filtered", !show);
+                    if (show) anyVisible = true;
+                });
+
+                empty.classList.toggle("is-filtered", anyVisible || !query);
+                updateCurrent();
+            }
+
+            if (search) {
+                search.addEventListener("input", runSearch);
+
+                // Escape clears the search first, then closes the manual.
+                search.addEventListener("keydown", function (event) {
+                    if (event.key === "Escape" && search.value) {
+                        event.stopPropagation();
+                        search.value = "";
+                        runSearch();
+                    }
+                });
+            }
+
+            /* ---------- "Try it" buttons ---------- */
+
+            panel.addEventListener("click", function (event) {
+                const button = event.target.closest("[data-manual-try]");
+                if (!button) return;
+
+                const action = button.dataset.manualTry;
+                closeManual();
+
+                if (action.indexOf("feature:") === 0) {
+                    if (window.SRKRFeatures) {
+                        window.SRKRFeatures.open(action.slice(8));
+                    }
+                } else if (action === "quick-facilities") {
+                    if (typeof window.openQuickFacilities === "function") {
+                        window.openQuickFacilities();
+                    }
+                } else if (action === "faculty") {
+                    const b = document.querySelector(".faculty-finder-button");
+                    if (b) b.click();
+                } else if (action === "voice-search") {
+                    const s = document.getElementById("destinationSearch");
+                    const v = document.getElementById("voiceSearchButton");
+                    if (s) s.focus();
+                    if (v) v.click();
+                } else if (action === "lamp") {
+                    const l = document.getElementById("srkrThemeToggle");
+                    if (l) l.click();
+                } else if (action === "feedback") {
+                    const f = document.querySelector(".srkr-feedback-trigger");
+                    if (f) f.click();
+                }
+            });
+
+            /* ---------- install button ---------- */
+
+            const installBtn = document.getElementById("srkrManualInstallBtn");
+            const installNote = document.getElementById("srkrManualInstallNote");
+            let deferredInstall = null;
+
+            const standalone =
+                window.matchMedia("(display-mode: standalone)").matches ||
+                window.navigator.standalone === true;
+
+            function paintInstall() {
+                if (!installBtn || !installNote) return;
+
+                if (standalone) {
+                    installBtn.hidden = true;
+                    installNote.textContent = "✓ You're using the installed app.";
+                    return;
+                }
+
+                installBtn.hidden = !deferredInstall;
+            }
+
+            window.addEventListener("beforeinstallprompt", function (event) {
+                event.preventDefault();
+                deferredInstall = event;
+                paintInstall();
+            });
+
+            window.addEventListener("appinstalled", function () {
+                deferredInstall = null;
+                paintInstall();
+                if (installNote) installNote.textContent = "✓ Installed!";
+            });
+
+            if (installBtn) {
+                installBtn.addEventListener("click", async function () {
+                    if (!deferredInstall) return;
+
+                    deferredInstall.prompt();
+
+                    try { await deferredInstall.userChoice; } catch (e) {}
+
+                    deferredInstall = null;
+                    paintInstall();
+                });
+            }
+
+            paintInstall();
+
+            /* ---------- reset every time the manual opens ---------- */
+
+            document.addEventListener("srkr:popup-opened", function (event) {
+                if (!event.detail || event.detail.popupId !== "manual") return;
+
+                // Hide "Try it" buttons while the intro is still showing.
+                if (dialog) {
+                    dialog.classList.toggle(
+                        "is-intro",
+                        !!document.getElementById("srkrWelcome")
+                    );
+                }
+
+                if (search) search.value = "";
+                runSearch();
+                updateProgress();
+                updateCurrent();
+            });
+
+        })();
+        /* =====================================================
            PARALLAX BACKGROUND
            Decorative only. Sits behind the manual content.
         ===================================================== */
