@@ -2474,3 +2474,51 @@ html[data-theme="dark"] .leaflet-tile-pane {
 }
 .srkr-voice-toggle[aria-pressed="false"] { opacity: .55; }
 .srkr-navigation-top .srkr-voice-toggle { margin-left: auto; }
+.srkr-manual-content,
+.srkr-feedback-panel,
+.srkr-feedback-view,
+.srkr-host-reply-panel,
+.srkr-feature-panel,
+.faculty-panel {
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.srkr-manual-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
+}
+.srkr-manual-header,
+.srkr-manual-progress,
+.srkr-manual-searchbar,
+.srkr-manual-nav,
+.srkr-manual-footer { flex: 0 0 auto; }
+.srkr-manual-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+html body .srkr-feedback-overlay {
+  touch-action: auto;
+  overflow: hidden;
+}
+html body .srkr-feedback-panel {
+  display: block !important;
+  max-height: calc(100dvh - 24px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  touch-action: pan-y !important;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+html body .srkr-feedback-view,
+html body .srkr-feedback-view.active {
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+html body .srkr-feedback-view:not(.active) {
+  display: none !important;
+}

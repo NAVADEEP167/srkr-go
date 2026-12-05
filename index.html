@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -507,24 +507,28 @@ html[data-theme="light"] .search-box {
 
         <!-- SECTION NAVIGATION -->
 
-        <nav
-            class="srkr-manual-nav"
-            aria-label="User manual sections"
-        >
+<div class="srkr-manual-progress" aria-hidden="true">
+    <span id="srkrManualProgress"></span>
+</div>
 
-            <a href="#srkrManualNavigation">
-                Navigation
-            </a>
+<div class="srkr-manual-searchbar">
+    <input
+        type="search"
+        id="srkrManualSearch"
+        placeholder="Search the manual… (try water, offline, voice)"
+        autocomplete="off"
+        aria-label="Search the user manual"
+    >
+</div>
 
-            <a href="#srkrManualFeatures">
-                Features
-            </a>
-
-            <a href="#srkrManualLocation">
-                Location tips
-            </a>
-
-        </nav>
+<nav class="srkr-manual-nav" aria-label="User manual sections">
+    <a href="#srkrManualNew">What's new</a>
+    <a href="#srkrManualNavigation">Navigation</a>
+    <a href="#srkrManualFeatures">Features</a>
+    <a href="#srkrManualLocation">Location tips</a>
+    <a href="#srkrManualInstall">Install</a>
+    <a href="#srkrManualHelp">Help</a>
+</nav>
 
 
         <!-- MANUAL CONTENT -->
@@ -534,7 +538,21 @@ html[data-theme="light"] .search-box {
             id="srkrManualContent"
             tabindex="0"
         >
-
+<section class="srkr-manual-section" id="srkrManualNew">
+    <div class="srkr-manual-section-title">
+        <span class="srkr-manual-section-icon">✨</span>
+        <div>
+            <h3>What's new</h3>
+            <p>Latest upgrades to SRKR Go.</p>
+        </div>
+    </div>
+    <ul class="srkr-manual-tips srkr-manual-new">
+        <li><strong>Voice guidance.</strong> Turns are spoken while you navigate. Use the 🔊 button on the navigation card to mute.</li>
+        <li><strong>Colour-coded map.</strong> Academic, administration, sports, food and parking areas each have their own colour.</li>
+        <li><strong>Install the app.</strong> Add SRKR Go to your home screen. See the Install section.</li>
+        <li><strong>Search this manual.</strong> Use the search box above to jump to any topic.</li>
+    </ul>
+</section>
             <!-- SECTION 1 -->
 
             <section
@@ -610,152 +628,78 @@ html[data-theme="light"] .search-box {
 
             <!-- SECTION 2 -->
 
-            <section
-                class="srkr-manual-section"
-                id="srkrManualFeatures"
-            >
+            <section class="srkr-manual-section" id="srkrManualFeatures">
+    <div class="srkr-manual-section-title">
+        <span class="srkr-manual-section-icon">✨</span>
+        <div>
+            <h3>2. Explore SRKR Go features</h3>
+            <p>Open the <b>Tools</b> tab at the bottom of the screen.</p>
+        </div>
+    </div>
 
-                <div class="srkr-manual-section-title">
+    <div class="srkr-manual-feature-list">
 
-                    <span class="srkr-manual-section-icon">
-                        ✨
-                    </span>
+        <article><span>📍</span><div><h4>What's Near Me</h4>
+            <p>Places around you. Needs GPS confirmation inside campus.</p>
+            <button type="button" class="srkr-manual-try" data-manual-try="feature:near-me">Try it</button></div></article>
 
-                    <div>
-                        <h3>2. Explore SRKR Go features</h3>
-                        <p>
-                            Open a feature from the feature
-                            launcher below the map.
-                        </p>
-                    </div>
+        <article><span>🧭</span><div><h4>Explore Campus</h4>
+            <p>Browse places by category and start navigation.</p>
+            <button type="button" class="srkr-manual-try" data-manual-try="feature:explore-campus">Try it</button></div></article>
 
-                </div>
+        <article><span>🏢</span><div><h4>Block Info</h4>
+            <p>Floors, rooms and facilities of each block. You can also tap a building on the map.</p>
+            <button type="button" class="srkr-manual-try" data-manual-try="feature:block-info">Try it</button></div></article>
 
+        <article><span>🔎</span><div><h4>Find Classroom</h4>
+            <p>Search a room, lab or office and get the block it belongs to.</p>
+            <button type="button" class="srkr-manual-try" data-manual-try="feature:find-classroom">Try it</button></div></article>
 
-                <div class="srkr-manual-feature-list">
-                    
+        <article><span>🎓</span><div><h4>Freshers Mode</h4>
+            <p>One-tap routes to the places new students need first.</p>
+            <button type="button" class="srkr-manual-try" data-manual-try="feature:freshers">Try it</button></div></article>
 
-                    <article>
-                        <span>📍</span>
+        <article><span>⭐</span><div><h4>Favorites</h4>
+            <p>Save places from Explore Campus and reach them quickly.</p>
+            <button type="button" class="srkr-manual-try" data-manual-try="feature:favorites">Try it</button></div></article>
 
-                        <div>
-                            <h4>What's Near Me</h4>
-                            <p>
-                                Find useful places around your
-                                current location. Location access
-                                and confirmation that you are
-                                inside the campus are required
-                                to show nearby results.
-                            </p>
-                        </div>
-                    </article>
+        <article><span>🕘</span><div><h4>Recent</h4>
+            <p>Your last destinations, ready to navigate again.</p>
+            <button type="button" class="srkr-manual-try" data-manual-try="feature:recent">Try it</button></div></article>
 
+        <article><span>🚧</span><div><h4>Campus Alerts</h4>
+            <p>Temporary notices such as closures and events.</p>
+            <button type="button" class="srkr-manual-try" data-manual-try="feature:alerts">Try it</button></div></article>
 
-                    <article>
-                        <span>🧭</span>
+        <article><span>📸</span><div><h4>GO FAN</h4>
+            <p>Share a campus photo. It appears after host approval.</p>
+            <button type="button" class="srkr-manual-try" data-manual-try="feature:go-fan">Try it</button></div></article>
 
-                        <div>
-                            <h4>Explore Campus</h4>
-                            <p>
-                                Browse campus places by category
-                                and discover locations.
-                            </p>
-                        </div>
-                    </article>
+        <article><span>⚡</span><div><h4>Quick Facilities</h4>
+            <p>Finds the nearest water refill, boys or girls washroom, canteen, library, parking or first aid, then starts the route.</p>
+            <button type="button" class="srkr-manual-try" data-manual-try="quick-facilities">Try it</button></div></article>
 
+        <article><span>👨‍🏫</span><div><h4>Find Faculty</h4>
+            <p>Search by name, department or block. This shows the faculty block, not a live personal location.</p>
+            <button type="button" class="srkr-manual-try" data-manual-try="faculty">Try it</button></div></article>
 
-                    <article>
-                        <span>🏢</span>
+        <article><span>🎙️</span><div><h4>Voice &amp; smart search</h4>
+            <p>Say or type things like "take me to the library" or "where is the AICTE lab". You can also search labs inside blocks, such as DBMS.</p>
+            <button type="button" class="srkr-manual-try" data-manual-try="voice-search">Try it</button></div></article>
 
-                        <div>
-                            <h4>Block Info</h4>
-                            <p>
-                                View available information
-                                about campus blocks.
-                            </p>
-                        </div>
-                    </article>
+        <article><span>🔊</span><div><h4>Voice guidance</h4>
+            <p>Turns are spoken and your phone vibrates near a turn. Use the 🔊 button on the navigation card to mute.</p></div></article>
 
+        <article><span>🌗</span><div><h4>Light &amp; dark mode</h4>
+            <p>Pull the lamp string at the top of the page.</p>
+            <button type="button" class="srkr-manual-try" data-manual-try="lamp">Try it</button></div></article>
 
-                    <article>
-                        <span>🔎</span>
+        <article><span>💬</span><div><h4>Help Improve SRKR Go</h4>
+            <p>Report wrong information, facility problems or ideas, and see what others reported.</p>
+            <button type="button" class="srkr-manual-try" data-manual-try="feedback">Try it</button></div></article>
 
-                        <div>
-                            <h4>Find Classroom</h4>
-                            <p>
-                                Search for classrooms and rooms
-                                in the campus directory.
-                            </p>
-                        </div>
-                    </article>
-
-
-                    <article>
-                        <span>🎓</span>
-
-                        <div>
-                            <h4>Freshers Mode</h4>
-                            <p>
-                                Use the starter guide to find
-                                places that new students
-                                commonly need.
-                            </p>
-                        </div>
-                    </article>
-
-
-                    <article>
-                        <span>⭐</span>
-
-                        <div>
-                            <h4>Favorites</h4>
-                            <p>
-                                Keep frequently used places handy.
-                            </p>
-                        </div>
-                    </article>
-
-
-                    <article>
-                        <span>🕘</span>
-
-                        <div>
-                            <h4>Recent</h4>
-                            <p>
-                                Quickly return to destinations
-                                you have navigated to recently.
-                            </p>
-                        </div>
-                    </article>
-
-
-                    <article>
-                        <span>🚧</span>
-
-                        <div>
-                            <h4>Campus Alerts</h4>
-                            <p>
-                                Check important temporary
-                                campus information.
-                            </p>
-                        </div>
-                    </article>
-
-
-                    <article>
-                        <span>📸</span>
-
-                        <div>
-                            <h4>GO FAN</h4>
-                            <p>
-                                Share your SRKR campus moments.
-                            </p>
-                        </div>
-                    </article>
-
-                </div>
-
-            </section>
+    </div>
+</section>
 
 
             <!-- SECTION 3 -->
@@ -810,9 +754,49 @@ html[data-theme="light"] .search-box {
                 </ul>
 
             </section>
-
+<section class="srkr-manual-section" id="srkrManualInstall">
+    <div class="srkr-manual-section-title">
+        <span class="srkr-manual-section-icon">📲</span>
+        <div>
+            <h3>4. Install SRKR Go</h3>
+            <p>Use it like a normal app.</p>
         </div>
+    </div>
+    <ul class="srkr-manual-tips">
+        <li><strong>Android (Chrome).</strong> Tap the install button below, or ⋮ → Install app.</li>
+        <li><strong>iPhone (Safari).</strong> Tap Share → Add to Home Screen.</li>
+        <li><strong>Laptop (Chrome or Edge).</strong> Click the install icon in the address bar.</li>
+    </ul>
+    <button type="button" id="srkrManualInstallBtn" class="srkr-manual-try" hidden>Install SRKR Go</button>
+    <p id="srkrManualInstallNote" class="srkr-manual-install-note"></p>
+</section>
 
+<section class="srkr-manual-section" id="srkrManualHelp">
+    <div class="srkr-manual-section-title">
+        <span class="srkr-manual-section-icon">🛟</span>
+        <div>
+            <h3>5. Help &amp; troubleshooting</h3>
+            <p>Quick fixes for common problems.</p>
+        </div>
+    </div>
+    <div class="srkr-manual-faq">
+        <details><summary>My location isn't detected</summary>
+            <p>Allow location access, switch on your phone's location, and move to an open area for a few seconds. Indoors, GPS can be weak.</p></details>
+        <details><summary>It says I must be inside campus</summary>
+            <p>Navigation, What's Near Me and Quick Facilities work only after GPS confirms you are inside SRKR. Wait for a better signal, then try again.</p></details>
+        <details><summary>The compass arrow doesn't move</summary>
+            <p>On iPhone, allow motion access when asked. Move your phone in a figure-8 to calibrate it. The arrow also updates once you start walking.</p></details>
+        <details><summary>I can't hear voice guidance</summary>
+            <p>Check that 🔊 on the navigation card isn't muted, turn up the phone volume and switch off silent mode. Tap the page once before starting.</p></details>
+        <details><summary>The map is blank or slow</summary>
+            <p>The map needs internet. If an offline banner appears, reconnect, then pull down on the page to refresh.</p></details>
+        <details><summary>A faculty member shows "Map location pending"</summary>
+            <p>That department's block hasn't been surveyed on the map yet, so Show on Map and Navigate stay disabled.</p></details>
+        <details><summary>I found wrong information</summary>
+            <p>Open Tools → Help Improve SRKR Go and report it. Include the location so it can be fixed.</p></details>
+    </div>
+</section>
+       </div>
 
         <!-- FOOTER -->
 
@@ -1559,7 +1543,27 @@ html[data-theme="light"] .search-box {
     <script
         src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
     </script>
+<script>
+/* Let popups scroll: keep their touches away from pull-to-refresh */
+(function () {
+    var SELECTOR =
+        ".srkr-manual-overlay, .srkr-feedback-overlay, .srkr-host-reply-overlay," +
+        ".srkr-feature-overlay, .faculty-overlay, .quick-facilities-overlay," +
+        ".srkr-fan-destination-overlay, .srkr-location-media-modal," +
+        ".developer-social-overlay, .srkr-checkpoint-overlay";
 
+    function guard(event) {
+        var target = event.target;
+        if (target && target.closest && target.closest(SELECTOR)) {
+            event.stopPropagation();
+        }
+    }
+
+    ["touchstart", "touchmove", "touchend", "touchcancel"].forEach(function (name) {
+        window.addEventListener(name, guard, { capture: true, passive: true });
+    });
+})();
+</script>
     <!-- OUR JAVASCRIPT -->
 
     
