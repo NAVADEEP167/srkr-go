@@ -39,122 +39,6 @@
         href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     >
 <link rel="stylesheet" href="user-manual.css">
-
-<style>
-/* =====================================================
-   SRKR GO — LIGHT GLASS THEME
-   Activated by the hanging lamp
-===================================================== */
-
-html[data-theme="light"] body {
-    background:
-        radial-gradient(circle at 15% 10%, rgba(96,165,250,.12), transparent 30%),
-        radial-gradient(circle at 85% 25%, rgba(14,165,233,.09), transparent 28%),
-        #f3f6fb !important;
-    color: #172033 !important;
-}
-
-/* Header */
-html[data-theme="light"] .college-header {
-    background: rgba(255,255,255,.78) !important;
-    border: 1px solid rgba(15,23,42,.09) !important;
-    box-shadow: 0 12px 35px rgba(15,23,42,.09) !important;
-}
-
-/* Main navigation card */
-html[data-theme="light"] .navigator-card {
-    background: rgba(255,255,255,.82) !important;
-    border: 1px solid rgba(15,23,42,.09) !important;
-    box-shadow: 0 18px 45px rgba(15,23,42,.09) !important;
-    color: #172033 !important;
-}
-
-/* Search */
-html[data-theme="light"] .search-box {
-    background: rgba(255,255,255,.92) !important;
-    border: 1px solid rgba(15,23,42,.13) !important;
-    box-shadow: 0 5px 18px rgba(15,23,42,.045) !important;
-}
-
-html[data-theme="light"] .search-box input,
-html[data-theme="light"] #destinationSearch {
-    color: #172033 !important;
-}
-
-html[data-theme="light"] .search-box input::placeholder,
-html[data-theme="light"] #destinationSearch::placeholder {
-    color: #8792a5 !important;
-}
-
-/* Main headings and labels */
-html[data-theme="light"] .navigator-card h2,
-html[data-theme="light"] .section-label,
-html[data-theme="light"] .header-tagline {
-    color: #25334a !important;
-}
-
-/* Common glass surfaces */
-html[data-theme="light"] .quick-facilities-panel,
-html[data-theme="light"] .quick-safety-panel,
-html[data-theme="light"] .srkr-feedback-panel,
-html[data-theme="light"] .srkr-navigation-panel,
-html[data-theme="light"] .developer-social-card {
-    background: rgba(255,255,255,.96) !important;
-    border: 1px solid rgba(15,23,42,.12) !important;
-    color: #172033 !important;
-    box-shadow: 0 20px 60px rgba(15,23,42,.14) !important;
-}
-
-/* Text inside common panels */
-html[data-theme="light"] .quick-facility-content strong,
-html[data-theme="light"] .quick-safety-panel h2,
-html[data-theme="light"] .srkr-feedback-title,
-html[data-theme="light"] .developer-social-card h2 {
-    color: #172033 !important;
-}
-
-html[data-theme="light"] .quick-facility-content small,
-html[data-theme="light"] .quick-safety-panel p,
-html[data-theme="light"] .srkr-feedback-subtitle,
-html[data-theme="light"] .developer-social-card > p {
-    color: #64748b !important;
-}
-
-/* Map stays clear and unaffected by glass effects */
-html[data-theme="light"] .map-container {
-    background: #e8edf4 !important;
-    filter: none !important;
-    opacity: 1 !important;
-}
-
-/* Footer */
-html[data-theme="light"] .footer-connect {
-    border-color: rgba(15,23,42,.12) !important;
-}
-
-html[data-theme="light"] .footer-connect-label,
-html[data-theme="light"] .footer-social-link {
-    color: #64748b !important;
-}
-
-html[data-theme="light"] .footer-social-link {
-    background: rgba(255,255,255,.65) !important;
-    border-color: rgba(15,23,42,.12) !important;
-}
-
-/* Smooth theme transition */
-html[data-theme="light"] body,
-html[data-theme="light"] .college-header,
-html[data-theme="light"] .navigator-card,
-html[data-theme="light"] .search-box {
-    transition:
-        background 350ms ease,
-        color 350ms ease,
-        border-color 350ms ease,
-        box-shadow 350ms ease;
-}
-
-</style>
 <script>
 (function () {
     try {
@@ -964,27 +848,6 @@ html[data-theme="light"] .search-box {
             </p>
 
         </div>
-
-        <!-- DECORATIVE NAVIGATION SHAPES -->
-        <div
-            class="header-decoration header-decoration-one"
-            aria-hidden="true"
-        ></div>
-
-        <div
-            class="header-decoration header-decoration-two"
-            aria-hidden="true"
-        ></div>
-
-        <div
-            class="header-route-line"
-            aria-hidden="true"
-        >
-            <span></span>
-            <span></span>
-            <span></span>
-        </div>
-
     </div>
 
 </header>
@@ -1543,27 +1406,7 @@ html[data-theme="light"] .search-box {
     <script
         src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
     </script>
-<script>
-/* Let popups scroll: keep their touches away from pull-to-refresh */
-(function () {
-    var SELECTOR =
-        ".srkr-manual-overlay, .srkr-feedback-overlay, .srkr-host-reply-overlay," +
-        ".srkr-feature-overlay, .faculty-overlay, .quick-facilities-overlay," +
-        ".srkr-fan-destination-overlay, .srkr-location-media-modal," +
-        ".developer-social-overlay, .srkr-checkpoint-overlay";
 
-    function guard(event) {
-        var target = event.target;
-        if (target && target.closest && target.closest(SELECTOR)) {
-            event.stopPropagation();
-        }
-    }
-
-    ["touchstart", "touchmove", "touchend", "touchcancel"].forEach(function (name) {
-        window.addEventListener(name, guard, { capture: true, passive: true });
-    });
-})();
-</script>
     <!-- OUR JAVASCRIPT -->
 
     
