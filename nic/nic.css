@@ -270,6 +270,7 @@ html[data-theme="dark"] .hero::before { color: #6f86ff; opacity: .08; }
 /* ---------------- FOOTER ---------------- */
 .footer { text-align: center; padding: 28px 16px 36px; color: var(--muted); font-size: .82rem; line-height: 1.7; }
 .footer strong { font-family: var(--font-display); color: var(--text); }
+.footer .student-info { font-size: .75rem; opacity: .85; }
 
 /* ---------------- WAVING FLAG ---------------- */
 .hero-flag {
