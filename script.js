@@ -1045,6 +1045,29 @@ const campusLocations = {
         aliases: ["Open Air", "Open Air Auditorium", "Open Auditorium", "OAA"]
     },
 
+    "girls-hostel": {
+        name: "Girls Hostel",
+        category: "Campus Facilities",
+        type: "point",
+        latitude: 16.545479612500355,
+        longitude: 81.49531876102293,
+        aliases: ["Girls Hostel", "Ladies Hostel", "Hostel", "GH"]
+    },
+
+    "tennis-court": {
+        name: "Tennis Court",
+        category: "Sports & Recreation",
+        type: "area",
+        corners: [
+            [16.545347176421842, 81.49599171709909],
+            [16.545347176421842, 81.49620118024787],
+            [16.545018221901596, 81.49617889693415],
+            [16.545024630111897, 81.49598948876772]
+        ],
+        center: [16.5451843, 81.4960903],
+        aliases: ["Tennis", "Tennis Court", "Tennis Ground"]
+    },
+
     "srujana-vatika": {
     name: "Srujana Vatika",
     category: "Campus Facilities",
@@ -1482,6 +1505,10 @@ const hiddenAccessPoints = {
 
     "s-block": [
         [16.5458143107958, 81.49601823378183]
+    ],
+
+    "tennis-court": [
+        [16.5451857, 81.4959906]
     ],
 
     "canteen": [
@@ -6105,7 +6132,7 @@ function updateNavigationUprightOverlays(
      */
     document
         .querySelectorAll(
-    ".campus-pin span, .srkr-butterfly-marker"
+    ".campus-pin span, .srkr-butterfly-marker, .srkr-nic-flag"
 )
         .forEach(
             function (element) {
@@ -16927,6 +16954,8 @@ function populateDestinationSelect() {
         "silver-jubilee": "🏛️",
         "i-auditorium": "🎤",
         "open-air-auditorium": "🎭",
+        "girls-hostel": "🏠",
+        "tennis-court": "🎾",
 
         "srujana-vatika": "🌿",
         "srujana-vatika-camp": "🌱",
@@ -20666,7 +20695,9 @@ if (!userLocationMarker) {
 
 
     userLocationMarker.bindPopup(
-        `<strong>🏎️ You are here</strong>`
+        window.SRKR_NIC_MODE
+            ? `<strong>🇮🇳 You are here</strong>`
+            : `<strong>🏎️ You are here</strong>`
     );
 
     updateF1LiveMarkerHeading();

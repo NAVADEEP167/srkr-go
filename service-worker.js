@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "srkr-go-pwa-v1";
+const CACHE_NAME = "srkr-go-pwa-v2";
 
 const APP_FILES = [
     "./",
@@ -13,6 +13,7 @@ const APP_FILES = [
     "./srkr-features.js",
     "./srkr-app-navigation.js",
     "./srkr-tabbar.js",
+    "./srkr-nic-mode.js",
     "./srkr-loaders.js",
     "./srkr-voice-guidance.js",
     "./user-manual.js",
@@ -69,7 +70,8 @@ self.addEventListener("fetch", event => {
         event.respondWith(
             fetch(request)
                 .then(response => {
-                    if (response.ok) {
+                    // Only the main app page is the offline fallback (not /nic/)
+                    if (response.ok && !url.pathname.includes("/nic/")) {
                         const copy = response.clone();
                         caches.open(CACHE_NAME)
                             .then(cache =>

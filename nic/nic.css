@@ -213,8 +213,7 @@ html[data-theme="dark"] .hero::before { color: #6f86ff; opacity: .08; }
     transition: opacity .18s;
 }
 .dest-card:hover { transform: translateY(-2px); border-color: var(--accent); }
-.dest-card.active { border-color: var(--accent); background: var(--soft); }
-.dest-card.active::after { opacity: 1; }
+.dest-card:hover::after { opacity: 1; }
 .dest-icon {
     width: 46px; height: 46px;
     display: grid; place-items: center;
@@ -224,13 +223,6 @@ html[data-theme="dark"] .hero::before { color: #6f86ff; opacity: .08; }
 }
 .dest-name { font-family: var(--font-display); font-weight: 700; font-size: 1rem; }
 .dest-hi { font-size: .78rem; color: var(--muted); }
-.dest-dist {
-    position: absolute;
-    top: 12px; right: 12px;
-    font-family: var(--font-mono);
-    font-size: .72rem;
-    color: var(--accent);
-}
 
 /* ---------------- MAP ---------------- */
 .map-card { position: relative; padding: 6px; }
@@ -246,19 +238,6 @@ html[data-theme="dark"] .hero::before { color: #6f86ff; opacity: .08; }
 .nic-mask { fill: var(--mask); fill-opacity: .94; stroke: none; }
 .nic-boundary { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 7 7; fill: none; }
 .nic-dest-area { stroke: var(--saffron); stroke-width: 2; fill: var(--saffron); fill-opacity: .18; }
-.nic-dest-area.active { stroke: var(--accent); fill: var(--accent); fill-opacity: .25; }
-.nic-route {
-    stroke: var(--accent);
-    stroke-width: 7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 1 13;
-    animation: routeFlow 0.9s linear infinite;
-}
-.nic-route-casing { stroke: #04201C; stroke-width: 11; stroke-opacity: .55; stroke-linecap: round; stroke-linejoin: round; }
-html[data-theme="light"] .nic-route-casing { stroke: #ffffff; stroke-opacity: .9; }
-@keyframes routeFlow { to { stroke-dashoffset: -14; } }
-
 .leaflet-tooltip.nic-label {
     background: var(--solid);
     color: var(--text);
@@ -281,85 +260,6 @@ html[data-theme="light"] .nic-route-casing { stroke: #ffffff; stroke-opacity: .9
     box-shadow: var(--shadow);
 }
 .dest-pin span { transform: rotate(45deg); font-size: 20px; }
-.dest-pin.active { border-color: var(--accent); background: var(--accent); }
-
-.user-dot {
-    width: 20px; height: 20px;
-    border-radius: 50%;
-    background: #1a73e8;
-    border: 3px solid #fff;
-    position: relative;
-}
-.user-dot::after {
-    content: "";
-    position: absolute;
-    inset: -10px;
-    border-radius: 50%;
-    background: rgba(26, 115, 232, .35);
-    animation: pulse 1.8s ease-out infinite;
-}
-@keyframes pulse { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
-
-/* ---------------- NAV CARD ---------------- */
-.nav-card {
-    position: absolute;
-    left: 14px; right: 14px; top: 14px;
-    z-index: 1000;
-    padding: 14px;
-    border-radius: 18px;
-    background: var(--solid);
-    border: 1px solid var(--edge);
-    box-shadow: var(--shadow);
-    animation: slideIn .25s ease;
-}
-@keyframes slideIn { from { transform: translateY(-10px); opacity: 0; } }
-.nav-card.arrived { border-color: var(--green); background: linear-gradient(135deg, rgba(34,164,71,.25), var(--solid)); }
-.nav-top { display: flex; gap: 12px; align-items: center; }
-.nav-arrow {
-    width: 56px; height: 56px;
-    flex-shrink: 0;
-    display: grid; place-items: center;
-    border-radius: 16px;
-    background: var(--accent);
-    color: var(--ink);
-    font-size: 2rem;
-    font-weight: 800;
-}
-.nav-card.arrived .nav-arrow { background: var(--green); color: #fff; }
-.nav-instruction { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
-.nav-meta { font-family: var(--font-mono); font-size: .75rem; color: var(--muted); margin-top: 4px; }
-.nav-progress { height: 4px; border-radius: 4px; background: var(--edge); margin-top: 12px; overflow: hidden; }
-.nav-progress span {
-    display: block; height: 100%; width: 0;
-    background: linear-gradient(90deg, var(--saffron), #fff, var(--green));
-    transition: width .5s ease;
-}
-.nav-actions { display: flex; gap: 8px; margin-top: 12px; }
-.nav-actions button {
-    flex: 1;
-    padding: 10px;
-    border-radius: 12px;
-    border: 1px solid var(--edge);
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-}
-.btn-soft { background: var(--soft); color: var(--text); }
-.btn-stop { background: transparent; color: var(--danger); }
-
-.fab {
-    position: absolute;
-    right: 18px; bottom: 30px;
-    z-index: 1000;
-    width: 48px; height: 48px;
-    border-radius: 50%;
-    border: 1px solid var(--edge);
-    background: var(--solid);
-    color: var(--accent);
-    font-size: 1.5rem;
-    box-shadow: var(--shadow);
-    cursor: pointer;
-}
 
 .status { text-align: center; color: var(--muted); font-size: .85rem; margin: 12px 0 4px; line-height: 1.5; }
 
@@ -369,16 +269,53 @@ html[data-theme="light"] .nic-route-casing { stroke: #ffffff; stroke-opacity: .9
 .footer { text-align: center; padding: 28px 16px 36px; color: var(--muted); font-size: .82rem; line-height: 1.7; }
 .footer strong { font-family: var(--font-display); color: var(--text); }
 
-/* ---------------- CONFETTI ---------------- */
-.confetti {
-    position: fixed;
-    top: -12px;
-    width: 9px; height: 14px;
-    z-index: 3000;
-    pointer-events: none;
-    animation: fall linear forwards;
+/* ---------------- WAVING FLAG ---------------- */
+.hero-flag {
+    position: relative;
+    width: 96px;
+    height: 84px;
+    margin: 0 auto 6px;
 }
-@keyframes fall { to { transform: translateY(105vh) rotate(720deg); } }
+.hero-flag .pole {
+    position: absolute;
+    left: 6px; bottom: 0;
+    width: 5px; height: 84px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #8a8f98, #f1f3f5, #6b717a);
+}
+.hero-flag .pole::before {
+    content: "";
+    position: absolute;
+    top: -5px; left: -3px;
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: #d4a017;
+}
+.hero-flag .cloth {
+    position: absolute;
+    left: 11px; top: 4px;
+    display: flex;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .3));
+}
+.flag-slice {
+    display: block;
+    flex-shrink: 0;
+    background-repeat: no-repeat;
+    animation: flagWave 1.2s ease-in-out infinite alternate;
+}
+@keyframes flagWave {
+    from { transform: translateY(-3px); filter: brightness(1.08); }
+    to   { transform: translateY(3px);  filter: brightness(.86); }
+}
+
+.dest-go {
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--accent);
+}
+a.dest-card { text-decoration: none; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }

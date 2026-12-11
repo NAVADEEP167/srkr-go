@@ -42,6 +42,7 @@
 
     <!-- HERO -->
     <section class="hero glass">
+        <div id="heroFlag" class="hero-flag" aria-hidden="true"></div>
         <p class="eyebrow">Ministry of Youth Affairs &amp; Sports · NSS</p>
         <h1>
             <span class="t-saffron">National</span>
@@ -69,30 +70,16 @@
 
     <!-- MAP -->
     <section class="section">
+        <div class="section-head">
+            <h2>Campus map</h2>
+            <span class="hint">Tap a pin to start navigation</span>
+        </div>
         <div class="map-card glass">
             <div id="map"></div>
-
-            <div id="navCard" class="nav-card hidden" aria-live="polite">
-                <div class="nav-top">
-                    <div id="navArrow" class="nav-arrow">⬆</div>
-                    <div class="nav-text">
-                        <div id="navInstruction" class="nav-instruction">Getting your location…</div>
-                        <div id="navMeta" class="nav-meta"></div>
-                    </div>
-                </div>
-                <div class="nav-progress"><span id="navProgress"></span></div>
-                <div class="nav-actions">
-                    <button id="voiceBtn" class="btn-soft" type="button">🔊 Voice on</button>
-                    <button id="stopBtn" class="btn-stop" type="button">✕ End</button>
-                </div>
-            </div>
-
-            <button id="recenterBtn" class="fab hidden" type="button" aria-label="Re-centre on me">◎</button>
         </div>
-
-        <p id="status" class="status">
-            Choose a destination and allow location access.
-            <br><small>No GPS? Tap anywhere on the campus map to set your starting point.</small>
+        <p class="status">
+            Navigation opens in SRKR Go with live GPS, turn-by-turn voice guidance
+            and your 🇮🇳 flag marker. Please allow location access.
         </p>
     </section>
 
