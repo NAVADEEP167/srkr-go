@@ -1,58 +1,107 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#1b2a6b">
-    <title>NIC 2026 · SRKR Campus Navigator</title>
+    <meta name="theme-color" content="#0E1417">
+    <title>NIC 2026 · SRKR Go Campus Navigator</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Sans:opsz,wght@9..40,400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="nic.css">
+
+    <script>
+        /* Same theme key as SRKR Go, so the choice carries over */
+        (function () {
+            try {
+                document.documentElement.dataset.theme =
+                    localStorage.getItem("srkrGoTheme") === "light" ? "light" : "dark";
+            } catch (e) { /* keep dark */ }
+        })();
+    </script>
 </head>
 <body>
 
 <div class="tricolor"></div>
 
-<header class="nic-header">
-    <img src="../assets/srkr-emblem.png" alt="SRKR" class="nic-logo">
-    <div>
-        <h1>NIC 2026 Campus Navigator</h1>
-        <p>राष्ट्रीय एकता शिविर · SRKR Engineering College, Bhimavaram</p>
-    </div>
+<header class="topbar">
+    <a class="brand" href="../">
+        <img src="../assets/srkr-emblem.png" alt="SRKR emblem">
+        <span>
+            <strong>SRKR <em>Go</em></strong>
+            <small>Campus Navigator</small>
+        </span>
+    </a>
+    <button id="themeBtn" class="icon-btn" type="button" aria-label="Switch theme">🌙</button>
 </header>
 
 <main>
-    <section class="nic-panel">
-        <h2>Where do you want to go? <span>आप कहाँ जाना चाहते हैं?</span></h2>
-        <div id="destList" class="dest-list"></div>
+
+    <!-- HERO -->
+    <section class="hero glass">
+        <p class="eyebrow">Ministry of Youth Affairs &amp; Sports · NSS</p>
+        <h1>
+            <span class="t-saffron">National</span>
+            <span class="t-white">Integration</span>
+            <span class="t-green">Camp 2026</span>
+        </h1>
+        <p class="hindi">राष्ट्रीय एकता शिविर – 2026</p>
+        <div class="chips">
+            <span class="chip">📅 13 – 19 Dec 2026</span>
+            <span class="chip">📍 I-Block, SRKR</span>
+            <span class="chip">🤝 Not Me, But You</span>
+        </div>
+        <p class="welcome">Welcome to SRKR Engineering College, Bhimavaram! Pick a place below and we'll walk you there.
+            <br><span>स्वागत है · స్వాగతం · வரவேற்கிறோம் · ಸ್ವಾಗತ · സ്വാഗതം</span></p>
     </section>
 
-    <section class="map-wrap">
-        <div id="map"></div>
+    <!-- DESTINATIONS -->
+    <section class="section">
+        <div class="section-head">
+            <h2>Where to?</h2>
+            <span class="hint">आप कहाँ जाना चाहते हैं?</span>
+        </div>
+        <div id="destList" class="dest-grid"></div>
+    </section>
 
-        <div id="navCard" class="nav-card hidden">
-            <div class="nav-top">
-                <div id="navArrow" class="nav-arrow">⬆</div>
-                <div class="nav-text">
-                    <div id="navInstruction" class="nav-instruction">Getting your location…</div>
-                    <div id="navMeta" class="nav-meta"></div>
+    <!-- MAP -->
+    <section class="section">
+        <div class="map-card glass">
+            <div id="map"></div>
+
+            <div id="navCard" class="nav-card hidden" aria-live="polite">
+                <div class="nav-top">
+                    <div id="navArrow" class="nav-arrow">⬆</div>
+                    <div class="nav-text">
+                        <div id="navInstruction" class="nav-instruction">Getting your location…</div>
+                        <div id="navMeta" class="nav-meta"></div>
+                    </div>
+                </div>
+                <div class="nav-progress"><span id="navProgress"></span></div>
+                <div class="nav-actions">
+                    <button id="voiceBtn" class="btn-soft" type="button">🔊 Voice on</button>
+                    <button id="stopBtn" class="btn-stop" type="button">✕ End</button>
                 </div>
             </div>
-            <div class="nav-actions">
-                <button id="voiceBtn" class="btn-ghost" type="button">🔊 Voice on</button>
-                <button id="stopBtn" class="btn-stop" type="button">✕ Stop</button>
-            </div>
+
+            <button id="recenterBtn" class="fab hidden" type="button" aria-label="Re-centre on me">◎</button>
         </div>
 
-        <button id="recenterBtn" class="recenter hidden" type="button" title="Re-centre">◎</button>
+        <p id="status" class="status">
+            Choose a destination and allow location access.
+            <br><small>No GPS? Tap anywhere on the campus map to set your starting point.</small>
+        </p>
     </section>
 
-    <p id="status" class="status">Choose a destination. Allow location access when your phone asks.
-        <br><small>No GPS? Tap anywhere on the map to set your starting point.</small></p>
 </main>
 
-<footer class="nic-footer">
-    Not Me, But You · Built by SRKR Go team · <a href="../">Full SRKR Go</a>
+<footer class="footer">
+    <div class="tricolor thin"></div>
+    <p><strong>One Nation · Many Cultures · One Spirit</strong></p>
+    <p>Built with ❤️ by the SRKR Go team · <a href="../">Open full SRKR Go</a></p>
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

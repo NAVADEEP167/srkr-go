@@ -1,19 +1,44 @@
 /* =========================================================
-   NIC 2026 — SRKR CAMPUS NAVIGATOR
-   Small standalone navigator built on SRKR Go's road data.
+   NIC 2026 — SRKR GO CAMPUS NAVIGATOR
+   Standalone navigator built on SRKR Go's road data.
    Routes from anywhere on campus to 5 NIC destinations.
 ========================================================= */
 
 /* ---------------- 1. DESTINATIONS ----------------
    lat/lng  = the point we walk you to (entrance / access point)
    corners  = optional outline drawn on the map
-   Set lat/lng to null to hide a destination until coordinates are ready.
+   Set lat/lng to null to hide a destination.
 --------------------------------------------------- */
 const NIC_DESTINATIONS = [
+    {
+        id: "i-auditorium",
+        name: "I-Block Auditorium",
+        hi: "आई ब्लॉक सभागार",
+        tag: "Main venue",
+        icon: "🎤",
+        lat: 16.54516539008655,
+        lng: 81.49580736766806
+    },
+    {
+        id: "open-air-auditorium",
+        name: "Open Air Auditorium",
+        hi: "खुला सभागार",
+        tag: "Cultural evenings",
+        icon: "🎭",
+        lat: 16.543482,
+        lng: 81.496512,
+        corners: [
+            [16.543269252733264, 81.49674722689588],
+            [16.543635962375912, 81.49672642381847],
+            [16.543652580620932, 81.49631036227845],
+            [16.543371178145435, 81.49626413321845]
+        ]
+    },
     {
         id: "s-block",
         name: "S Block",
         hi: "एस ब्लॉक",
+        tag: "Academic block",
         icon: "🏫",
         lat: 16.5458143107958,
         lng: 81.49601823378183,
@@ -32,38 +57,24 @@ const NIC_DESTINATIONS = [
         id: "girls-hostel",
         name: "Girls Hostel",
         hi: "बालिका छात्रावास",
+        tag: "Accommodation",
         icon: "🏠",
-        lat: null,          // TODO: paste girls hostel latitude
-        lng: null           // TODO: paste girls hostel longitude
+        lat: 16.545479612500355,
+        lng: 81.49531876102293
     },
     {
         id: "tennis-court",
         name: "Tennis Court",
         hi: "टेनिस कोर्ट",
+        tag: "Sports",
         icon: "🎾",
-        lat: null,          // TODO: paste tennis court latitude
-        lng: null           // TODO: paste tennis court longitude
-    },
-    {
-        id: "i-auditorium",
-        name: "I-Block Auditorium",
-        hi: "आई ब्लॉक सभागार",
-        icon: "🎤",
-        lat: 16.54516539008655,
-        lng: 81.49580736766806
-    },
-    {
-        id: "open-air-auditorium",
-        name: "Open Air Auditorium",
-        hi: "खुला सभागार",
-        icon: "🎭",
-        lat: 16.543482,
-        lng: 81.496512,
+        lat: 16.5451857,          // west side of the court, facing the main road
+        lng: 81.4959906,
         corners: [
-            [16.543269252733264, 81.49674722689588],
-            [16.543635962375912, 81.49672642381847],
-            [16.543652580620932, 81.49631036227845],
-            [16.543371178145435, 81.49626413321845]
+            [16.545347176421842, 81.49599171709909],
+            [16.545347176421842, 81.49620118024787],
+            [16.545018221901596, 81.49617889693415],
+            [16.545024630111897, 81.49598948876772]
         ]
     }
 ];
@@ -324,29 +335,58 @@ function nextInstruction(path) {
     };
 }
 
-/* ---------------- 6. MAP ---------------- */
-const map = L.map("map", { zoomControl: true }).setView([16.5444, 81.4962], 17);
+/* ---------------- 6. MAP (SRKR campus only) ---------------- */
+const campusBounds = L.latLngBounds(CAMPUS_BOUNDARY);
+const viewBounds = campusBounds.pad(0.06);
+
+const map = L.map("map", {
+    zoomControl: false,
+    minZoom: 17,
+    maxZoom: 20,
+    maxBounds: viewBounds,
+    maxBoundsViscosity: 1
+});
+map.fitBounds(campusBounds, { padding: [12, 12] });
+map.setMinZoom(map.getZoom());
+L.control.zoom({ position: "bottomleft" }).addTo(map);
+
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 20,
     maxNativeZoom: 19,
+    bounds: viewBounds,
     attribution: "© OpenStreetMap"
 }).addTo(map);
 
-L.polygon(CAMPUS_BOUNDARY, {
-    color: "#1b2a6b", weight: 2, dashArray: "6 6", fillOpacity: 0.03
-}).addTo(map);
+// Cover the whole world except SRKR (polygon with a hole)
+L.polygon([
+    [[-85, -180], [-85, 180], [85, 180], [85, -180]],
+    CAMPUS_BOUNDARY
+], { className: "nic-mask", interactive: false }).addTo(map);
 
-map.fitBounds(L.polygon(CAMPUS_BOUNDARY).getBounds(), { padding: [10, 10] });
+L.polygon(CAMPUS_BOUNDARY, { className: "nic-boundary", interactive: false }).addTo(map);
 
+const destAreas = {};
 const destMarkers = {};
+
+function pinIcon(d, active) {
+    return L.divIcon({
+        className: "",
+        html: `<div class="dest-pin${active ? " active" : ""}"><span>${d.icon}</span></div>`,
+        iconSize: [40, 40],
+        iconAnchor: [20, 40],
+        tooltipAnchor: [0, -40]
+    });
+}
+
 NIC_DESTINATIONS.forEach((d) => {
     if (d.lat == null) return;
     if (d.corners) {
-        L.polygon(d.corners, { color: "#f47b20", weight: 2, fillOpacity: 0.18 }).addTo(map);
+        destAreas[d.id] = L.polygon(d.corners, { className: "nic-dest-area" }).addTo(map);
+        destAreas[d.id].on("click", () => selectDestination(d.id));
     }
-    destMarkers[d.id] = L.marker([d.lat, d.lng], {
-        icon: L.divIcon({ className: "", html: `<div class="dest-pin">${d.icon}</div>`, iconSize: [28, 28], iconAnchor: [14, 26] })
-    }).addTo(map).bindTooltip(d.name);
+    destMarkers[d.id] = L.marker([d.lat, d.lng], { icon: pinIcon(d, false) })
+        .addTo(map)
+        .bindTooltip(d.name, { permanent: true, direction: "top", className: "nic-label" });
     destMarkers[d.id].on("click", () => selectDestination(d.id));
 });
 
@@ -355,7 +395,8 @@ const $ = (id) => document.getElementById(id);
 const ui = {
     list: $("destList"), status: $("status"), card: $("navCard"),
     arrow: $("navArrow"), instruction: $("navInstruction"), meta: $("navMeta"),
-    voice: $("voiceBtn"), stop: $("stopBtn"), recenter: $("recenterBtn")
+    progress: $("navProgress"), voice: $("voiceBtn"), stop: $("stopBtn"),
+    recenter: $("recenterBtn"), theme: $("themeBtn")
 };
 
 let activeDest = null;
@@ -364,23 +405,43 @@ let manualStart = false;
 let watchId = null;
 let userMarker = null;
 let routeLine = null;
+let routeCasing = null;
 let voiceOn = true;
 let lastSpoken = "";
 let followUser = true;
+let startLength = null;
+let celebrated = false;
 
 NIC_DESTINATIONS.forEach((d) => {
+    if (d.lat == null) return;
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "dest-btn";
+    btn.className = "dest-card";
     btn.dataset.id = d.id;
-    btn.innerHTML = `<span class="icon">${d.icon}</span>
-        <span><div class="name">${d.name}</div><div class="hi">${d.lat == null ? "Coming soon" : d.hi}</div></span>`;
-    btn.disabled = d.lat == null;
+    btn.innerHTML = `
+        <span class="dest-icon">${d.icon}</span>
+        <span class="dest-name">${d.name}</span>
+        <span class="dest-hi">${d.hi} · ${d.tag}</span>
+        <span class="dest-dist" data-dist="${d.id}"></span>`;
     btn.addEventListener("click", () => selectDestination(d.id));
     ui.list.appendChild(btn);
 });
 
 function setStatus(msg) { ui.status.innerHTML = msg; }
+
+function formatDistance(m) {
+    return m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`;
+}
+
+function updateCardDistances() {
+    if (!userPos) return;
+    NIC_DESTINATIONS.forEach((d) => {
+        const el = document.querySelector(`[data-dist="${d.id}"]`);
+        if (!el) return;
+        const path = computeRoute(userPos, [d.lat, d.lng]);
+        el.textContent = path ? formatDistance(pathLength(path)) : "";
+    });
+}
 
 function speak(text) {
     if (!voiceOn || !("speechSynthesis" in window) || text === lastSpoken) return;
@@ -391,69 +452,110 @@ function speak(text) {
     window.speechSynthesis.speak(u);
 }
 
+function highlight(id) {
+    document.querySelectorAll(".dest-card").forEach((b) =>
+        b.classList.toggle("active", b.dataset.id === id));
+    NIC_DESTINATIONS.forEach((d) => {
+        if (destMarkers[d.id]) destMarkers[d.id].setIcon(pinIcon(d, d.id === id));
+        if (destAreas[d.id]) {
+            const el = destAreas[d.id].getElement();
+            if (el) el.classList.toggle("active", d.id === id);
+        }
+    });
+}
+
 function selectDestination(id) {
     const d = NIC_DESTINATIONS.find((x) => x.id === id);
     if (!d || d.lat == null) return;
     activeDest = d;
     lastSpoken = "";
     followUser = true;
-    document.querySelectorAll(".dest-btn").forEach((b) =>
-        b.classList.toggle("active", b.dataset.id === id));
+    startLength = null;
+    celebrated = false;
+    highlight(id);
     ui.card.classList.remove("hidden", "arrived");
     ui.recenter.classList.remove("hidden");
+    ui.arrow.textContent = "⬆";
+    ui.progress.style.width = "0%";
     ui.instruction.textContent = "Getting your location…";
     ui.meta.textContent = `To ${d.name}`;
-    document.querySelector(".map-wrap").scrollIntoView({ behavior: "smooth" });
+    document.querySelector(".map-card").scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!userPos) map.flyTo([d.lat, d.lng], 19, { duration: 0.8 });
     startGPS();
     update();
 }
 
+function clearRoute() {
+    if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+    if (routeCasing) { map.removeLayer(routeCasing); routeCasing = null; }
+}
+
 function stopNavigation() {
     activeDest = null;
-    if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+    clearRoute();
+    highlight(null);
     ui.card.classList.add("hidden");
     ui.recenter.classList.add("hidden");
-    document.querySelectorAll(".dest-btn").forEach((b) => b.classList.remove("active"));
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    setStatus("Navigation stopped. Choose another destination.");
+    map.flyToBounds(campusBounds, { padding: [12, 12], duration: 0.6 });
+    setStatus("Navigation ended. Choose another destination.");
 }
 
 function drawUser() {
     if (!userPos) return;
     if (!userMarker) {
         userMarker = L.marker(userPos, {
-            icon: L.divIcon({ className: "", html: '<div class="user-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }),
-            zIndexOffset: 1000
+            icon: L.divIcon({ className: "", html: '<div class="user-dot"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }),
+            zIndexOffset: 1000,
+            interactive: false
         }).addTo(map);
     } else {
         userMarker.setLatLng(userPos);
     }
 }
 
+function celebrate() {
+    if (celebrated) return;
+    celebrated = true;
+    const colours = ["#FF9933", "#ffffff", "#138808", "#1B2A6B"];
+    for (let i = 0; i < 60; i++) {
+        const c = document.createElement("span");
+        c.className = "confetti";
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.background = colours[i % colours.length];
+        c.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+        c.style.animationDelay = Math.random() * 0.4 + "s";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4000);
+    }
+    if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+}
+
 function update() {
     drawUser();
+    updateCardDistances();
     if (!activeDest || !userPos) return;
 
     const dest = [activeDest.lat, activeDest.lng];
-    const offCampus = distanceToCampus(userPos);
 
-    if (offCampus > GEOFENCE_MARGIN_METERS) {
-        if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+    if (distanceToCampus(userPos) > GEOFENCE_MARGIN_METERS) {
+        clearRoute();
         ui.arrow.textContent = "📍";
         ui.instruction.textContent = "You are outside SRKR campus";
-        ui.meta.innerHTML = `<a style="color:#fff" target="_blank" rel="noopener"
-            href="https://www.google.com/maps/dir/?api=1&destination=${dest[0]},${dest[1]}&travelmode=walking">Open in Google Maps</a>`;
+        ui.meta.innerHTML = `<a target="_blank" rel="noopener"
+            href="https://www.google.com/maps/dir/?api=1&destination=${dest[0]},${dest[1]}&travelmode=walking">Open in Google Maps →</a>`;
         return;
     }
 
-    const remaining = dist(userPos, dest);
-    if (remaining <= ARRIVE_METERS) {
-        if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+    if (dist(userPos, dest) <= ARRIVE_METERS) {
+        clearRoute();
         ui.card.classList.add("arrived");
         ui.arrow.textContent = "✓";
+        ui.progress.style.width = "100%";
         ui.instruction.textContent = `You have arrived at ${activeDest.name}`;
-        ui.meta.textContent = "Welcome! स्वागत है!";
+        ui.meta.textContent = "Welcome! स्वागत है! 🇮🇳";
         speak(`You have arrived at ${activeDest.name}`);
+        celebrate();
         return;
     }
 
@@ -464,16 +566,23 @@ function update() {
     }
 
     const len = pathLength(path);
+    if (startLength === null || len > startLength) startLength = len;
     const mins = Math.max(1, Math.round(len / WALK_SPEED / 60));
     const step = nextInstruction(path);
 
-    if (routeLine) routeLine.setLatLngs(path);
-    else routeLine = L.polyline(path, { color: "#1a73e8", weight: 7, opacity: 0.9 }).addTo(map);
+    if (routeLine) {
+        routeLine.setLatLngs(path);
+        routeCasing.setLatLngs(path);
+    } else {
+        routeCasing = L.polyline(path, { className: "nic-route-casing", interactive: false }).addTo(map);
+        routeLine = L.polyline(path, { className: "nic-route", interactive: false }).addTo(map);
+    }
 
     ui.card.classList.remove("arrived");
     ui.arrow.textContent = step.arrow;
     ui.instruction.textContent = step.text;
-    ui.meta.textContent = `${activeDest.name} · ${Math.round(len)} m · ~${mins} min walk`;
+    ui.meta.textContent = `${activeDest.name.toUpperCase()} · ${formatDistance(len)} · ~${mins} MIN`;
+    ui.progress.style.width = `${Math.max(3, Math.min(100, (1 - len / startLength) * 100))}%`;
     speak(step.speech);
 
     if (followUser) map.panTo(userPos, { animate: true });
@@ -483,7 +592,7 @@ function update() {
 function startGPS() {
     if (watchId !== null || manualStart) return;
     if (!("geolocation" in navigator)) {
-        setStatus("GPS not available. Tap on the map to set where you are.");
+        setStatus("GPS not available. Tap on the campus map to set where you are.");
         return;
     }
     watchId = navigator.geolocation.watchPosition(
@@ -495,22 +604,24 @@ function startGPS() {
                 return;
             }
             userPos = [pos.coords.latitude, pos.coords.longitude];
-            setStatus(`GPS accuracy ±${Math.round(acc)} m`);
+            setStatus(`📡 GPS accuracy ±${Math.round(acc)} m`);
             update();
         },
         (err) => {
             setStatus(err.code === 1
-                ? "Location permission denied. Tap on the map to set where you are."
-                : "Could not get your location. Tap on the map to set where you are.");
+                ? "Location permission denied. Tap on the campus map to set where you are."
+                : "Could not get your location. Tap on the campus map to set where you are.");
         },
         { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 }
     );
 }
 
 map.on("click", (e) => {
+    const p = [e.latlng.lat, e.latlng.lng];
+    if (distanceToCampus(p) > 0) return;     // only inside SRKR
     manualStart = true;
-    userPos = [e.latlng.lat, e.latlng.lng];
-    setStatus('Start point set manually. <a href="#" id="useGps">Use my GPS instead</a>');
+    userPos = p;
+    setStatus('📍 Start point set manually. <a href="#" id="useGps">Use my GPS instead</a>');
     const link = document.getElementById("useGps");
     if (link) link.onclick = (ev) => { ev.preventDefault(); manualStart = false; setStatus("Using GPS…"); startGPS(); };
     update();
@@ -528,9 +639,21 @@ ui.voice.addEventListener("click", () => {
     if (!voiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
 });
 
-/* ---------------- 9. QR / LINK SUPPORT ----------------
-   nic/?to=s-block              → opens straight into navigation
-   nic/?to=s-block&from=16.54,81.49 → fixed start (for printed QR boards)
+/* ---------------- 9. THEME (shared with SRKR Go) ---------------- */
+function applyThemeIcon() {
+    ui.theme.textContent = document.documentElement.dataset.theme === "light" ? "🌙" : "☀️";
+}
+ui.theme.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("srkrGoTheme", next); } catch (e) { /* ignore */ }
+    applyThemeIcon();
+});
+applyThemeIcon();
+
+/* ---------------- 10. QR / LINK SUPPORT ----------------
+   nic/?to=s-block                    → opens straight into navigation
+   nic/?to=s-block&from=16.54,81.49   → fixed start (for printed QR boards)
 --------------------------------------------------------- */
 (function handleQuery() {
     const q = new URLSearchParams(location.search);
@@ -540,7 +663,7 @@ ui.voice.addEventListener("click", () => {
         if (!isNaN(la) && !isNaN(ln)) {
             userPos = [la, ln];
             manualStart = true;
-            setStatus("Start point set from QR code. Tap the map to change it.");
+            setStatus("📍 Start point set from QR code. Tap the map to change it.");
         }
     }
     if (q.get("to")) selectDestination(q.get("to"));
