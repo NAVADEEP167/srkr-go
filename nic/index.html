@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1b2a6b">
+    <title>NIC 2026 · SRKR Campus Navigator</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="nic.css">
+</head>
+<body>
+
+<div class="tricolor"></div>
+
+<header class="nic-header">
+    <img src="../assets/srkr-emblem.png" alt="SRKR" class="nic-logo">
+    <div>
+        <h1>NIC 2026 Campus Navigator</h1>
+        <p>राष्ट्रीय एकता शिविर · SRKR Engineering College, Bhimavaram</p>
+    </div>
+</header>
+
+<main>
+    <section class="nic-panel">
+        <h2>Where do you want to go? <span>आप कहाँ जाना चाहते हैं?</span></h2>
+        <div id="destList" class="dest-list"></div>
+    </section>
+
+    <section class="map-wrap">
+        <div id="map"></div>
+
+        <div id="navCard" class="nav-card hidden">
+            <div class="nav-top">
+                <div id="navArrow" class="nav-arrow">⬆</div>
+                <div class="nav-text">
+                    <div id="navInstruction" class="nav-instruction">Getting your location…</div>
+                    <div id="navMeta" class="nav-meta"></div>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <button id="voiceBtn" class="btn-ghost" type="button">🔊 Voice on</button>
+                <button id="stopBtn" class="btn-stop" type="button">✕ Stop</button>
+            </div>
+        </div>
+
+        <button id="recenterBtn" class="recenter hidden" type="button" title="Re-centre">◎</button>
+    </section>
+
+    <p id="status" class="status">Choose a destination. Allow location access when your phone asks.
+        <br><small>No GPS? Tap anywhere on the map to set your starting point.</small></p>
+</main>
+
+<footer class="nic-footer">
+    Not Me, But You · Built by SRKR Go team · <a href="../">Full SRKR Go</a>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="nic.js"></script>
+</body>
+</html>
