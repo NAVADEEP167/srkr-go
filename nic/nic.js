@@ -7,15 +7,15 @@
 ========================================================= */
 
 const NIC_DESTINATIONS = [
-    { id: "i-auditorium",        name: "I-Block Auditorium",  hi: "आई ब्लॉक सभागार", tag: "Main venue",        icon: "🎤", lat: 16.54516539008655, lng: 81.49580736766806 },
-    { id: "open-air-auditorium", name: "Open Air Auditorium", hi: "खुला सभागार",       tag: "Cultural evenings", icon: "🎭", lat: 16.543482,         lng: 81.496512,
+    { id: "i-auditorium",        name: "I-Block Auditorium",  hi: "आई ब्लॉक सभागार", tag: "Culturals · Inauguration · Meetings", icon: "🎤", lat: 16.54516539008655, lng: 81.49580736766806 },
+    { id: "open-air-auditorium", name: "Open Air Auditorium", hi: "खुला सभागार",       tag: "Open-air venue", icon: "🎭", lat: 16.543482,         lng: 81.496512,
       corners: [
           [16.543269252733264, 81.49674722689588],
           [16.543635962375912, 81.49672642381847],
           [16.543652580620932, 81.49631036227845],
           [16.543371178145435, 81.49626413321845]
       ] },
-    { id: "s-block",             name: "S Block",             hi: "एस ब्लॉक",          tag: "Academic block",    icon: "🏫", lat: 16.54569677913799, lng: 81.49619375822975,
+    { id: "s-block", rooms: ["First floor: S-201, S-202, S-203", "Third floor: S-406, S-407", "Third floor: S-409 · Male Programme Officer"],             name: "S Block",             hi: "एस ब्लॉक",          tag: "Boys accommodation", icon: "🏫", lat: 16.54569677913799, lng: 81.49619375822975,
       corners: [
           [16.54585639590504, 81.49637559210122],
           [16.545874496119914, 81.49619693854588],
@@ -26,8 +26,8 @@ const NIC_DESTINATIONS = [
           [16.54547629100055, 81.49637268716535],
           [16.5456948862203, 81.49638140197293]
       ] },
-    { id: "girls-hostel",        name: "Girls Hostel",        hi: "बालिका छात्रावास",  tag: "Accommodation",     icon: "🏠", lat: 16.545479612500355, lng: 81.49531876102293 },
-    { id: "tennis-court",        name: "Tennis Court",        hi: "टेनिस कोर्ट",       tag: "Sports",            icon: "🎾", lat: 16.5451843,         lng: 81.4960903,
+    { id: "girls-hostel", rooms: ["601 – 618", "620 – 623", "705"],        name: "Girls Hostel",        hi: "बालिका छात्रावास",  tag: "Girls accommodation", icon: "🏠", lat: 16.545479612500355, lng: 81.49531876102293 },
+    { id: "tennis-court",        name: "Tennis Court",        hi: "टेनिस कोर्ट",       tag: "Food / dining", icon: "🍽️", lat: 16.5451843,         lng: 81.4960903,
       corners: [
           [16.545347176421842, 81.49599171709909],
           [16.545347176421842, 81.49620118024787],
@@ -92,9 +92,16 @@ NIC_DESTINATIONS.forEach((d) => {
     card.innerHTML = `
         <span class="dest-icon">${d.icon}</span>
         <span class="dest-name">${d.name}</span>
-        <span class="dest-hi">${d.hi} · ${d.tag}</span>
+        <span class="dest-tag">${d.tag}</span>
+        <span class="dest-hi">${d.hi}</span>
+        ${d.rooms ? `<span class="dest-rooms">${d.rooms.map((r) => `<span>${r}</span>`).join("")}</span>` : ""}
         <span class="dest-go">NAVIGATE →</span>`;
     list.appendChild(card);
+});
+
+/* ---------------- QUICK FACILITIES (SRKR Go nearest washroom) ---------------- */
+document.querySelectorAll("[data-quick]").forEach((el) => {
+    el.href = `../?nic=1&quick=${el.dataset.quick}`;
 });
 
 /* ---------------- CAMPUS-ONLY OVERVIEW MAP ---------------- */

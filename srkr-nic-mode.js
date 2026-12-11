@@ -5,9 +5,15 @@
 
    • Uses SRKR Go's own navigation engine (same routing,
      GPS smoothing, geofence, turn-by-turn, voice, arrival).
-   • Destinations are limited to the 5 NIC places.
+   • Destinations are limited to the 5 NIC places
+     (+ the nearest washroom from Quick Facilities).
    • The F1 car live marker becomes a waving Indian flag.
    • The welcome intro is skipped for camp visitors.
+   • Shows what each place is for, and NIC room numbers.
+
+   Links:  ?nic=1&to=s-block      → navigate to a NIC place
+           ?nic=1&quick=boys      → nearest boys washroom
+           ?nic=1&quick=girls     → nearest girls washroom
 ========================================================= */
 
 (function () {
@@ -26,6 +32,45 @@
         "girls-hostel",
         "tennis-court"
     ];
+
+    /* What each place is used for during NIC 2026 */
+    const NIC_INFO = {
+        "i-auditorium": {
+            icon: "🎤",
+            title: "I-Block Auditorium",
+            purpose: "Culturals · Inauguration · Meetings"
+        },
+        "open-air-auditorium": {
+            icon: "🎭",
+            title: "Open Air Auditorium",
+            purpose: "Open-air venue"
+        },
+        "tennis-court": {
+            icon: "🍽️",
+            title: "Tennis Court",
+            purpose: "Food / dining area for NIC participants"
+        },
+        "girls-hostel": {
+            icon: "🏠",
+            title: "Girls Hostel",
+            purpose: "Accommodation for NIC girls",
+            rooms: [
+                "Rooms 601 – 618",
+                "Rooms 620 – 623",
+                "Room 705"
+            ]
+        },
+        "s-block": {
+            icon: "🏫",
+            title: "S Block",
+            purpose: "Accommodation for NIC boys",
+            rooms: [
+                "First floor: S-201, S-202, S-203 (boys)",
+                "Third floor: S-406, S-407 (boys)",
+                "Third floor: S-409 (Male Programme Officer)"
+            ]
+        }
+    };
 
 
     /* -----------------------------------------------------
@@ -166,7 +211,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            padding: 9px 14px;
+            padding: 9px 64px 9px 14px;   /* room for the theme lamp */
             background: var(--glass, rgba(24, 34, 40, .58));
             border-bottom: 1px solid var(--edge, rgba(255, 255, 255, .09));
             color: var(--text, #E6EDF0);
@@ -192,6 +237,25 @@
             vertical-align: middle;
             margin-right: 6px;
         }
+
+        /* What this place is for */
+        .nic-place-info {
+            position: relative;
+            z-index: 5;
+            margin: 10px 14px 0;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid var(--edge, rgba(255, 255, 255, .09));
+            border-left: 4px solid #FF9933;
+            background: var(--glass, rgba(24, 34, 40, .58));
+            color: var(--text, #E6EDF0);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .nic-place-info strong { font-size: 15px; }
+        .nic-place-info .nic-purpose { color: var(--accent, #2DD4BF); font-weight: 700; }
+        .nic-place-info ul { margin: 6px 0 0 18px; padding: 0; }
+        .nic-place-info[hidden] { display: none; }
 
         /* NIC visitors only need the 5 camp places */
         html.nic-mode .search-area { display: none !important; }
@@ -219,16 +283,58 @@
         <a href="./nic/">← All NIC places</a>`;
     document.body.insertBefore(banner, document.body.firstChild);
 
+    const placeInfo = document.createElement("div");
+    placeInfo.className = "nic-place-info";
+    placeInfo.hidden = true;
+    banner.insertAdjacentElement("afterend", placeInfo);
+
+    let shownInfoId = null;
+
+    function showPlaceInfo(id) {
+        if (id === shownInfoId) return;
+        shownInfoId = id;
+
+        const info = NIC_INFO[id];
+        if (!info) {
+            placeInfo.hidden = true;
+            return;
+        }
+
+        placeInfo.innerHTML =
+            `<strong>${info.icon} ${info.title}</strong><br>` +
+            `<span class="nic-purpose">${info.purpose}</span>` +
+            (info.rooms
+                ? "<ul>" + info.rooms.map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ul>"
+                : "");
+        placeInfo.hidden = false;
+    }
+
+    /* Follow whatever SRKR Go is navigating to */
+    setInterval(function () {
+        if (window.SRKRNavigation && typeof window.SRKRNavigation.getDestinationId === "function") {
+            showPlaceInfo(window.SRKRNavigation.getDestinationId());
+        }
+    }, 1000);
+
 
     /* -----------------------------------------------------
        4. ONLY THE 5 NIC DESTINATIONS IN THE DROPDOWN
     ----------------------------------------------------- */
     const select = document.getElementById("destination");
 
+    /* Washrooms picked by Quick Facilities are allowed too */
+    const allowedExtra = new Set();
+
     function limitDestinations() {
         if (!select) return;
         Array.from(select.querySelectorAll("option")).forEach(function (option) {
-            if (option.value && !NIC_PLACES.includes(option.value)) option.remove();
+            if (
+                option.value &&
+                !NIC_PLACES.includes(option.value) &&
+                !allowedExtra.has(option.value)
+            ) {
+                option.remove();
+            }
         });
         Array.from(select.querySelectorAll("optgroup")).forEach(function (group) {
             if (!group.querySelector("option")) group.remove();
@@ -238,6 +344,36 @@
     if (select) {
         limitDestinations();
         new MutationObserver(limitDestinations).observe(select, { childList: true, subtree: true });
+    }
+
+
+    /* Quick Facilities (nearest washroom) keeps working in NIC mode */
+    if (typeof window.navigateToQuickFacility === "function") {
+        const originalNavigateToQuickFacility = window.navigateToQuickFacility;
+
+        window.navigateToQuickFacility = function (destinationId) {
+            if (
+                select &&
+                destinationId &&
+                typeof campusLocations !== "undefined" &&
+                campusLocations[destinationId]
+            ) {
+                allowedExtra.add(destinationId);
+
+                const exists = Array.from(select.options).some(function (o) {
+                    return o.value === destinationId;
+                });
+
+                if (!exists) {
+                    const option = document.createElement("option");
+                    option.value = destinationId;
+                    option.textContent = "🚻 " + (campusLocations[destinationId].name || destinationId);
+                    select.appendChild(option);
+                }
+            }
+
+            return originalNavigateToQuickFacility.apply(this, arguments);
+        };
     }
 
 
@@ -271,5 +407,25 @@
             const cleanUrl = window.location.pathname + "?" + params.toString() + window.location.hash;
             history.replaceState(history.state, "", cleanUrl);
         })();
+    }
+
+
+    /* -----------------------------------------------------
+       6. NEAREST WASHROOM FROM  ?quick=boys | girls
+       Uses SRKR Go's own Quick Facilities search.
+    ----------------------------------------------------- */
+    const quick = params.get("quick");
+
+    if (
+        (quick === "boys" || quick === "girls") &&
+        typeof window.startNearestQuickFacilitySearch === "function"
+    ) {
+        setTimeout(function () {
+            window.startNearestQuickFacilitySearch(quick);
+
+            params.delete("quick");
+            const cleanUrl = window.location.pathname + "?" + params.toString() + window.location.hash;
+            history.replaceState(history.state, "", cleanUrl);
+        }, 1200);
     }
 })();

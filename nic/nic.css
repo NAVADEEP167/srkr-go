@@ -173,7 +173,9 @@ html[data-theme="dark"] .hero::before { color: #6f86ff; opacity: .08; }
 
 /* ---------------- SECTIONS ---------------- */
 .section { margin-top: 18px; }
-.section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.section-head h2 { white-space: nowrap; }
+.hint { text-align: right; }
 .section-head h2 { font-family: var(--font-display); font-size: 1.35rem; }
 .hint { font-size: .8rem; color: var(--muted); }
 
@@ -316,6 +318,52 @@ html[data-theme="dark"] .hero::before { color: #6f86ff; opacity: .08; }
     color: var(--accent);
 }
 a.dest-card { text-decoration: none; }
+
+.dest-tag {
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--saffron);
+}
+.dest-rooms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 2px;
+}
+.dest-rooms span {
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: var(--soft);
+    border: 1px solid var(--edge);
+    font-family: var(--font-mono);
+    font-size: .68rem;
+    color: var(--text);
+}
+
+/* ---------------- QUICK FACILITIES ---------------- */
+.quick-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.quick-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 18px;
+    border: 1px solid var(--edge);
+    background: var(--glass);
+    box-shadow: var(--shadow), var(--hl);
+    color: var(--text);
+    text-decoration: none;
+    transition: transform .18s ease, border-color .18s;
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+}
+.quick-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.quick-card .dest-name, .quick-card .dest-hi { display: block; }
+.quick-card .dest-icon { flex-shrink: 0; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
