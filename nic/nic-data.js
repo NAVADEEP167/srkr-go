@@ -145,6 +145,28 @@
         motto: "Not Me, But You"
     };
 
+    /** Same Supabase project as SRKR Go (publishable key — safe in the browser). */
+    const BACKEND = {
+        url: "https://ztyxinsabvxhpmgnumqf.supabase.co",
+        key: "sb_publishable_TNl0SmFWyAx1wmkeA7_M7w_ylG47RaN"
+    };
+
+    let sharedClient = null;
+    /**
+     * One Supabase client for every NIC script. Inside SRKR Go it reuses
+     * the app's own client; on the NIC page it creates one.
+     * @returns {object|null}
+     */
+    function supabase() {
+        try {
+            if (typeof supabaseClient !== "undefined" && supabaseClient) return supabaseClient;
+        } catch (e) { /* not inside SRKR Go */ }
+        if (!sharedClient && global.supabase && typeof global.supabase.createClient === "function") {
+            sharedClient = global.supabase.createClient(BACKEND.url, BACKEND.key);
+        }
+        return sharedClient;
+    }
+
     function range(from, to) {
         const out = [];
         for (let n = from; n <= to; n++) out.push(String(n));
@@ -163,6 +185,7 @@
         PLACES: PLACES,
         ROOM_GROUPS: ROOM_GROUPS,
         CAMPUS_BOUNDARY: CAMPUS_BOUNDARY,
+        supabase: supabase,
 
         /** @param {string} id @returns {NicPlace|undefined} */
         place: function (id) {

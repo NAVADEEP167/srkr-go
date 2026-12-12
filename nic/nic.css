@@ -19,7 +19,8 @@
      12  Waving flag
      13  User manual (manual.js)
      14  Toast
-     15  Motion & accessibility
+     15  Feedback (feedback.js)
+     16  Motion & accessibility
 ========================================================= */
 
 
@@ -848,7 +849,88 @@ body.nic-manual-open { overflow: hidden; }
 
 
 /* ---------------------------------------------------------
-   15  MOTION & ACCESSIBILITY
+   15  FEEDBACK (feedback.js)
+--------------------------------------------------------- */
+.feedback { padding: 16px; scroll-margin-top: 80px; }
+
+.fb-rating { border: 0; }
+.fb-rating legend { font-weight: 700; margin-bottom: 10px; }
+.fb-rating legend span { display: block; font-weight: 500; font-size: .8rem; color: var(--muted); }
+
+.fb-faces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.fb-face {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 2px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--edge);
+    background: var(--glass-card);
+    cursor: pointer;
+    transition: transform .18s var(--ease), border-color .18s, background .18s;
+}
+.fb-emoji { font-size: 1.7rem; line-height: 1; filter: grayscale(.6); transition: filter .18s, transform .18s var(--ease); }
+.fb-face small { font-size: .64rem; color: var(--muted); font-weight: 700; }
+.fb-face:hover .fb-emoji { filter: none; transform: scale(1.1); }
+.fb-face.on { border-color: var(--saffron); background: rgba(255, 153, 51, .14); transform: translateY(-2px); }
+.fb-face.on .fb-emoji { filter: none; transform: scale(1.18); }
+.fb-face.on small { color: var(--text); }
+
+.fb-reveal { animation: rise .3s var(--ease); }
+.fb-label { display: block; margin: 14px 0 6px; font-size: .85rem; font-weight: 700; }
+.fb-label small { color: var(--muted); font-weight: 500; }
+
+.fb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fb-chip {
+    padding: 6px 11px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--edge);
+    background: var(--glass-card);
+    font-size: .78rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.fb-chip[aria-pressed="true"] { border-color: var(--accent); background: var(--soft); color: var(--accent); }
+.fb-chip[aria-pressed="true"]::before { content: "✓ "; }
+
+.fb-input {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--edge);
+    background: var(--solid);
+    color: var(--text);
+    font: inherit;
+    font-size: .95rem;
+    resize: vertical;
+}
+.fb-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--soft); }
+.fb-count { margin-top: 4px; text-align: right; font-family: var(--font-mono); font-size: .66rem; color: var(--muted); }
+
+.fb-submit {
+    width: 100%;
+    margin-top: 10px;
+    padding: 13px;
+    border: 0;
+    border-radius: var(--r-md);
+    background: linear-gradient(90deg, var(--saffron), var(--green));
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
+}
+.fb-submit:disabled { opacity: .6; cursor: progress; }
+.fb-status { min-height: 1.2em; margin-top: 8px; text-align: center; font-size: .82rem; color: var(--danger); }
+
+.fb-thanks { padding: 10px 0 4px; text-align: center; animation: rise .3s var(--ease); }
+.fb-thanks-emoji { font-size: 2.6rem; }
+.fb-thanks h3 { font-family: var(--font-display); font-size: 1.25rem; margin: 4px 0; }
+.fb-thanks p { color: var(--muted); font-size: .88rem; }
+.fb-again { margin-top: 8px; font-size: .82rem; }
+
+
+/* ---------------------------------------------------------
+   16  MOTION & ACCESSIBILITY
 --------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }

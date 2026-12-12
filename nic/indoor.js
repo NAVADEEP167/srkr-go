@@ -26,8 +26,6 @@
         return new URL("photos/" + file, SCRIPT_URL).href;
     };
 
-    const SUPABASE_URL = "https://ztyxinsabvxhpmgnumqf.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_TNl0SmFWyAx1wmkeA7_M7w_ylG47RaN";
 
     /* -----------------------------------------------------
        STEPS (photos sent by the SRKR Go developer)
@@ -170,17 +168,11 @@
     /* -----------------------------------------------------
        GO FAN GALLERY (approved photos, same as SRKR Go)
     ----------------------------------------------------- */
-    let ownClient = null;
     function getClient() {
+        if (window.NIC_DATA && window.NIC_DATA.supabase) return window.NIC_DATA.supabase();
         try {
-            /* SRKR Go's own client when running inside the app */
             if (typeof supabaseClient !== "undefined" && supabaseClient) return supabaseClient;
         } catch (e) { /* not in SRKR Go */ }
-        if (ownClient) return ownClient;
-        if (window.supabase && typeof window.supabase.createClient === "function") {
-            ownClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-            return ownClient;
-        }
         return null;
     }
 
