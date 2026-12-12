@@ -14,6 +14,7 @@
  *    6. Location            one GPS fix → distances, map dot
  *    7. Campus map          SRKR-only Leaflet map
  *    8. Theme & share       shared theme key, Web Share API
+ *    9. Developer card      tap the name → LinkedIn / Instagram
  *
  *  Depends on: nic-data.js (NIC_DATA), indoor.js (NICIndoor,
  *  optional), Leaflet (optional — page works without it).
@@ -483,6 +484,22 @@
 
 
     /* =====================================================
+       9. CONNECT WITH THE DEVELOPER
+    ===================================================== */
+    function initDeveloperCard() {
+        const dialog = $("#devDialog");
+        if (!dialog || typeof dialog.showModal !== "function") return;   // old browsers: links stay in the page
+
+        document.querySelectorAll("[data-open-dev]").forEach((btn) =>
+            btn.addEventListener("click", () => dialog.showModal()));
+        dialog.querySelectorAll("[data-close-dev]").forEach((btn) =>
+            btn.addEventListener("click", () => dialog.close()));
+        /* tap outside the card closes it */
+        dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    }
+
+
+    /* =====================================================
        BOOT
     ===================================================== */
     renderHeroFlag();
@@ -493,6 +510,7 @@
     initLocation();
     initTheme();
     initShare();
+    initDeveloperCard();
 
     document.querySelectorAll("[data-quick]").forEach((el) => {
         el.href = `../?nic=1&quick=${encodeURIComponent(el.dataset.quick)}`;

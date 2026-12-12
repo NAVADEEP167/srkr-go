@@ -172,7 +172,9 @@
 
     <div class="credit glass">
         <p class="credit-label">Designed &amp; Developed by</p>
-        <p class="credit-name">KOTHAPALLI NAVADEEP KUMAR</p>
+        <button type="button" class="credit-name" data-open-dev aria-haspopup="dialog">
+            KOTHAPALLI NAVADEEP KUMAR <span class="credit-connect">Connect ↗</span>
+        </button>
         <p class="student-info">1st Year B.Tech · Computer Science and Information Technology (CSIT) · SRKR Engineering College</p>
         <ul class="stack" aria-label="Built with">
             <li>Leaflet</li><li>OpenStreetMap</li><li>Supabase</li><li>Web Speech</li><li>Geolocation</li><li>PWA</li>
@@ -188,6 +190,29 @@
     </p>
     <p class="build">SRKR Go · NIC Edition 2026</p>
 </footer>
+
+<!-- CONNECT WITH THE DEVELOPER (same links as the main SRKR Go page) -->
+<dialog id="devDialog" class="dev-dialog" aria-labelledby="devName">
+    <div class="tricolor"></div>
+    <button type="button" class="dev-close" data-close-dev aria-label="Close">✕</button>
+    <img class="dev-avatar" src="../assets/srkr-emblem.png" alt="">
+    <p class="credit-label">Designed &amp; Developed by</p>
+    <h2 id="devName">KOTHAPALLI NAVADEEP KUMAR</h2>
+    <p class="dev-role">1st Year B.Tech · CSIT · SRKR Engineering College</p>
+    <p class="dev-note">Built SRKR Go and this NIC 2026 navigator. Say hi or share your ideas!</p>
+    <div class="dev-links">
+        <a class="dev-link dev-linkedin" href="https://www.linkedin.com/in/kothapalli-navadeep-kumar-99988342b/" target="_blank" rel="noopener noreferrer">
+            <span class="dev-link-icon" aria-hidden="true">in</span>
+            <span><strong>LinkedIn</strong><small>Connect professionally</small></span>
+            <span aria-hidden="true">↗</span>
+        </a>
+        <a class="dev-link dev-instagram" href="https://www.instagram.com/_orewa_light_167/" target="_blank" rel="noopener noreferrer">
+            <span class="dev-link-icon" aria-hidden="true">◎</span>
+            <span><strong>Instagram</strong><small>Follow along</small></span>
+            <span aria-hidden="true">↗</span>
+        </a>
+    </div>
+</dialog>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
