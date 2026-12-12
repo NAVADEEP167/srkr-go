@@ -86,18 +86,39 @@ function navigateUrl(id) {
 /* ---------------- DESTINATION CARDS ---------------- */
 const list = document.getElementById("destList");
 NIC_DESTINATIONS.forEach((d) => {
-    const card = document.createElement("a");
+    const card = document.createElement("div");
     card.className = "dest-card";
-    card.href = navigateUrl(d.id);
     card.innerHTML = `
         <span class="dest-icon">${d.icon}</span>
         <span class="dest-name">${d.name}</span>
         <span class="dest-tag">${d.tag}</span>
         <span class="dest-hi">${d.hi}</span>
         ${d.rooms ? `<span class="dest-rooms">${d.rooms.map((r) => `<span>${r}</span>`).join("")}</span>` : ""}
-        <span class="dest-go">NAVIGATE →</span>`;
+        <a class="dest-go" href="${navigateUrl(d.id)}">NAVIGATE →</a>`;
     list.appendChild(card);
+    addInsideButton(card, d.id);
 });
+
+/* ---------------- INSIDE THE BUILDING (photo guide, nic/indoor.js) ---------------- */
+function addInsideButton(card, id) {
+    if (!window.NICIndoor) return;
+    const make = (label) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nic-inside-btn";
+        btn.textContent = label;
+        btn.addEventListener("click", () => window.NICIndoor.open(id));
+        card.querySelector(".dest-go").before(btn);
+    };
+    if (window.NICIndoor.hasGuide(id)) {
+        make("🚪 Find your room · photo guide");
+    } else {
+        /* show "See photos" only when GO FAN has approved photos */
+        window.NICIndoor.loadGallery(id).then((photos) => {
+            if (photos.length) make("📸 See what it looks like");
+        });
+    }
+}
 
 /* ---------------- QUICK FACILITIES (SRKR Go nearest washroom) ---------------- */
 document.querySelectorAll("[data-quick]").forEach((el) => {

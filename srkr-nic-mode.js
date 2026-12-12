@@ -307,6 +307,59 @@
                 ? "<ul>" + info.rooms.map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ul>"
                 : "");
         placeInfo.hidden = false;
+        addInsideButton(id);
+    }
+
+    /* -----------------------------------------------------
+       3b. INSIDE THE BUILDING — photo guide (nic/indoor.js)
+    ----------------------------------------------------- */
+    const indoorScript = document.createElement("script");
+    indoorScript.src = "nic/indoor.js";
+    indoorScript.onload = function () {
+        if (shownInfoId) addInsideButton(shownInfoId);
+    };
+    document.head.appendChild(indoorScript);
+
+    function addInsideButton(id) {
+        const indoor = window.NICIndoor;
+        if (!indoor || placeInfo.querySelector(".nic-inside-btn")) return;
+        const make = function (label) {
+            if (shownInfoId !== id || placeInfo.querySelector(".nic-inside-btn")) return;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "nic-inside-btn";
+            btn.textContent = label;
+            btn.addEventListener("click", function () { indoor.open(id); });
+            placeInfo.appendChild(btn);
+        };
+        if (indoor.hasGuide(id)) {
+            make("🚪 Find your room · photo guide");
+        } else {
+            indoor.loadGallery(id).then(function (photos) {
+                if (photos.length) make("📸 See what it looks like");
+            });
+        }
+    }
+
+    /* On arrival at a building with a room guide, open it */
+    let lastNicDestination = null;
+    setInterval(function () {
+        const nav = window.SRKRNavigation;
+        const id = nav && typeof nav.getDestinationId === "function" ? nav.getDestinationId() : null;
+        if (id) lastNicDestination = id;
+    }, 500);
+
+    if (typeof window.showNavigationArrived === "function") {
+        const originalArrived = window.showNavigationArrived;
+        window.showNavigationArrived = function () {
+            const result = originalArrived.apply(this, arguments);
+            const nav = window.SRKRNavigation;
+            const id = (nav && nav.getDestinationId && nav.getDestinationId()) || lastNicDestination;
+            if (id && window.NICIndoor && window.NICIndoor.hasGuide(id)) {
+                setTimeout(function () { window.NICIndoor.open(id); }, 1800);
+            }
+            return result;
+        };
     }
 
     /* Follow whatever SRKR Go is navigating to */

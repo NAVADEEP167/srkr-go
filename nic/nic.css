@@ -318,7 +318,9 @@ html[data-theme="dark"] .hero::before { color: #6f86ff; opacity: .08; }
     font-weight: 600;
     color: var(--accent);
 }
-a.dest-card { text-decoration: none; }
+a.dest-card, .dest-go { text-decoration: none; }
+/* whole card opens navigation; the photo-guide button sits above it */
+.dest-go::before { content: ""; position: absolute; inset: 0; z-index: 1; }
 
 .dest-tag {
     font-size: .8rem;
