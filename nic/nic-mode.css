@@ -81,6 +81,82 @@
     }
 }
 
+/* ---------------------------------------------------------
+   NSS VOLUNTEER WALKING WITH THE FLAG (live marker)
+--------------------------------------------------------- */
+.srkr-nic-flag.nic-walker {
+    width: 58px;
+    height: 66px;
+    transform-origin: 17px 63px; /* feet — map rotation pivots here */
+}
+.nic-walker-body {
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 40px;
+    height: 60px;
+    filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.9)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+    animation: nicWalkBob 0.36s ease-in-out infinite alternate;
+}
+.nic-walker-svg {
+    display: block;
+    overflow: visible;
+}
+.nic-walker .nic-flag-cloth {
+    left: 27px;
+    top: 5px;
+    animation: nicWalkBob 0.36s ease-in-out infinite alternate;
+}
+.nic-walker .nic-flag-ring {
+    left: 3px;
+    bottom: -2px;
+    width: 28px;
+    height: 10px;
+}
+
+/* legs and the free arm swing in opposite phase */
+.nic-leg,
+.nic-arm-back {
+    transform-box: view-box;
+    animation: nicSwing 0.72s ease-in-out infinite alternate;
+}
+.nic-leg {
+    transform-origin: 16.6px 36px;
+}
+.nic-leg-back {
+    animation-delay: -0.72s;
+}
+.nic-arm-back {
+    transform-origin: 14px 21px;
+    animation-delay: -0.72s;
+    animation-name: nicArmSwing;
+}
+
+@keyframes nicSwing {
+    from {
+        transform: rotate(-24deg);
+    }
+    to {
+        transform: rotate(24deg);
+    }
+}
+@keyframes nicArmSwing {
+    from {
+        transform: rotate(28deg);
+    }
+    to {
+        transform: rotate(-28deg);
+    }
+}
+@keyframes nicWalkBob {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(-1.6px);
+    }
+}
+
 /* NIC banner */
 .nic-mode-banner {
     position: relative;
@@ -164,7 +240,11 @@ html.nic-mode .search-area {
 
 @media (prefers-reduced-motion: reduce) {
     .nic-flag-slice,
-    .nic-flag-ring {
+    .nic-flag-ring,
+    .nic-walker-body,
+    .nic-walker .nic-flag-cloth,
+    .nic-leg,
+    .nic-arm-back {
         animation: none !important;
     }
 }

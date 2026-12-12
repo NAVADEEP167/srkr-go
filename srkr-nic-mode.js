@@ -7,7 +7,8 @@
      GPS smoothing, geofence, turn-by-turn, voice, arrival).
    • Destinations are limited to the 5 NIC places
      (+ the nearest washroom from Quick Facilities).
-   • The F1 car live marker becomes a waving Indian flag.
+   • The F1 car live marker becomes an NSS volunteer walking
+     with a waving Indian flag.
    • The welcome intro is skipped for camp visitors.
    • Shows what each place is for, and NIC room numbers.
    • Opens the S Block room photo guide (nic/indoor.js).
@@ -109,18 +110,66 @@
         return html;
     }
 
+    /**
+     * NSS volunteer walking with the national flag.
+     * Original SVG artwork; arms and legs are animated in nic-mode.css.
+     * Coordinates: 40 × 60 box, feet at (16, 58), flag pole at x = 26.
+     */
+    const VOLUNTEER_SVG = `
+        <svg class="nic-walker-svg" viewBox="0 0 40 60" width="40" height="60" aria-hidden="true">
+            <!-- back leg + back arm (behind the body) -->
+            <g class="nic-leg nic-leg-back">
+                <rect x="14" y="35" width="4.6" height="20" rx="2.2" fill="#22305F"/>
+                <ellipse cx="17.6" cy="56.4" rx="3.6" ry="1.9" fill="#111827"/>
+            </g>
+            <g class="nic-arm-back">
+                <rect x="12" y="20" width="4" height="13" rx="2" fill="#E9EEF3"/>
+                <circle cx="14" cy="33.6" r="2" fill="#B9774E"/>
+            </g>
+
+            <!-- body: white NSS shirt with badge -->
+            <rect x="11" y="18.5" width="11" height="18.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width=".6"/>
+            <rect x="11" y="33.5" width="11" height="3.5" rx="1.2" fill="#22305F"/>
+            <circle cx="14.6" cy="23.6" r="2.1" fill="#D62828"/>
+            <circle cx="14.6" cy="23.6" r="1.1" fill="none" stroke="#1B2A6B" stroke-width=".7"/>
+
+            <!-- front leg -->
+            <g class="nic-leg nic-leg-front">
+                <rect x="14.4" y="35" width="4.8" height="20" rx="2.3" fill="#2D3E7A"/>
+                <ellipse cx="18.2" cy="56.4" rx="3.7" ry="2" fill="#1F2937"/>
+            </g>
+
+            <!-- head -->
+            <rect x="15" y="15" width="3.4" height="4" rx="1.2" fill="#A86A43"/>
+            <circle cx="16.6" cy="11" r="5.2" fill="#B9774E"/>
+            <path d="M11.4 10.6 Q11.8 5 17 5.2 Q21.8 5.4 22 9.8 Q19.6 7.6 16.6 8.4 Q13.6 9 11.4 10.6Z" fill="#1F1A17"/>
+            <circle cx="19" cy="11.2" r=".75" fill="#1F1A17"/>
+            <path d="M18.2 13.6 Q19.4 14.4 20.4 13.4" stroke="#6B3E26" stroke-width=".6" fill="none" stroke-linecap="round"/>
+
+            <!-- flag pole + front arm holding it -->
+            <rect x="25.2" y="1" width="1.8" height="50" rx=".9" fill="url(#nicPole)"/>
+            <circle cx="26.1" cy="1.2" r="1.6" fill="#D4A017"/>
+            <path d="M19.5 20.5 L25.2 24.5" stroke="#E9EEF3" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="26" cy="25" r="2.1" fill="#B9774E"/>
+            <defs>
+                <linearGradient id="nicPole" x1="0" x2="1">
+                    <stop offset="0" stop-color="#8A8F98"/><stop offset=".5" stop-color="#F1F3F5"/><stop offset="1" stop-color="#6B717A"/>
+                </linearGradient>
+            </defs>
+        </svg>`;
+
     window.createF1MarkerIcon = function () {
         return L.divIcon({
             className: "srkr-nic-flag-wrapper",
             html: `
-                <div class="srkr-nic-flag" aria-label="Your live location">
+                <div class="srkr-nic-flag nic-walker" aria-label="You — NSS volunteer with the national flag">
                     <span class="nic-flag-ring"></span>
-                    <span class="nic-flag-pole"></span>
-                    <span class="nic-flag-cloth">${flagClothHTML(36, 24, 12)}</span>
+                    <span class="nic-walker-body">${VOLUNTEER_SVG}</span>
+                    <span class="nic-flag-cloth">${flagClothHTML(30, 20, 10)}</span>
                 </div>`,
-            iconSize: [44, 56],
-            iconAnchor: [6, 54],
-            popupAnchor: [10, -50]
+            iconSize: [58, 66],
+            iconAnchor: [17, 63],
+            popupAnchor: [10, -60]
         });
     };
 
@@ -133,7 +182,7 @@
 
     const styleLink = document.createElement("link");
     styleLink.rel = "stylesheet";
-    styleLink.href = "nic/nic-mode.css?v=9";
+    styleLink.href = "nic/nic-mode.css?v=10";
     document.head.appendChild(styleLink);
 
 
@@ -184,7 +233,7 @@
        3b. INSIDE THE BUILDING — photo guide (nic/indoor.js)
     ----------------------------------------------------- */
     const indoorScript = document.createElement("script");
-    indoorScript.src = "nic/indoor.js?v=9";
+    indoorScript.src = "nic/indoor.js?v=10";
     indoorScript.onload = function () {
         if (shownInfoId) addInsideButton(shownInfoId);
     };
