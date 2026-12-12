@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "srkr-go-pwa-v2";
+const CACHE_NAME = "srkr-go-pwa-v3";
 
 const APP_FILES = [
     "./",
