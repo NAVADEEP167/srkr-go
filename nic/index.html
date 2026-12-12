@@ -5,7 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0E1417">
     <title>NIC 2026 · SRKR Go Campus Navigator</title>
+    <meta name="description" content="Find every National Integration Camp 2026 venue and your room at S.R.K.R. Engineering College, Bhimavaram — live GPS navigation, photo guides and 11 languages.">
+
+    <!-- Link preview (WhatsApp, Telegram, etc.) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="NIC 2026 · SRKR Go Campus Navigator">
+    <meta property="og:description" content="Every NIC venue and your room — live GPS navigation, photo guides, 11 languages.">
+    <meta property="og:url" content="https://navadeep167.github.io/srkr-go/nic/">
+    <meta property="og:image" content="https://navadeep167.github.io/srkr-go/assets/pwa-512.png">
+    <meta name="twitter:card" content="summary">
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +24,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Sans+Telugu:wght@400;700&family=Noto+Sans+Tamil:wght@400;700&family=Noto+Sans+Kannada:wght@400;700&family=Noto+Sans+Malayalam:wght@400;700&family=Noto+Sans+Bengali:wght@400;700&family=Noto+Sans+Gujarati:wght@400;700&family=Noto+Sans+Gurmukhi:wght@400;700&family=Noto+Sans+Oriya:wght@400;700&display=swap">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="nic.css">
+    <link rel="stylesheet" href="indoor.css">
 
     <script>
         /* Same theme key as SRKR Go, so the choice carries over */
@@ -26,6 +37,7 @@
     </script>
 </head>
 <body>
+<noscript><p class="noscript">Please enable JavaScript to use the NIC navigator.</p></noscript>
 
 <div class="tricolor"></div>
 
@@ -39,6 +51,7 @@
     </a>
     <div class="topbar-actions">
         <button class="icon-btn guide-btn" type="button" data-open-manual aria-label="How to use">📖 <span>Guide</span></button>
+        <button class="icon-btn" type="button" data-share aria-label="Share this page">📤</button>
         <button id="themeBtn" class="icon-btn" type="button" aria-label="Switch theme">🌙</button>
     </div>
 </header>
@@ -60,6 +73,12 @@
             <span class="chip">📍 I-Block, SRKR</span>
             <span class="chip">🤝 Not Me, But You</span>
         </div>
+        <ul class="stats" aria-label="Camp at a glance">
+            <li><b>13</b><span>States</span></li>
+            <li><b>7</b><span>Days</span></li>
+            <li><b>5</b><span>Venues</span></li>
+        </ul>
+        <div id="campStatus" class="camp-status" aria-live="polite"></div>
         <button type="button" class="guide-cta" data-open-manual>
             📖 How to use · उपयोग कैसे करें · 11 languages
         </button>
@@ -67,12 +86,33 @@
             <br><span>स्वागत है · స్వాగతం · வரவேற்கிறோம் · ಸ್ವಾಗತ · സ്വാഗതം</span></p>
     </section>
 
+    <!-- ROOM FINDER -->
+    <section class="section finder glass" aria-labelledby="finderTitle">
+        <div class="section-head">
+            <h2 id="finderTitle">Find my room</h2>
+            <span class="hint">अपना कमरा खोजें</span>
+        </div>
+        <form id="finderForm" class="finder-form" role="search">
+            <span class="finder-icon" aria-hidden="true">🔎</span>
+            <input id="finderInput" type="search" inputmode="search" autocomplete="off" enterkeyhint="go"
+                   placeholder="Room number, venue or “food”" aria-label="Search a room number, venue or purpose">
+        </form>
+        <div class="suggest" aria-label="Try">
+            <button type="button" data-suggest="S-406">S-406</button>
+            <button type="button" data-suggest="612">612</button>
+            <button type="button" data-suggest="food">Food</button>
+            <button type="button" data-suggest="inauguration">Inauguration</button>
+        </div>
+        <ul id="finderResults" class="results" hidden></ul>
+    </section>
+
     <!-- DESTINATIONS -->
     <section class="section">
         <div class="section-head">
             <h2>Where to?</h2>
-            <span class="hint">आप कहाँ जाना चाहते हैं?</span>
+            <button id="distanceBtn" type="button" class="pill-btn">📍 Walking time</button>
         </div>
+        <p id="distanceStatus" class="hint sub">आप कहाँ जाना चाहते हैं? · Tap a card to start live navigation</p>
         <div id="destList" class="dest-grid"></div>
     </section>
 
@@ -80,7 +120,7 @@
     <section class="section">
         <div class="section-head">
             <h2>Quick facilities</h2>
-            <span class="hint">Nearest washroom from where you are</span>
+            <span class="hint">Nearest to you</span>
         </div>
         <div class="quick-grid">
             <a class="quick-card" data-quick="boys" href="../?nic=1&amp;quick=boys">
@@ -119,14 +159,28 @@
 
 <footer class="footer">
     <div class="tricolor thin"></div>
-    <p><strong>One Nation · Many Cultures · One Spirit</strong></p>
-    <p>Designed &amp; Developed with ❤️ by <strong>KOTHAPALLI NAVADEEP KUMAR</strong></p>
-    <p class="student-info">1st Year B.Tech · Computer Science and Information Technology (CSIT)</p>
-    <p><a href="../">Open full SRKR Go</a></p>
+    <p class="footer-motto"><strong>One Nation · Many Cultures · One Spirit</strong></p>
+
+    <div class="credit glass">
+        <p class="credit-label">Designed &amp; Developed by</p>
+        <p class="credit-name">KOTHAPALLI NAVADEEP KUMAR</p>
+        <p class="student-info">B.Tech · Computer Science and Information Technology (CSIT) · SRKR Engineering College</p>
+        <ul class="stack" aria-label="Built with">
+            <li>Leaflet</li><li>OpenStreetMap</li><li>Supabase</li><li>Web Speech</li><li>Geolocation</li><li>PWA</li>
+        </ul>
+    </div>
+
+    <p class="footer-links">
+        <a href="../">Open full SRKR Go</a>
+        <span aria-hidden="true">·</span>
+        <button type="button" class="link-btn" data-share>Share this page</button>
+    </p>
+    <p class="build">SRKR Go · NIC Edition 2026</p>
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="nic-data.js"></script>
 <script src="indoor.js"></script>
 <script src="nic.js"></script>
 <script src="manual.js"></script>

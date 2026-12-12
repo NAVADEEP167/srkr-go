@@ -1,0 +1,370 @@
+/* =========================================================
+   NIC 2026 — INSIDE THE BUILDING · PHOTO GUIDE STYLES
+   ---------------------------------------------------------
+   Used by nic/indoor.js on the NIC page and inside SRKR Go
+   (NIC mode). Self-contained colours so it looks the same
+   on both pages.
+========================================================= */
+.nic-in {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgba(4, 10, 14, 0.72);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    font-family:
+        "DM Sans",
+        "Noto Sans Devanagari",
+        system-ui,
+        -apple-system,
+        "Segoe UI",
+        sans-serif;
+}
+.nic-in.open {
+    display: flex;
+}
+.nic-in-card {
+    position: relative;
+    width: min(480px, 100%);
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #121a1f;
+    color: #e6edf0;
+    border-radius: 24px 24px 0 0;
+    overflow: hidden;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.45);
+    animation: nicInUp 0.28s ease;
+}
+@media (min-width: 600px) {
+    .nic-in {
+        align-items: center;
+    }
+    .nic-in-card {
+        border-radius: 24px;
+        max-height: 94vh;
+    }
+}
+@keyframes nicInUp {
+    from {
+        transform: translateY(40px);
+        opacity: 0;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+.nic-in-card::before {
+    content: "";
+    display: block;
+    height: 5px;
+    flex-shrink: 0;
+    background: linear-gradient(90deg, #ff9933 33%, #fff 33% 66%, #138808 66%);
+}
+.nic-in-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px 8px;
+}
+.nic-in-head .ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: rgba(45, 212, 191, 0.14);
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+.nic-in-head h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.2;
+    font-family: "Bricolage Grotesque", "DM Sans", sans-serif;
+}
+.nic-in-head small {
+    display: block;
+    color: #8a9ba3;
+    font-size: 0.74rem;
+}
+.nic-in-head .sp {
+    flex: 1;
+    min-width: 0;
+}
+.nic-in-x,
+.nic-in-link {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: inherit;
+    border-radius: 12px;
+    font: inherit;
+    cursor: pointer;
+}
+.nic-in-x {
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+.nic-in-link {
+    padding: 6px 10px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.nic-in-body {
+    overflow-y: auto;
+    padding: 0 14px 14px;
+}
+
+.nic-in-q {
+    margin: 4px 0 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+.nic-in-q span {
+    display: block;
+    color: #8a9ba3;
+    font-weight: 500;
+    font-size: 0.8rem;
+}
+.nic-in-route {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    margin-bottom: 10px;
+    padding: 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition:
+        border-color 0.15s,
+        transform 0.15s;
+}
+.nic-in-route:hover,
+.nic-in-route:focus-visible {
+    border-color: #2dd4bf;
+    transform: translateY(-1px);
+    outline: none;
+}
+.nic-in-route .ri {
+    font-size: 1.5rem;
+    width: 34px;
+    text-align: center;
+}
+.nic-in-route b {
+    display: block;
+    font-size: 1rem;
+}
+.nic-in-route small {
+    color: #ff9933;
+    font-weight: 700;
+    font-size: 0.78rem;
+}
+.nic-in-route .go {
+    margin-left: auto;
+    color: #2dd4bf;
+    font-weight: 800;
+}
+
+.nic-in-photo {
+    position: relative;
+    margin: 0 -14px;
+    background: #0a1014;
+    height: min(52vh, 440px);
+    overflow: hidden;
+    cursor: zoom-in;
+}
+.nic-in-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    animation: nicInFade 0.3s ease;
+}
+.nic-in-photo.zoom {
+    cursor: zoom-out;
+}
+.nic-in-photo.zoom img {
+    object-fit: contain;
+}
+@keyframes nicInFade {
+    from {
+        opacity: 0.2;
+    }
+    to {
+        opacity: 1;
+    }
+}
+.nic-in-ph {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    gap: 8px;
+    color: #8a9ba3;
+    background:
+        radial-gradient(circle at 50% 40%, rgba(255, 153, 51, 0.18), transparent 60%),
+        linear-gradient(160deg, #18242b, #0c1317);
+}
+.nic-in-ph .big {
+    font-size: 4rem;
+}
+.nic-in-floor {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    background: rgba(0, 0, 0, 0.62);
+    color: #fff;
+    letter-spacing: 0.02em;
+}
+.nic-in-count {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    background: #ff9933;
+    color: #1b1206;
+}
+.nic-in-arrow {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 1.7rem;
+    background: rgba(0, 0, 0, 0.6);
+    box-shadow:
+        0 0 0 3px #ff9933,
+        0 0 0 6px #fff,
+        0 0 0 9px #138808;
+}
+.nic-in-step h4 {
+    margin: 12px 0 4px;
+    font-size: 1.15rem;
+    font-family: "Bricolage Grotesque", "DM Sans", sans-serif;
+}
+.nic-in-step p {
+    margin: 0;
+    line-height: 1.5;
+    font-size: 0.95rem;
+}
+.nic-in-step p.hi {
+    margin-top: 6px;
+    color: #9fb0b8;
+    font-size: 0.88rem;
+}
+.nic-in-step p b {
+    color: #ffb45c;
+}
+.nic-in-done {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(34, 164, 71, 0.16);
+    color: #7ee2a0;
+    font-weight: 700;
+    font-size: 0.88rem;
+}
+.nic-in-dots {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin: 12px 0 2px;
+}
+.nic-in-dots i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    transition: all 0.2s;
+}
+.nic-in-dots i.on {
+    width: 22px;
+    border-radius: 6px;
+    background: #ff9933;
+}
+.nic-in-foot {
+    display: flex;
+    gap: 10px;
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.nic-in-foot button {
+    flex: 1;
+    padding: 13px;
+    border-radius: 14px;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    border: 0;
+}
+.nic-in-back {
+    background: rgba(255, 255, 255, 0.08);
+    color: inherit;
+}
+.nic-in-next {
+    background: #2dd4bf;
+    color: #04201c;
+}
+.nic-in-next.last {
+    background: linear-gradient(90deg, #ff9933, #f5f5f5, #22a447);
+    color: #0b1a10;
+}
+.nic-in-foot[hidden],
+.nic-in-link[hidden] {
+    display: none;
+}
+.nic-in-foot button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+    .nic-in-card,
+    .nic-in-photo img {
+        animation: none;
+    }
+}
+
+/* button used on the NIC page and in the NIC mode card */
+.nic-inside-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 153, 51, 0.55);
+    background: rgba(255, 153, 51, 0.14);
+    color: inherit;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+}
+.nic-inside-btn:hover {
+    background: rgba(255, 153, 51, 0.24);
+}

@@ -10,6 +10,11 @@
    • The F1 car live marker becomes a waving Indian flag.
    • The welcome intro is skipped for camp visitors.
    • Shows what each place is for, and NIC room numbers.
+   • Opens the S Block room photo guide (nic/indoor.js).
+
+   Files:  nic/nic-data.js  (places & rooms — load first)
+           nic/nic-mode.css (styles)
+           nic/indoor.js    (photo guide, loaded on demand)
 
    Links:  ?nic=1&to=s-block      → navigate to a NIC place
            ?nic=1&quick=boys      → nearest boys washroom
@@ -25,52 +30,36 @@
     window.SRKR_NIC_MODE = true;
     document.documentElement.classList.add("nic-mode");
 
-    const NIC_PLACES = [
-        "i-auditorium",
-        "open-air-auditorium",
-        "s-block",
-        "girls-hostel",
-        "tennis-court"
-    ];
+    /* Places, purposes and rooms come from nic/nic-data.js */
+    const DATA = window.NIC_DATA;
+    if (!DATA) {
+        console.error("NIC mode: nic/nic-data.js must load before srkr-nic-mode.js");
+        return;
+    }
 
-    /* What each place is used for during NIC 2026 */
-    const NIC_INFO = {
-        "i-auditorium": {
-            icon: "🎤",
-            title: "I-Block Auditorium",
-            purpose: "Culturals · Inauguration · Meetings"
-        },
-        "open-air-auditorium": {
-            icon: "🎭",
-            title: "Open Air Auditorium",
-            purpose: "Open-air venue"
-        },
-        "tennis-court": {
-            icon: "🍽️",
-            title: "Tennis Court",
-            purpose: "Food / dining area for NIC participants"
-        },
-        "girls-hostel": {
-            icon: "🏠",
-            title: "Girls Hostel",
-            purpose: "Accommodation for NIC girls",
-            rooms: [
-                "Rooms 601 – 618",
-                "Rooms 620 – 623",
-                "Room 705"
-            ]
-        },
-        "s-block": {
-            icon: "🏫",
-            title: "S Block",
-            purpose: "Accommodation for NIC boys",
-            rooms: [
-                "First floor: S-201, S-202, S-203 (boys)",
-                "Third floor: S-406, S-407 (boys)",
-                "Third floor: S-409 (Male Programme Officer)"
-            ]
+    const NIC_PLACES = DATA.PLACES.map(function (p) { return p.id; });
+
+    /** Room lines shown on the place card while navigating. */
+    function roomLines(place) {
+        const groups = DATA.ROOM_GROUPS.filter(function (g) { return g.building === place.id; });
+        if (place.id === "girls-hostel") {
+            return (place.rooms || []).map(function (r) { return (/–/.test(r) ? "Rooms " : "Room ") + r; });
         }
-    };
+        return groups.map(function (g) {
+            return (g.floor ? g.floor + ": " : "") + g.rooms.join(", ") + " (" + g.who + ")";
+        });
+    }
+
+    const NIC_INFO = {};
+    DATA.PLACES.forEach(function (p) {
+        const rooms = roomLines(p);
+        NIC_INFO[p.id] = {
+            icon: p.icon,
+            title: p.name,
+            purpose: p.purpose,
+            rooms: rooms.length ? rooms : null
+        };
+    });
 
 
     /* -----------------------------------------------------
@@ -139,132 +128,13 @@
     /* -----------------------------------------------------
        2. STYLES
     ----------------------------------------------------- */
-    const style = document.createElement("style");
-    style.id = "srkrNicModeStyles";
-    style.textContent = `
-        .srkr-nic-flag-wrapper { background: none; border: 0; }
+    /* The flag artwork is shared with nic-mode.css through a CSS variable */
+    document.documentElement.style.setProperty("--nic-flag-svg", 'url("' + FLAG_SVG + '")');
 
-        .srkr-nic-flag {
-            position: relative;
-            width: 44px;
-            height: 56px;
-            transform-origin: 6px 54px;
-        }
-        .nic-flag-pole {
-            position: absolute;
-            left: 4px;
-            bottom: 2px;
-            width: 3px;
-            height: 52px;
-            border-radius: 2px;
-            background: linear-gradient(90deg, #8a8f98, #f1f3f5, #6b717a);
-            box-shadow: 0 1px 3px rgba(0, 0, 0, .45);
-        }
-        .nic-flag-pole::before {
-            content: "";
-            position: absolute;
-            top: -4px;
-            left: -2px;
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #d4a017;
-        }
-        .nic-flag-cloth {
-            position: absolute;
-            left: 7px;
-            top: 3px;
-            display: flex;
-            filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35));
-        }
-        .nic-flag-slice {
-            display: block;
-            flex-shrink: 0;
-            background-image: url("${FLAG_SVG}");
-            background-repeat: no-repeat;
-            animation: nicFlagWave 1.1s ease-in-out infinite alternate;
-        }
-        @keyframes nicFlagWave {
-            from { transform: translateY(-2px); filter: brightness(1.08); }
-            to   { transform: translateY(2px);  filter: brightness(.88); }
-        }
-        .nic-flag-ring {
-            position: absolute;
-            left: -4px;
-            bottom: -4px;
-            width: 20px;
-            height: 10px;
-            border-radius: 50%;
-            background: rgba(45, 212, 191, .55);
-            animation: nicFlagRing 1.8s ease-out infinite;
-        }
-        @keyframes nicFlagRing {
-            from { transform: scale(.5); opacity: 1; }
-            to   { transform: scale(1.8); opacity: 0; }
-        }
-
-        /* NIC banner */
-        .nic-mode-banner {
-            position: relative;
-            z-index: 5;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 9px 64px 9px 14px;   /* room for the theme lamp */
-            background: var(--glass, rgba(24, 34, 40, .58));
-            border-bottom: 1px solid var(--edge, rgba(255, 255, 255, .09));
-            color: var(--text, #E6EDF0);
-            font-size: 13px;
-            font-weight: 700;
-            -webkit-backdrop-filter: blur(20px);
-            backdrop-filter: blur(20px);
-        }
-        .nic-mode-banner::before {
-            content: "";
-            position: absolute;
-            left: 0; right: 0; top: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #FF9933 0 33.3%, #fff 33.3% 66.6%, #138808 66.6%);
-        }
-        .nic-mode-banner a {
-            color: var(--accent, #2DD4BF);
-            text-decoration: none;
-            white-space: nowrap;
-        }
-        .nic-mode-banner .nic-mini-flag {
-            display: inline-flex;
-            vertical-align: middle;
-            margin-right: 6px;
-        }
-
-        /* What this place is for */
-        .nic-place-info {
-            position: relative;
-            z-index: 5;
-            margin: 10px 14px 0;
-            padding: 12px 14px;
-            border-radius: 14px;
-            border: 1px solid var(--edge, rgba(255, 255, 255, .09));
-            border-left: 4px solid #FF9933;
-            background: var(--glass, rgba(24, 34, 40, .58));
-            color: var(--text, #E6EDF0);
-            font-size: 13px;
-            line-height: 1.5;
-        }
-        .nic-place-info strong { font-size: 15px; }
-        .nic-place-info .nic-purpose { color: var(--accent, #2DD4BF); font-weight: 700; }
-        .nic-place-info ul { margin: 6px 0 0 18px; padding: 0; }
-        .nic-place-info[hidden] { display: none; }
-
-        /* NIC visitors only need the 5 camp places */
-        html.nic-mode .search-area { display: none !important; }
-
-        @media (prefers-reduced-motion: reduce) {
-            .nic-flag-slice, .nic-flag-ring { animation: none !important; }
-        }
-    `;
-    document.head.appendChild(style);
+    const styleLink = document.createElement("link");
+    styleLink.rel = "stylesheet";
+    styleLink.href = "nic/nic-mode.css";
+    document.head.appendChild(styleLink);
 
 
     /* -----------------------------------------------------
@@ -278,9 +148,9 @@
     banner.innerHTML = `
         <span>
             <span class="nic-mini-flag">${flagClothHTML(24, 16, 8)}</span>
-            NIC 2026 · Campus Navigator
+            NIC 2026 <span class="nic-banner-sub">· Camp Navigator</span>
         </span>
-        <a href="./nic/">← All NIC places</a>`;
+        <a href="./nic/">← NIC home</a>`;
     document.body.insertBefore(banner, document.body.firstChild);
 
     const placeInfo = document.createElement("div");

@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "srkr-go-pwa-v5";
+const CACHE_NAME = "srkr-go-pwa-v6";
 
 const APP_FILES = [
     "./",
@@ -14,6 +14,8 @@ const APP_FILES = [
     "./srkr-app-navigation.js",
     "./srkr-tabbar.js",
     "./srkr-nic-mode.js",
+    "./nic/nic-data.js",
+    "./nic/nic-mode.css",
     "./srkr-loaders.js",
     "./srkr-voice-guidance.js",
     "./user-manual.js",

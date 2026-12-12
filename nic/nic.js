@@ -1,187 +1,503 @@
-/* =========================================================
-   NIC 2026 — SRKR GO WELCOME PAGE
-   ---------------------------------------------------------
-   Navigation itself runs inside SRKR Go (NIC mode), so it
-   works exactly like the main app:
-       ../?nic=1&to=<location-id>
-========================================================= */
+/**
+ * =========================================================
+ *  NIC 2026 — LANDING PAGE CONTROLLER
+ * ---------------------------------------------------------
+ *  Navigation itself runs inside SRKR Go (NIC mode), so it
+ *  behaves exactly like the main app:  ../?nic=1&to=<id>
+ *
+ *  Modules
+ *    1. Utilities           ($, escapeHTML, toast, geo maths)
+ *    2. Hero flag           animated waving tricolour
+ *    3. Camp status         "Starts tomorrow" / "Day 3 of 7"
+ *    4. Room finder         search a room, venue or purpose
+ *    5. Place cards         venues + walking time + photo guide
+ *    6. Location            one GPS fix → distances, map dot
+ *    7. Campus map          SRKR-only Leaflet map
+ *    8. Theme & share       shared theme key, Web Share API
+ *
+ *  Depends on: nic-data.js (NIC_DATA), indoor.js (NICIndoor,
+ *  optional), Leaflet (optional — page works without it).
+ * =========================================================
+ */
 
-const NIC_DESTINATIONS = [
-    { id: "i-auditorium",        name: "I-Block Auditorium",  hi: "आई ब्लॉक सभागार", tag: "Culturals · Inauguration · Meetings", icon: "🎤", lat: 16.54516539008655, lng: 81.49580736766806 },
-    { id: "open-air-auditorium", name: "Open Air Auditorium", hi: "खुला सभागार",       tag: "Open-air venue", icon: "🎭", lat: 16.543482,         lng: 81.496512,
-      corners: [
-          [16.543269252733264, 81.49674722689588],
-          [16.543635962375912, 81.49672642381847],
-          [16.543652580620932, 81.49631036227845],
-          [16.543371178145435, 81.49626413321845]
-      ] },
-    { id: "s-block", rooms: ["First floor: S-201, S-202, S-203", "Third floor: S-406, S-407", "Third floor: S-409 · Male Programme Officer"],             name: "S Block",             hi: "एस ब्लॉक",          tag: "Boys accommodation", icon: "🏫", lat: 16.54569677913799, lng: 81.49619375822975,
-      corners: [
-          [16.54585639590504, 81.49637559210122],
-          [16.545874496119914, 81.49619693854588],
-          [16.545878673092325, 81.49603280966984],
-          [16.545704632498218, 81.49602845226606],
-          [16.545472114019407, 81.49603861954155],
-          [16.545466544711093, 81.49619984348175],
-          [16.54547629100055, 81.49637268716535],
-          [16.5456948862203, 81.49638140197293]
-      ] },
-    { id: "girls-hostel", rooms: ["601 – 618", "620 – 623", "705"],        name: "Girls Hostel",        hi: "बालिका छात्रावास",  tag: "Girls accommodation", icon: "🏠", lat: 16.545479612500355, lng: 81.49531876102293 },
-    { id: "tennis-court",        name: "Tennis Court",        hi: "टेनिस कोर्ट",       tag: "Food / dining", icon: "🍽️", lat: 16.5451843,         lng: 81.4960903,
-      corners: [
-          [16.545347176421842, 81.49599171709909],
-          [16.545347176421842, 81.49620118024787],
-          [16.545018221901596, 81.49617889693415],
-          [16.545024630111897, 81.49598948876772]
-      ] }
-];
+(function () {
+    "use strict";
 
-const CAMPUS_BOUNDARY = [
-    [16.542856186085523, 81.4952702798502],
-    [16.54221840221042, 81.4973417642981],
-    [16.54351009419382, 81.49730972558808],
-    [16.543540113290227, 81.49759980545447],
-    [16.546726850855418, 81.4971053511366],
-    [16.546342928398584, 81.4961774251979],
-    [16.54600640315133, 81.49600106982459],
-    [16.545943205850207, 81.49567472997367],
-    [16.546347668184232, 81.49524290653525],
-    [16.545955845307557, 81.49472208131736],
-    [16.545466065596546, 81.49529235196556],
-    [16.54375498669699, 81.49523136926692]
-];
-
-function navigateUrl(id) {
-    return `../?nic=1&to=${encodeURIComponent(id)}`;
-}
-
-/* ---------------- WAVING FLAG (hero) ---------------- */
-(function buildHeroFlag() {
-    const holder = document.getElementById("heroFlag");
-    if (!holder) return;
-
-    let spokes = "";
-    for (let i = 0; i < 24; i++) {
-        const a = (i * 15 * Math.PI) / 180;
-        spokes += `<line x1='45' y1='30' x2='${(45 + 8 * Math.cos(a)).toFixed(2)}' y2='${(30 + 8 * Math.sin(a)).toFixed(2)}'/>`;
+    const DATA = window.NIC_DATA;
+    if (!DATA) {
+        console.error("NIC: nic-data.js must load before nic.js");
+        return;
     }
-    const svg = "data:image/svg+xml;utf8," + encodeURIComponent(
-        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60'>" +
-        "<rect width='90' height='20' fill='#FF9933'/>" +
-        "<rect y='20' width='90' height='20' fill='#FFFFFF'/>" +
-        "<rect y='40' width='90' height='20' fill='#138808'/>" +
-        "<g stroke='#000080' stroke-width='0.8' fill='none'><circle cx='45' cy='30' r='8.5' stroke-width='1.3'/>" + spokes + "</g>" +
-        "<circle cx='45' cy='30' r='1.6' fill='#000080'/></svg>");
 
-    const width = 81, height = 54, slices = 18, sw = width / slices;
-    let cloth = "";
-    for (let i = 0; i < slices; i++) {
-        cloth += `<span class="flag-slice" style="width:${sw}px;height:${height}px;` +
-            `background-image:url(&quot;${svg}&quot;);background-size:${width}px ${height}px;` +
-            `background-position:-${(i * sw).toFixed(2)}px 0;animation-delay:-${(i * 0.08).toFixed(2)}s"></span>`;
+    const WALK_SPEED_M_PER_MIN = 75;   // relaxed walking pace
+    const FAR_FROM_CAMPUS_M = 3000;    // beyond this, distances are not useful
+    const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+
+    /* =====================================================
+       1. UTILITIES
+    ===================================================== */
+
+    /** @param {string} sel @param {ParentNode} [root] */
+    const $ = (sel, root = document) => root.querySelector(sel);
+
+    /** Escape text before putting it into innerHTML. */
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, (c) => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[c]);
     }
-    holder.innerHTML = `<span class="pole"></span><span class="cloth">${cloth}</span>`;
-})();
 
-/* ---------------- DESTINATION CARDS ---------------- */
-const list = document.getElementById("destList");
-NIC_DESTINATIONS.forEach((d) => {
-    const card = document.createElement("div");
-    card.className = "dest-card";
-    card.innerHTML = `
-        <span class="dest-icon">${d.icon}</span>
-        <span class="dest-name">${d.name}</span>
-        <span class="dest-tag">${d.tag}</span>
-        <span class="dest-hi">${d.hi}</span>
-        ${d.rooms ? `<span class="dest-rooms">${d.rooms.map((r) => `<span>${r}</span>`).join("")}</span>` : ""}
-        <a class="dest-go" href="${navigateUrl(d.id)}">NAVIGATE →</a>`;
-    list.appendChild(card);
-    addInsideButton(card, d.id);
-});
+    let toastTimer = null;
+    /** Small bottom notification. */
+    function toast(message) {
+        let el = $(".toast");
+        if (!el) {
+            el = document.createElement("div");
+            el.className = "toast";
+            el.setAttribute("role", "status");
+            document.body.appendChild(el);
+        }
+        el.textContent = message;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
 
-/* ---------------- INSIDE THE BUILDING (photo guide, nic/indoor.js) ---------------- */
-function addInsideButton(card, id) {
-    if (!window.NICIndoor) return;
-    const make = (label) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "nic-inside-btn";
-        btn.textContent = label;
-        btn.addEventListener("click", () => window.NICIndoor.open(id));
-        card.querySelector(".dest-go").before(btn);
-    };
-    if (window.NICIndoor.hasGuide(id)) {
-        make("🚪 Find your room · photo guide");
-    } else {
-        /* show "See photos" only when GO FAN has approved photos */
-        window.NICIndoor.loadGallery(id).then((photos) => {
-            if (photos.length) make("📸 See what it looks like");
+    /** Great-circle distance in metres. */
+    function distanceMeters([lat1, lng1], [lat2, lng2]) {
+        const R = 6371000;
+        const toRad = (d) => (d * Math.PI) / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLng = toRad(lng2 - lng1);
+        const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+        return 2 * R * Math.asin(Math.sqrt(a));
+    }
+
+    const walkMinutes = (meters) => Math.max(1, Math.round(meters / WALK_SPEED_M_PER_MIN));
+
+    function formatWalk(meters) {
+        const minutes = walkMinutes(meters);
+        const dist = meters < 1000 ? `${Math.round(meters / 10) * 10} m` : `${(meters / 1000).toFixed(1)} km`;
+        return `${dist} · ${minutes} min`;
+    }
+
+    /** Today's date in India as "YYYY-MM-DD". */
+    function todayIST() {
+        return new Date(Date.now() + IST_OFFSET_MS).toISOString().slice(0, 10);
+    }
+
+    const placeName = (id) => (DATA.place(id) || { name: id }).name;
+    const navigateUrl = (id) => DATA.navigateUrl(id);
+
+
+    /* =====================================================
+       2. HERO FLAG
+    ===================================================== */
+    const FLAG_SVG = (() => {
+        let spokes = "";
+        for (let i = 0; i < 24; i++) {
+            const a = (i * 15 * Math.PI) / 180;
+            spokes += `<line x1='45' y1='30' x2='${(45 + 8 * Math.cos(a)).toFixed(2)}' y2='${(30 + 8 * Math.sin(a)).toFixed(2)}'/>`;
+        }
+        return "data:image/svg+xml;utf8," + encodeURIComponent(
+            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60'>" +
+            "<rect width='90' height='20' fill='#FF9933'/>" +
+            "<rect y='20' width='90' height='20' fill='#FFFFFF'/>" +
+            "<rect y='40' width='90' height='20' fill='#138808'/>" +
+            "<g stroke='#000080' stroke-width='0.8' fill='none'><circle cx='45' cy='30' r='8.5' stroke-width='1.3'/>" + spokes + "</g>" +
+            "<circle cx='45' cy='30' r='1.6' fill='#000080'/></svg>");
+    })();
+
+    function renderHeroFlag() {
+        const holder = $("#heroFlag");
+        if (!holder) return;
+        const width = 81, height = 54, slices = 18, sliceW = width / slices;
+        let cloth = "";
+        for (let i = 0; i < slices; i++) {
+            cloth += `<span class="flag-slice" style="width:${sliceW}px;height:${height}px;` +
+                `background-image:url(&quot;${FLAG_SVG}&quot;);background-size:${width}px ${height}px;` +
+                `background-position:-${(i * sliceW).toFixed(2)}px 0;animation-delay:-${(i * 0.08).toFixed(2)}s"></span>`;
+        }
+        holder.innerHTML = `<span class="pole"></span><span class="cloth">${cloth}</span>`;
+    }
+
+
+    /* =====================================================
+       3. CAMP STATUS
+    ===================================================== */
+    function renderCampStatus() {
+        const el = $("#campStatus");
+        if (!el) return;
+
+        const { start, end } = DATA.EVENT;
+        const today = todayIST();
+        const dayMs = 86400000;
+        const startDate = new Date(start + "T00:00:00Z");
+        const totalDays = Math.round((new Date(end + "T00:00:00Z") - startDate) / dayMs) + 1;
+        const dayIndex = Math.round((new Date(today + "T00:00:00Z") - startDate) / dayMs);
+
+        let label;
+        if (dayIndex < -1) label = `⏳ Starts in ${-dayIndex} days`;
+        else if (dayIndex === -1) label = "⏳ Starts tomorrow";
+        else if (dayIndex < totalDays) label = `<span class="live-dot"></span> Live now · Day ${dayIndex + 1} of ${totalDays}`;
+        else label = "✅ Camp concluded — thank you for coming!";
+
+        const days = [];
+        for (let i = 0; i < totalDays; i++) {
+            const d = new Date(startDate.getTime() + i * dayMs);
+            const state = i < dayIndex ? "past" : i === dayIndex ? "today" : "";
+            days.push(
+                `<li class="${state}"><small>${d.toLocaleDateString("en-IN", { weekday: "short", timeZone: "UTC" })}</small>` +
+                `<b>${d.getUTCDate()}</b></li>`
+            );
+        }
+
+        el.innerHTML = `<p class="camp-label">${label}</p><ol class="camp-days" aria-label="Camp days">${days.join("")}</ol>`;
+    }
+
+
+    /* =====================================================
+       4. ROOM FINDER
+    ===================================================== */
+    const norm = (s) => String(s).toLowerCase().replace(/[\s\-–·.]/g, "");
+
+    /**
+     * @param {string} query
+     * @returns {{rooms: Array, places: Array}}
+     */
+    function search(query) {
+        const q = norm(query);
+        const raw = query.trim().toLowerCase();
+        if (!q) return { rooms: [], places: [] };
+
+        const rooms = [];
+        DATA.ROOM_GROUPS.forEach((group) => {
+            group.rooms.forEach((room) => {
+                const r = norm(room);                 // "s406" or "612"
+                const bare = r.replace(/^s/, "");      // "406"
+                const hit = r === q || bare === q ||
+                    (q.length >= 2 && (r.startsWith(q) || bare.startsWith(q)));
+                if (hit) rooms.push({ room, group, exact: r === q || bare === q });
+            });
+        });
+        rooms.sort((a, b) => Number(b.exact) - Number(a.exact));
+
+        const places = raw.length < 2 ? [] : DATA.PLACES.filter((p) =>
+            p.name.toLowerCase().includes(raw) ||
+            p.purpose.toLowerCase().includes(raw) ||
+            p.keywords.some((k) => k.includes(raw) || raw.includes(k)));
+
+        return { rooms: rooms.slice(0, 6), places };
+    }
+
+    function actionButtons(placeId, route) {
+        const indoor = window.NICIndoor;
+        const guide = indoor && indoor.hasGuide(placeId)
+            ? `<button type="button" class="btn btn-ghost" data-guide="${placeId}" data-route="${route ?? ""}">🚪 Photo guide</button>`
+            : "";
+        return `<a class="btn btn-primary" href="${navigateUrl(placeId)}">Navigate →</a>${guide}`;
+    }
+
+    function renderFinderResults(query) {
+        const box = $("#finderResults");
+        if (!box) return;
+        if (!query.trim()) { box.innerHTML = ""; box.hidden = true; return; }
+
+        const { rooms, places } = search(query);
+        const items = [];
+
+        rooms.forEach(({ room, group }) => {
+            const place = DATA.place(group.building);
+            const where = [place.name, group.floor, group.who].filter(Boolean).map(escapeHTML).join(" · ");
+            const label = /^\d/.test(room) ? `Room ${room}` : room;
+            items.push(`
+                <li class="result">
+                    <span class="result-icon">🛏️</span>
+                    <div class="result-body"><b>${escapeHTML(label)}</b><small>${where}</small></div>
+                    <div class="result-actions">${actionButtons(group.building, group.route)}</div>
+                </li>`);
+        });
+
+        places.forEach((p) => {
+            items.push(`
+                <li class="result">
+                    <span class="result-icon">${p.icon}</span>
+                    <div class="result-body"><b>${escapeHTML(p.name)}</b><small>${escapeHTML(p.purpose)}</small></div>
+                    <div class="result-actions">${actionButtons(p.id)}</div>
+                </li>`);
+        });
+
+        box.hidden = false;
+        box.innerHTML = items.length
+            ? items.join("")
+            : `<li class="result empty">No match for “${escapeHTML(query.trim())}”. Try a room number like <b>612</b> or <b>S-406</b>, or a word like <b>food</b>.</li>`;
+    }
+
+    function initRoomFinder() {
+        const input = $("#finderInput");
+        if (!input) return;
+
+        input.addEventListener("input", () => renderFinderResults(input.value));
+        $("#finderForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const first = $("#finderResults .btn-primary");
+            if (first) window.location.href = first.href;
+        });
+        document.querySelectorAll("[data-suggest]").forEach((chip) =>
+            chip.addEventListener("click", () => {
+                input.value = chip.dataset.suggest;
+                renderFinderResults(input.value);
+                input.focus();
+            }));
+    }
+
+    /* One listener for every "Photo guide" button on the page */
+    document.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-guide]");
+        if (!btn || !window.NICIndoor) return;
+        e.preventDefault();
+        const route = btn.dataset.route === "" || btn.dataset.route === undefined ? undefined : Number(btn.dataset.route);
+        window.NICIndoor.open(btn.dataset.guide, route);
+    });
+
+
+    /* =====================================================
+       5. PLACE CARDS
+    ===================================================== */
+    function renderPlaceCards() {
+        const list = $("#destList");
+        if (!list) return;
+
+        DATA.PLACES.forEach((p) => {
+            const card = document.createElement("article");
+            card.className = "dest-card";
+            card.dataset.place = p.id;
+            card.style.setProperty("--place", p.accent);
+            card.innerHTML = `
+                <div class="dest-top">
+                    <span class="dest-icon">${p.icon}</span>
+                    <span class="dest-distance" hidden></span>
+                </div>
+                <h3 class="dest-name">${escapeHTML(p.name)}</h3>
+                <p class="dest-tag">${escapeHTML(p.purpose)}</p>
+                <p class="dest-hi" lang="hi">${escapeHTML(p.hi)}</p>
+                ${p.rooms ? `<p class="dest-rooms">${p.rooms.map((r) => `<span>${escapeHTML(r)}</span>`).join("")}</p>` : ""}
+                <div class="dest-actions">
+                    <a class="dest-go" href="${navigateUrl(p.id)}" aria-label="Navigate to ${escapeHTML(p.name)}">Navigate <span aria-hidden="true">→</span></a>
+                </div>`;
+            list.appendChild(card);
+            addPhotoButton(card, p.id);
         });
     }
-}
 
-/* ---------------- QUICK FACILITIES (SRKR Go nearest washroom) ---------------- */
-document.querySelectorAll("[data-quick]").forEach((el) => {
-    el.href = `../?nic=1&quick=${el.dataset.quick}`;
-});
-
-/* ---------------- CAMPUS-ONLY OVERVIEW MAP ---------------- */
-const campusBounds = L.latLngBounds(CAMPUS_BOUNDARY);
-const viewBounds = campusBounds.pad(0.06);
-
-const map = L.map("map", {
-    zoomControl: false,
-    maxZoom: 20,
-    maxBounds: viewBounds,
-    maxBoundsViscosity: 1
-});
-map.fitBounds(campusBounds, { padding: [12, 12] });
-map.setMinZoom(map.getZoom());
-L.control.zoom({ position: "bottomleft" }).addTo(map);
-
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 20,
-    maxNativeZoom: 19,
-    bounds: viewBounds,
-    attribution: "© OpenStreetMap"
-}).addTo(map);
-
-// Cover everything outside SRKR (world polygon with a campus-shaped hole)
-L.polygon([
-    [[-85, -180], [-85, 180], [85, 180], [85, -180]],
-    CAMPUS_BOUNDARY
-], { className: "nic-mask", interactive: false }).addTo(map);
-
-L.polygon(CAMPUS_BOUNDARY, { className: "nic-boundary", interactive: false }).addTo(map);
-
-NIC_DESTINATIONS.forEach((d) => {
-    const go = () => { window.location.href = navigateUrl(d.id); };
-    if (d.corners) {
-        L.polygon(d.corners, { className: "nic-dest-area" }).addTo(map).on("click", go);
+    /** Room guide for buildings that have one; GO FAN photos for the rest. */
+    function addPhotoButton(card, id) {
+        const indoor = window.NICIndoor;
+        if (!indoor) return;
+        const add = (label, attrs) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "nic-inside-btn";
+            btn.textContent = label;
+            Object.entries(attrs).forEach(([k, v]) => btn.setAttribute(k, v));
+            $(".dest-actions", card).prepend(btn);
+        };
+        if (indoor.hasGuide(id)) {
+            add("🚪 Find your room", { "data-guide": id, "data-route": "" });
+        } else {
+            indoor.loadGallery(id).then((photos) => {
+                if (photos.length) add("📸 Photos", { "data-guide": id, "data-route": "" });
+            });
+        }
     }
-    L.marker([d.lat, d.lng], {
-        icon: L.divIcon({
-            className: "",
-            html: `<div class="dest-pin"><span>${d.icon}</span></div>`,
-            iconSize: [40, 40],
-            iconAnchor: [20, 40],
-            tooltipAnchor: [0, -40]
-        })
-    })
-        .addTo(map)
-        .bindTooltip(d.name, { permanent: true, direction: "top", className: "nic-label" })
-        .on("click", go);
-});
 
-/* ---------------- THEME (shared with SRKR Go) ---------------- */
-const themeBtn = document.getElementById("themeBtn");
-function applyThemeIcon() {
-    themeBtn.textContent = document.documentElement.dataset.theme === "light" ? "🌙" : "☀️";
-}
-themeBtn.addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("srkrGoTheme", next); } catch (e) { /* ignore */ }
-    applyThemeIcon();
-});
-applyThemeIcon();
+
+    /* =====================================================
+       6. LOCATION → WALKING TIME
+    ===================================================== */
+    let userMarker = null;
+
+    function applyLocation(latlng) {
+        const campusCenter = [16.5447, 81.4962];
+        const fromCampus = distanceMeters(latlng, campusCenter);
+        const status = $("#distanceStatus");
+
+        if (fromCampus > FAR_FROM_CAMPUS_M) {
+            status.textContent = `You are ${(fromCampus / 1000).toFixed(1)} km from SRKR — walking times appear once you are on campus.`;
+            return;
+        }
+
+        const ranked = DATA.PLACES
+            .map((p) => ({ p, d: distanceMeters(latlng, p.center) }))
+            .sort((a, b) => a.d - b.d);
+
+        ranked.forEach(({ p, d }, i) => {
+            const card = $(`.dest-card[data-place="${p.id}"]`);
+            if (!card) return;
+            const badge = $(".dest-distance", card);
+            badge.hidden = false;
+            badge.textContent = `🚶 ${walkMinutes(d)} min`;
+            badge.title = `About ${formatWalk(d)} (straight line)`;
+            card.style.order = String(i);
+            card.classList.toggle("is-nearest", i === 0);
+        });
+        status.textContent = "Sorted by distance from you · straight-line estimate";
+
+        if (window.campusMap && window.L) {
+            if (!userMarker) {
+                userMarker = L.marker(latlng, {
+                    icon: L.divIcon({ className: "", html: '<div class="you-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }),
+                    interactive: false
+                }).addTo(window.campusMap);
+            } else {
+                userMarker.setLatLng(latlng);
+            }
+        }
+    }
+
+    function requestLocation(silent) {
+        const btn = $("#distanceBtn");
+        if (!("geolocation" in navigator)) {
+            if (!silent) toast("Location is not available on this device.");
+            return;
+        }
+        btn.disabled = true;
+        btn.textContent = "📍 Locating…";
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                btn.disabled = false;
+                btn.textContent = "📍 Refresh";
+                applyLocation([pos.coords.latitude, pos.coords.longitude]);
+            },
+            () => {
+                btn.disabled = false;
+                btn.textContent = "📍 Walking time";
+                if (!silent) toast("Please allow location access to see walking times.");
+            },
+            { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
+        );
+    }
+
+    function initLocation() {
+        const btn = $("#distanceBtn");
+        if (!btn) return;
+        btn.addEventListener("click", () => requestLocation(false));
+
+        /* If permission was already given, show walking times straight away */
+        if (navigator.permissions && navigator.permissions.query) {
+            navigator.permissions.query({ name: "geolocation" })
+                .then((res) => { if (res.state === "granted") requestLocation(true); })
+                .catch(() => { /* not supported */ });
+        }
+    }
+
+
+    /* =====================================================
+       7. CAMPUS MAP (SRKR only)
+    ===================================================== */
+    function initMap() {
+        const el = $("#map");
+        if (!el || !window.L) {
+            if (el) el.innerHTML = '<p class="map-fallback">Map could not load. The navigation buttons above still work.</p>';
+            return;
+        }
+
+        const boundary = DATA.CAMPUS_BOUNDARY;
+        const campusBounds = L.latLngBounds(boundary);
+        const viewBounds = campusBounds.pad(0.06);
+
+        const map = L.map(el, { zoomControl: false, maxZoom: 20, maxBounds: viewBounds, maxBoundsViscosity: 1 });
+        map.fitBounds(campusBounds, { padding: [12, 12] });
+        map.setMinZoom(map.getZoom());
+        L.control.zoom({ position: "bottomleft" }).addTo(map);
+        window.campusMap = map;
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 20, maxNativeZoom: 19, bounds: viewBounds, attribution: "© OpenStreetMap"
+        }).addTo(map);
+
+        /* World polygon with a campus-shaped hole hides everything outside SRKR */
+        L.polygon([[[-85, -180], [-85, 180], [85, 180], [85, -180]], boundary],
+            { className: "nic-mask", interactive: false }).addTo(map);
+        L.polygon(boundary, { className: "nic-boundary", interactive: false }).addTo(map);
+
+        DATA.PLACES.forEach((p) => {
+            const go = () => { window.location.href = navigateUrl(p.id); };
+            if (p.corners) L.polygon(p.corners, { className: "nic-dest-area" }).addTo(map).on("click", go);
+            L.marker(p.center, {
+                icon: L.divIcon({
+                    className: "",
+                    html: `<div class="dest-pin" style="--place:${p.accent}"><span>${p.icon}</span></div>`,
+                    iconSize: [40, 40], iconAnchor: [20, 40], tooltipAnchor: [0, -40]
+                }),
+                title: `Navigate to ${p.name}`
+            })
+                .addTo(map)
+                .bindTooltip(p.name, { permanent: true, direction: "top", className: "nic-label" })
+                .on("click", go);
+        });
+    }
+
+
+    /* =====================================================
+       8. THEME & SHARE
+    ===================================================== */
+    function initTheme() {
+        const btn = $("#themeBtn");
+        if (!btn) return;
+        const html = document.documentElement;
+        const paint = () => {
+            const light = html.dataset.theme === "light";
+            btn.textContent = light ? "🌙" : "☀️";
+            const meta = $('meta[name="theme-color"]');
+            if (meta) meta.content = light ? "#E9EEF0" : "#0E1417";
+        };
+        btn.addEventListener("click", () => {
+            html.dataset.theme = html.dataset.theme === "light" ? "dark" : "light";
+            try { localStorage.setItem("srkrGoTheme", html.dataset.theme); } catch (e) { /* private mode */ }
+            paint();
+        });
+        paint();
+    }
+
+    function initShare() {
+        const url = window.location.origin + window.location.pathname;
+        document.querySelectorAll("[data-share]").forEach((btn) =>
+            btn.addEventListener("click", async () => {
+                const payload = {
+                    title: "NIC 2026 · SRKR Go",
+                    text: "Find every NIC 2026 venue and your room at SRKR Engineering College:",
+                    url
+                };
+                try {
+                    if (navigator.share) { await navigator.share(payload); return; }
+                    await navigator.clipboard.writeText(url);
+                    toast("Link copied — paste it in WhatsApp 👍");
+                } catch (err) {
+                    if (err && err.name !== "AbortError") toast(url);
+                }
+            }));
+    }
+
+
+    /* =====================================================
+       BOOT
+    ===================================================== */
+    renderHeroFlag();
+    renderCampStatus();
+    renderPlaceCards();
+    initRoomFinder();
+    initMap();
+    initLocation();
+    initTheme();
+    initShare();
+
+    document.querySelectorAll("[data-quick]").forEach((el) => {
+        el.href = `../?nic=1&quick=${encodeURIComponent(el.dataset.quick)}`;
+    });
+
+    /* exposed for debugging in the console */
+    window.NICPage = { search, placeName };
+})();

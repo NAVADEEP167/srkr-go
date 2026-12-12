@@ -11,7 +11,7 @@
      Open Air Auditorium photos come from SRKR Go's approved
      GO FAN gallery (same Supabase endpoint as SRKR Go).
 
-   API:  NICIndoor.open(placeId)       open the guide
+   API:  NICIndoor.open(placeId, [route]) open the guide
          NICIndoor.hasGuide(placeId)   true if a room guide exists
          NICIndoor.loadGallery(placeId) → Promise<photo urls[]>
 ========================================================= */
@@ -210,80 +210,13 @@
     /* -----------------------------------------------------
        STYLES
     ----------------------------------------------------- */
-    const style = document.createElement("style");
-    style.textContent = `
-        .nic-in { position: fixed; inset: 0; z-index: 100000; display: none; align-items: flex-end; justify-content: center;
-            background: rgba(4, 10, 14, .72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-            font-family: "DM Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif; }
-        .nic-in.open { display: flex; }
-        .nic-in-card { position: relative; width: min(480px, 100%); max-height: 100%; display: flex; flex-direction: column;
-            background: #121A1F; color: #E6EDF0; border-radius: 24px 24px 0 0; overflow: hidden;
-            box-shadow: 0 -10px 40px rgba(0,0,0,.45); animation: nicInUp .28s ease; }
-        @media (min-width: 600px) { .nic-in { align-items: center; } .nic-in-card { border-radius: 24px; max-height: 94vh; } }
-        @keyframes nicInUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-        .nic-in-card::before { content: ""; display: block; height: 5px; flex-shrink: 0;
-            background: linear-gradient(90deg, #FF9933 33%, #fff 33% 66%, #138808 66%); }
-        .nic-in-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px 8px; }
-        .nic-in-head .ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
-            background: rgba(45,212,191,.14); font-size: 1.3rem; flex-shrink: 0; }
-        .nic-in-head h3 { margin: 0; font-size: 1.05rem; line-height: 1.2; font-family: "Bricolage Grotesque", "DM Sans", sans-serif; }
-        .nic-in-head small { display: block; color: #8A9BA3; font-size: .74rem; }
-        .nic-in-head .sp { flex: 1; min-width: 0; }
-        .nic-in-x, .nic-in-link { border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: inherit;
-            border-radius: 12px; font: inherit; cursor: pointer; }
-        .nic-in-x { width: 36px; height: 36px; font-size: 1.1rem; flex-shrink: 0; }
-        .nic-in-link { padding: 6px 10px; font-size: .74rem; font-weight: 700; white-space: nowrap; }
-        .nic-in-body { overflow-y: auto; padding: 0 14px 14px; }
-
-        .nic-in-q { margin: 4px 0 10px; font-weight: 700; font-size: .95rem; }
-        .nic-in-q span { display: block; color: #8A9BA3; font-weight: 500; font-size: .8rem; }
-        .nic-in-route { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; margin-bottom: 10px;
-            padding: 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05);
-            color: inherit; font: inherit; cursor: pointer; transition: border-color .15s, transform .15s; }
-        .nic-in-route:hover, .nic-in-route:focus-visible { border-color: #2DD4BF; transform: translateY(-1px); outline: none; }
-        .nic-in-route .ri { font-size: 1.5rem; width: 34px; text-align: center; }
-        .nic-in-route b { display: block; font-size: 1rem; }
-        .nic-in-route small { color: #FF9933; font-weight: 700; font-size: .78rem; }
-        .nic-in-route .go { margin-left: auto; color: #2DD4BF; font-weight: 800; }
-
-        .nic-in-photo { position: relative; margin: 0 -14px; background: #0A1014; height: min(52vh, 440px); overflow: hidden; cursor: zoom-in; }
-        .nic-in-photo img { width: 100%; height: 100%; object-fit: cover; display: block; animation: nicInFade .3s ease; }
-        .nic-in-photo.zoom { cursor: zoom-out; }
-        .nic-in-photo.zoom img { object-fit: contain; }
-        @keyframes nicInFade { from { opacity: .2; } to { opacity: 1; } }
-        .nic-in-ph { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 8px; color: #8A9BA3;
-            background: radial-gradient(circle at 50% 40%, rgba(255,153,51,.18), transparent 60%), linear-gradient(160deg, #18242B, #0C1317); }
-        .nic-in-ph .big { font-size: 4rem; }
-        .nic-in-floor { position: absolute; left: 12px; top: 12px; padding: 5px 10px; border-radius: 999px; font-size: .74rem; font-weight: 800;
-            background: rgba(0,0,0,.62); color: #fff; letter-spacing: .02em; }
-        .nic-in-count { position: absolute; right: 12px; top: 12px; padding: 5px 10px; border-radius: 999px; font-size: .74rem; font-weight: 800;
-            background: #FF9933; color: #1B1206; }
-        .nic-in-arrow { position: absolute; right: 12px; bottom: 12px; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
-            font-size: 1.7rem; background: rgba(0,0,0,.6); box-shadow: 0 0 0 3px #FF9933, 0 0 0 6px #fff, 0 0 0 9px #138808; }
-        .nic-in-step h4 { margin: 12px 0 4px; font-size: 1.15rem; font-family: "Bricolage Grotesque", "DM Sans", sans-serif; }
-        .nic-in-step p { margin: 0; line-height: 1.5; font-size: .95rem; }
-        .nic-in-step p.hi { margin-top: 6px; color: #9FB0B8; font-size: .88rem; }
-        .nic-in-step p b { color: #FFB45C; }
-        .nic-in-done { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(34,164,71,.16); color: #7EE2A0; font-weight: 700; font-size: .88rem; }
-        .nic-in-dots { display: flex; gap: 6px; justify-content: center; margin: 12px 0 2px; }
-        .nic-in-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.18); transition: all .2s; }
-        .nic-in-dots i.on { width: 22px; border-radius: 6px; background: #FF9933; }
-        .nic-in-foot { display: flex; gap: 10px; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(255,255,255,.08); }
-        .nic-in-foot button { flex: 1; padding: 13px; border-radius: 14px; font: inherit; font-weight: 800; cursor: pointer; border: 0; }
-        .nic-in-back { background: rgba(255,255,255,.08); color: inherit; }
-        .nic-in-next { background: #2DD4BF; color: #04201C; }
-        .nic-in-next.last { background: linear-gradient(90deg, #FF9933, #f5f5f5, #22A447); color: #0B1A10; }
-        .nic-in-foot[hidden], .nic-in-link[hidden] { display: none; }
-        .nic-in-foot button:disabled { opacity: .35; cursor: default; }
-        @media (prefers-reduced-motion: reduce) { .nic-in-card, .nic-in-photo img { animation: none; } }
-
-        /* button used on the NIC page and in the NIC mode card */
-        .nic-inside-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 8px 12px; border-radius: 12px;
-            border: 1px solid rgba(255,153,51,.55); background: rgba(255,153,51,.14); color: inherit; font: inherit; font-size: .82rem;
-            font-weight: 800; cursor: pointer; position: relative; z-index: 2; }
-        .nic-inside-btn:hover { background: rgba(255,153,51,.24); }
-    `;
-    document.head.appendChild(style);
+    /* Styles live in indoor.css — load them if the page hasn't already */
+    if (!document.querySelector('link[href$="indoor.css"]')) {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = new URL("indoor.css", SCRIPT_URL).href;
+        document.head.appendChild(link);
+    }
 
 
     /* -----------------------------------------------------
@@ -433,7 +366,10 @@
     }
 
     function renderGallery(placeId) {
-        const p = GALLERY_PLACES[placeId] || { icon: "📍", title: placeId, text: "" };
+        const shared = window.NIC_DATA && window.NIC_DATA.place(placeId);
+        const p = GALLERY_PLACES[placeId] ||
+            (shared ? { icon: shared.icon, title: shared.name, text: shared.purpose + ". You have arrived when you see this.", hi: "" }
+                    : { icon: "📍", title: placeId, text: "" });
         setHead(p.icon, p.title, "What it looks like");
         roomBtn.hidden = true;
         body.innerHTML = `<div class="nic-in-photo"><div class="nic-in-ph"><span class="big">${p.icon}</span><span>Loading photos…</span></div></div>`;
@@ -456,10 +392,16 @@
         });
     }
 
-    function open(placeId) {
+    /**
+     * @param {string} placeId   SRKR Go location id
+     * @param {number} [route]   jump straight to a room route (S Block)
+     */
+    function open(placeId, route) {
         mount();
         state = { placeId: placeId, guide: GUIDES[placeId] || null };
-        if (state.guide) renderRoutes(); else renderGallery(placeId);
+        if (!state.guide) renderGallery(placeId);
+        else if (typeof route === "number" && state.guide.routes[route]) startRoute(route);
+        else renderRoutes();
         root.classList.add("open");
         document.documentElement.style.overflow = "hidden";
         $(".nic-in-x").focus({ preventScroll: true });
