@@ -1,8 +1,9 @@
 /* =========================================================
    NIC 2026 — MULTILINGUAL USER MANUAL
    ---------------------------------------------------------
-   • Opens automatically on the first visit, and from the
-     📖 button any time after.
+   • Opens automatically every time someone opens the NIC
+     website (once per visit, so coming back from navigation
+     doesn't pop it up again), and from the 📖 button.
    • Visitor picks their language first; it is remembered.
    • 7 short swipeable steps, with "read aloud" where the
      phone has a voice for that language.
@@ -161,7 +162,7 @@
     };
 
     const LANG_KEY = "nicManualLang";
-    const SEEN_KEY = "nicManualSeen_v1";
+    const SEEN_THIS_VISIT_KEY = "nicManualShownThisVisit";
 
     function store(key, value) {
         try { localStorage.setItem(key, value); } catch (e) { /* ignore */ }
@@ -331,7 +332,7 @@
         stopVoice();
         overlay.hidden = true;
         document.body.classList.remove("nic-manual-open");
-        store(SEEN_KEY, "1");
+        try { sessionStorage.setItem(SEEN_THIS_VISIT_KEY, "1"); } catch (e) { /* ignore */ }
     }
 
     /* ---------------- EVENTS ---------------- */
@@ -368,6 +369,8 @@
     document.querySelectorAll("[data-open-manual]").forEach((el) =>
         el.addEventListener("click", (e) => { e.preventDefault(); open(false); }));
 
-    // First visit: open automatically
-    if (!read(SEEN_KEY)) open(false);
+    // Every new visit: open the guide straight away
+    let shownThisVisit = false;
+    try { shownThisVisit = sessionStorage.getItem(SEEN_THIS_VISIT_KEY) === "1"; } catch (e) { /* ignore */ }
+    if (!shownThisVisit) open(false);
 })();
