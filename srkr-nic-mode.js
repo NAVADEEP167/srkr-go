@@ -133,7 +133,7 @@
 
     const styleLink = document.createElement("link");
     styleLink.rel = "stylesheet";
-    styleLink.href = "nic/nic-mode.css";
+    styleLink.href = "nic/nic-mode.css?v=9";
     document.head.appendChild(styleLink);
 
 
@@ -184,7 +184,7 @@
        3b. INSIDE THE BUILDING — photo guide (nic/indoor.js)
     ----------------------------------------------------- */
     const indoorScript = document.createElement("script");
-    indoorScript.src = "nic/indoor.js";
+    indoorScript.src = "nic/indoor.js?v=9";
     indoorScript.onload = function () {
         if (shownInfoId) addInsideButton(shownInfoId);
     };

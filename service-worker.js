@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "srkr-go-pwa-v8";
+const CACHE_NAME = "srkr-go-pwa-v9";
 
 const APP_FILES = [
     "./",
@@ -72,7 +72,13 @@ self.addEventListener("fetch", event => {
         event.respondWith(
             fetch(request)
                 .then(response => {
-                    // Only the main app page is the offline fallback (not /nic/)
+                    // The NIC page keeps its own offline copy
+                    if (response.ok && url.pathname.includes("/nic/")) {
+                        const nicCopy = response.clone();
+                        caches.open(CACHE_NAME)
+                            .then(cache => cache.put(request, nicCopy));
+                    }
+                    // Only the main app page is the app's offline fallback
                     if (response.ok && !url.pathname.includes("/nic/")) {
                         const copy = response.clone();
                         caches.open(CACHE_NAME)
@@ -83,10 +89,35 @@ self.addEventListener("fetch", event => {
                     return response;
                 })
                 .catch(async () => {
+                    if (url.pathname.includes("/nic/")) {
+                        const nicPage = await caches.match(request, { ignoreSearch: true });
+                        if (nicPage) return nicPage;
+                    }
                     return (
                         await caches.match("./index.html")
                     ) || Response.error();
                 })
+        );
+        return;
+    }
+
+    // NIC 2026 files: network first, so visitors always get the latest
+    // version after an update; the cached copy is only the offline fallback.
+    if (url.pathname.includes("/nic/")) {
+        event.respondWith(
+            fetch(request)
+                .then(response => {
+                    if (response.ok && response.type === "basic") {
+                        const copy = response.clone();
+                        caches.open(CACHE_NAME)
+                            .then(cache => cache.put(request, copy));
+                    }
+                    return response;
+                })
+                .catch(async () =>
+                    (await caches.match(request, { ignoreSearch: true })) ||
+                    Response.error()
+                )
         );
         return;
     }

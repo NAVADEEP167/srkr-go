@@ -203,7 +203,7 @@
        STYLES
     ----------------------------------------------------- */
     /* Styles live in indoor.css — load them if the page hasn't already */
-    if (!document.querySelector('link[href$="indoor.css"]')) {
+    if (!document.querySelector('link[href*="indoor.css"]')) {
         const link = document.createElement("link");
         link.rel = "stylesheet";
         link.href = new URL("indoor.css", SCRIPT_URL).href;
