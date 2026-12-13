@@ -26,5 +26,59 @@
       "type": "image/png",
       "purpose": "any"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Find a faculty member",
+      "short_name": "Faculty",
+      "description": "Search a teacher and walk to their room",
+      "url": "./?tool=faculty",
+      "icons": [
+        {
+          "src": "assets/pwa-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Need help now",
+      "short_name": "Help",
+      "description": "Anti-ragging, women helpline and emergency numbers",
+      "url": "./?info=help",
+      "icons": [
+        {
+          "src": "assets/pwa-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Campus events",
+      "short_name": "Events",
+      "description": "Live and upcoming events at SRKR",
+      "url": "./events/",
+      "icons": [
+        {
+          "src": "assets/pwa-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "NIC 2026 guide",
+      "short_name": "NIC 2026",
+      "description": "Venues and rooms for the National Integration Camp",
+      "url": "./nic/",
+      "icons": [
+        {
+          "src": "assets/pwa-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

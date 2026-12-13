@@ -23,7 +23,7 @@
     <!-- Indian-language fonts (each one downloads only when that script is on screen) -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Sans+Telugu:wght@400;700&family=Noto+Sans+Tamil:wght@400;700&family=Noto+Sans+Kannada:wght@400;700&family=Noto+Sans+Malayalam:wght@400;700&family=Noto+Sans+Bengali:wght@400;700&family=Noto+Sans+Gujarati:wght@400;700&family=Noto+Sans+Gurmukhi:wght@400;700&family=Noto+Sans+Oriya:wght@400;700&display=swap">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="nic.css?v=10">
+    <link rel="stylesheet" href="nic.css?v=12">
     <link rel="stylesheet" href="indoor.css?v=10">
 
     <script>
@@ -73,6 +73,7 @@
             <span class="chip">📍 I-Block, SRKR</span>
             <span class="chip">🤝 Not Me, But You</span>
         </div>
+        <div id="nicCalendar" class="cal-row"></div>
         <ul class="stats" aria-label="Camp at a glance">
             <li><b>13</b><span>States</span></li>
             <li><b>7</b><span>Days</span></li>
@@ -221,5 +222,23 @@
 <script src="nic.js?v=10"></script>
 <script src="feedback.js?v=10"></script>
 <script src="manual.js?v=10"></script>
+<script src="../events/calendar.js?v=12"></script>
+<script>
+    (function () {
+        var box = document.getElementById("nicCalendar");
+        if (!box || !window.SRKRCalendar) return;
+        /* Only while the camp is still to come or running */
+        if (new Date() > new Date("2026-12-19T23:59:59+05:30")) return;
+        box.innerHTML = window.SRKRCalendar.buttons({
+            id: "nic-2026",
+            title: "National Integration Camp 2026 · SRKR",
+            start: "2026-12-13",
+            end: "2026-12-19",
+            location: "I-Block, S.R.K.R. Engineering College, Bhimavaram",
+            details: "NSS National Integration Camp. Venue guide and live navigation: https://navadeep167.github.io/srkr-go/nic/",
+            url: "https://navadeep167.github.io/srkr-go/nic/"
+        });
+    })();
+</script>
 </body>
 </html>

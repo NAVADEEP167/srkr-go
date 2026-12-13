@@ -416,7 +416,7 @@
         window.campusMap = map;
 
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            maxZoom: 20, maxNativeZoom: 19, bounds: viewBounds, attribution: "© OpenStreetMap"
+            maxZoom: 20, maxNativeZoom: 19, bounds: viewBounds, crossOrigin: true, attribution: "© OpenStreetMap"
         }).addTo(map);
 
         /* World polygon with a campus-shaped hole hides everything outside SRKR */

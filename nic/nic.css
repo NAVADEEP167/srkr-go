@@ -1031,3 +1031,8 @@ body.nic-manual-open { overflow: hidden; }
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Add to calendar */
+.cal-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.college-actions .cal-btn, .cal-row .cal-btn { text-decoration: none; }
+.cal-btn { font-size: 13px; }

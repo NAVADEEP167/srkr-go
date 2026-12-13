@@ -1,6 +1,11 @@
 "use strict";
 
-const CACHE_NAME = "srkr-go-pwa-v14";
+const CACHE_NAME = "srkr-go-pwa-v15";
+
+// Map tiles the visitor has already seen, so the campus map still shows
+// with weak or no network. Kept across app updates; capped in size.
+const TILE_CACHE = "srkr-go-tiles-v1";
+const TILE_LIMIT = 700;
 
 const APP_FILES = [
     "./",
@@ -19,11 +24,15 @@ const APP_FILES = [
     "./srkr-events.js",
     "./srkr-campus-info.js",
     "./srkr-campus-info.css",
+    "./srkr-i18n.js",
+    "./srkr-extras.js",
+    "./srkr-extras.css",
     "./events/events-mode.css",
     "./events/",
     "./events/index.html",
     "./events/event.js",
     "./events/events.css",
+    "./events/calendar.js",
     "./srkr-faculty-search.js",
     "./srkr-responsive.css",
     "./srkr-responsive.js",
@@ -70,7 +79,14 @@ self.addEventListener("fetch", event => {
 
     const url = new URL(request.url);
 
-    // Never intercept external resources, APIs or map tiles.
+    // OpenStreetMap tiles: serve the saved copy at once, refresh it in the
+    // background (stale-while-revalidate). Offline, the saved copy is used.
+    if (/^[abc]?\.?tile\.openstreetmap\.org$/.test(url.hostname)) {
+        event.respondWith(tileResponse(event, request));
+        return;
+    }
+
+    // Never intercept other external resources or APIs.
     if (url.origin !== self.location.origin) return;
 
     if (
@@ -160,3 +176,41 @@ self.addEventListener("fetch", event => {
         })
     );
 });
+
+
+async function tileResponse(event, request) {
+    const cache = await caches.open(TILE_CACHE);
+    const cached = await cache.match(request);
+
+    const network = fetch(request)
+        .then(response => {
+            if (response && (response.ok || response.type === "opaque")) {
+                event.waitUntil(
+                    cache.put(request, response.clone()).then(() => trimTiles(cache))
+                );
+            }
+            return response;
+        })
+        .catch(() => null);
+
+    if (cached) {
+        event.waitUntil(network);
+        return cached;
+    }
+    return (await network) || Response.error();
+}
+
+let trimming = false;
+async function trimTiles(cache) {
+    if (trimming) return;
+    trimming = true;
+    try {
+        const keys = await cache.keys();
+        // Oldest entries first (insertion order)
+        for (let i = 0; i < keys.length - TILE_LIMIT; i++) {
+            await cache.delete(keys[i]);
+        }
+    } finally {
+        trimming = false;
+    }
+}

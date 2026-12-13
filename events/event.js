@@ -123,7 +123,16 @@
         const actions = [
             e.locationId ? `<a class="dest-go" href="${ROOT}?go=${encodeURIComponent(e.locationId)}">Navigate →</a>` : "",
             e.registerUrl ? `<a class="pill-btn" href="${esc(e.registerUrl)}" target="_blank" rel="noopener">Register ↗</a>` : "",
-            e.brochureUrl ? `<a class="pill-btn" href="${esc(e.brochureUrl)}" target="_blank" rel="noopener">Brochure ↗</a>` : ""
+            e.brochureUrl ? `<a class="pill-btn" href="${esc(e.brochureUrl)}" target="_blank" rel="noopener">Brochure ↗</a>` : "",
+            e.status.state !== "past" ? calendarButtons({
+                id: e.id,
+                title: e.fullTitle || e.title,
+                start: dayToISO(e.startDay),
+                end: dayToISO(e.endDay),
+                location: (e.venue ? e.venue + ", " : "") + "S.R.K.R. Engineering College, Bhimavaram",
+                details: e.department,
+                url: location.origin + location.pathname + "#" + e.id
+            }) : ""
         ].join("");
         return `<article class="event-card glass college-card is-${e.status.state}" id="${esc(e.id)}">
             <span class="event-emoji" aria-hidden="true">🎓</span>
@@ -136,6 +145,17 @@
                 ${actions ? `<span class="college-actions">${actions}</span>` : ""}
             </span>
         </article>`;
+    }
+
+
+    /* ---------- Add to calendar (events/calendar.js) ---------- */
+    function calendarButtons(ev) {
+        return window.SRKRCalendar ? window.SRKRCalendar.buttons(ev) : "";
+    }
+
+    /* IST day number (see college-events.js) → "YYYY-MM-DD" */
+    function dayToISO(day) {
+        return typeof day === "number" ? new Date(day * 86400000).toISOString().slice(0, 10) : "";
     }
 
 
@@ -166,6 +186,15 @@
                     <span class="chip">📍 ${e.venues.length} venue${e.venues.length === 1 ? "" : "s"}</span>
                 </div>
                 <div class="camp-status">${statusChip(s)}${days}</div>
+                ${s.state !== "past" ? `<div class="cal-row">${calendarButtons({
+                    id: e.id,
+                    title: e.name,
+                    start: e.start,
+                    end: e.end,
+                    location: "S.R.K.R. Engineering College, Bhimavaram",
+                    details: e.tagline,
+                    url: location.href
+                })}</div>` : ""}
             </section>
 
             <section class="section">

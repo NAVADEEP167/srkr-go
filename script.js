@@ -20177,6 +20177,7 @@ function createF1MarkerIcon() {
         html: `
             <div
                 class="srkr-f1-marker"
+                role="img"
                 aria-label="Your live location"
             >
                 <span class="srkr-f1-smoke"></span>
@@ -21189,6 +21190,7 @@ try {
         minZoom: 16,
         maxZoom: 20,
         maxNativeZoom: 19,
+        crossOrigin: true,
         attribution:
             '&copy; <a href="https://www.openstreetmap.org/copyright">' +
             'OpenStreetMap</a> contributors'

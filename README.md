@@ -15,6 +15,8 @@ SRKR Go is a student-built campus navigation web app (PWA). Students, visitors a
 - 🧭 **Live navigation**: turn-by-turn walking routes on the campus road network, with rerouting and voice guidance.
 - 🗺️ **Interactive campus map**: surveyed block outlines, entrances and points of interest. The map is limited to the SRKR campus.
 - ⚡ **Quick facilities**: the nearest washroom, water refill point or tea counter.
+- 🔗 **Share a place**: a **Share this place** button under any destination sends a link (WhatsApp or anywhere) that opens SRKR Go already routing there.
+- 🚶 **Walking time**: search results and Explore Campus show "≈ N min walk" from where you are, measured along the campus roads.
 - 📱 **QR starting points**: start from a fixed spot with `?start=<location-id>`, or open straight into a route with `?go=<location-id>`.
 
 ### Tools tab
@@ -33,6 +35,7 @@ SRKR Go is a student-built campus navigation web app (PWA). Students, visitors a
 - ⭐ **Personal and community tools**: favorites, recent places, Freshers Mode, campus alerts, GO FAN community photos and feedback.
 
 ### Events
+- 📅 **Add to calendar**: every upcoming event (college events and NIC) has **Google Calendar** and **Phone calendar** buttons. The phone calendar file (.ics) includes a reminder the day before.
 - 🎉 **Events mode**: each event gets a page with its venues. While an event is on, the home screen shows a banner for it. `?event=<id>` opens SRKR Go limited to that event's venues.
 - 🔄 **Auto-sync with srkrec.ac.in**: events published on the college website appear in SRKR Go automatically, matched to the right building. This uses a 30-minute cache and also works offline.
 - 🇮🇳 **National Integration Camp 2026**: a dedicated guide for the camp (13–19 Dec 2026) with:
@@ -46,7 +49,9 @@ SRKR Go is a student-built campus navigation web app (PWA). Students, visitors a
 
 ### App
 - 📱 **Responsive**: a single column on phones, a taller map on tablets, and the search and map side by side on laptops and big screens.
-- 📴 **Installable and works offline**: a service worker caches the app.
+- 🌐 **తెలుగు**: switch the tab bar, Tools, the home card and the Campus info sheets to Telugu from the top of the Tools tab.
+- 📴 **Installable and works offline**: a service worker caches the app, and map tiles you have already seen are saved, so the campus map still shows with weak or no network.
+- 🚀 **Home-screen shortcuts**: long-press the installed SRKR Go icon to jump to Find Faculty, Need help, Campus events or NIC 2026 (`?tool=<id>` and `?info=<card>` links).
 - 🌗 **Light and dark themes**, and a built-in 📖 **user manual**.
 
 ## Built with
@@ -69,12 +74,14 @@ srkr-go/
 ├── srkr-faculty-search.js    # Faculty results in the main search
 ├── srkr-campus-info.js/.css  # Campus info sheets (help, hostels, library…)
 ├── srkr-events.js            # Event banners, ?event= mode, ?go= links
+├── srkr-extras.js/.css       # Share a place, walking time, ?tool= links
+├── srkr-i18n.js              # English ⇄ Telugu switch
 ├── srkr-nic-mode.js          # NIC 2026 navigation mode (?nic=1)
 ├── srkr-responsive.js/.css   # Layout for small phones, tablets and desktops
 ├── srkr-voice-guidance.js    # Spoken turn-by-turn directions
 ├── user-manual.js/.css       # Built-in user manual
 ├── service-worker.js         # Offline cache (PWA)
-├── events/                   # Events pages, event data, college events sync
+├── events/                   # Events pages, event data, college events sync, add to calendar
 ├── nic/                      # NIC 2026 guide (page, data, indoor photo routes)
 ├── assets/                   # Images, icons, emblem
 ├── supabase/                 # Supabase-related project files
@@ -121,6 +128,8 @@ Any key in the frontend must be a **public/publishable key**, never a service-ro
 - Campus coordinates and room details come from manual surveys and may contain errors. Please report corrections through the issue tracker or the in-app feedback.
 - Campus info (phone numbers, wardens, fees, calendars) is copied from [srkrec.ac.in](https://www.srkrec.ac.in) and shows the date it was checked. The college website is the authority. Transport fees there are marked as indicative.
 - The faculty directory shows names and professional details for student reference only. It does not publish personal phone numbers or track anyone's location.
+- The Telugu translation covers the main screens; place and faculty names stay in English. Corrections are welcome through the in-app feedback.
+- **Add to calendar** and **Share** are plain links: SRKR Go sends nothing to a server for them. Saved map tiles stay on your device.
 - SRKR Go is a student project and is **not an official SRKR Engineering College product**.
 
 ## Author

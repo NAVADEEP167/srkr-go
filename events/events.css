@@ -74,6 +74,19 @@
 .college-card.is-target { box-shadow: 0 0 0 2px var(--event); }
 .college-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .college-actions .dest-go, .college-actions .pill-btn { text-decoration: none; }
+/* College cards have several buttons, so Navigate must not cover the whole card */
+.college-actions .dest-go::before { content: none; }
+.college-actions .dest-go {
+    margin-left: 0;
+    padding: 7px 12px;
+    border-radius: var(--r-pill);
+    background: var(--accent);
+    color: var(--ink, #04201C);
+    font-family: inherit;
+    font-size: .8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
 .college-past { margin-top: 14px; }
 .college-past summary { cursor: pointer; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
 

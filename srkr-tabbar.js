@@ -379,7 +379,8 @@
         if (query) {
             /* Search runs over every group */
             var hits = tools.filter(function (t) {
-                var text = (t.label + " " + t.desc + " " + (t.keys || "")).toLowerCase();
+                var tr = window.SRKRi18n ? window.SRKRi18n.tr : function () { return ""; };
+                var text = (t.label + " " + t.desc + " " + (t.keys || "") + " " + tr(t.label) + " " + tr(t.desc)).toLowerCase();
                 return words.every(function (w) { return text.indexOf(w) !== -1; });
             });
             if (hits.length) {

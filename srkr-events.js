@@ -128,6 +128,9 @@
     function handleGoParam() {
         const id = params.get("go");
         if (!id) return;
+        /* Someone opened a shared place link: skip the welcome intro */
+        const welcome = document.getElementById("srkrWelcome");
+        if (welcome) welcome.remove();
         let tries = 0;
         (function attempt() {
             tries += 1;
