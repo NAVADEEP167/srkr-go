@@ -22,62 +22,70 @@
 :root {
   color-scheme: dark;
 
-  --bg: #0E1417;
-  --solid: #151D22;
-  --solid-2: #1B252B;
+  /* Midnight Indigo */
+  --bg: #0B0D17;
+  --solid: #121527;
+  --solid-2: #191D33;
 
-  --glass: rgba(24, 34, 40, .58);
-  --glass-panel: rgba(28, 38, 46, .66);
-  --glass-card: rgba(255, 255, 255, .06);
-  --field: rgba(0, 0, 0, .28);
+  --glass: rgba(20, 23, 42, .62);
+  --glass-panel: rgba(24, 28, 50, .70);
+  --glass-card: rgba(255, 255, 255, .05);
+  --field: rgba(4, 6, 16, .45);
 
-  --edge: rgba(255, 255, 255, .09);
-  --text: #E6EDF0;
-  --muted: #8A9BA3;
+  --edge: rgba(148, 160, 255, .14);
+  --text: #E8EAF6;
+  --muted: #9097BC;
 
-  --accent: #2DD4BF;
-  --ink: #04201C;
-  --soft: rgba(45, 212, 191, .12);
-  --danger: #F87171;
-  --warn: #D4A017;
+  --accent: #7C83FF;
+  --accent-2: #22D3EE;
+  --accent-grad: linear-gradient(120deg, #7C83FF 0%, #5B8CFF 45%, #22D3EE 100%);
+  --ink: #070818;
+  --soft: rgba(124, 131, 255, .15);
+  --danger: #FB7185;
+  --warn: #FBBF24;
+  --ok: #34D399;
 
-  --grid: rgba(255, 255, 255, .035);
-  --veil: rgba(5, 10, 12, .62);
+  --grid: rgba(148, 160, 255, .045);
+  --veil: rgba(4, 5, 14, .66);
 
-  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px rgba(0, 0, 0, .35);
-  --hl: inset 0 1px 0 rgba(255, 255, 255, .07);
-  --blur: blur(28px) saturate(180%);
-    --font: "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-display: "Bricolage Grotesque", "DM Sans", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(3, 4, 20, .5);
+  --hl: inset 0 1px 0 rgba(255, 255, 255, .06);
+  --blur: blur(28px) saturate(170%);
+  --font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 html[data-theme="light"] {
   color-scheme: light;
 
-  --bg: #E9EEF0;
-  --solid: #F7FAFB;
-  --solid-2: #EDF2F4;
+  --bg: #F3F4FA;
+  --solid: #FFFFFF;
+  --solid-2: #EEF0F9;
 
-  --glass: rgba(255, 255, 255, .62);
-  --glass-panel: rgba(255, 255, 255, .70);
-  --glass-card: rgba(255, 255, 255, .55);
-  --field: rgba(255, 255, 255, .75);
+  --glass: rgba(255, 255, 255, .72);
+  --glass-panel: rgba(255, 255, 255, .82);
+  --glass-card: rgba(255, 255, 255, .7);
+  --field: rgba(255, 255, 255, .9);
 
-  --edge: rgba(16, 26, 31, .11);
-  --text: #101A1F;
-  --muted: #52626A;
+  --edge: rgba(30, 36, 90, .11);
+  --text: #11142B;
+  --muted: #5A6086;
 
-  --accent: #0F766E;
-  --ink: #fff;
-  --soft: rgba(15, 118, 110, .10);
-  --danger: #B91C1C;
+  --accent: #4F46E5;
+  --accent-2: #0891B2;
+  --accent-grad: linear-gradient(120deg, #4F46E5 0%, #3B6FF0 45%, #0891B2 100%);
+  --ink: #FFFFFF;
+  --soft: rgba(79, 70, 229, .10);
+  --danger: #E11D48;
+  --warn: #B45309;
+  --ok: #059669;
 
-  --grid: rgba(16, 26, 31, .05);
-  --veil: rgba(16, 26, 31, .38);
+  --grid: rgba(30, 36, 90, .05);
+  --veil: rgba(17, 20, 43, .38);
 
-  --shadow: 0 1px 2px rgba(16, 26, 31, .06), 0 8px 24px rgba(16, 26, 31, .09);
-  --hl: inset 0 1px 0 rgba(255, 255, 255, .75);
+  --shadow: 0 1px 2px rgba(30, 36, 90, .06), 0 10px 28px rgba(30, 36, 90, .10);
+  --hl: inset 0 1px 0 rgba(255, 255, 255, .85);
 }
 
 
@@ -198,51 +206,162 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .header-tagline { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 10px; color: var(--muted); }
 .header-tagline b { color: var(--edge); }
 
-/* Lamp (theme switch) */
+/* Lamp (theme switch) — a pendant lamp: canopy, chain, metal dome,
+   glass bulb and a pull cord. Light theme = lamp on. */
 .theme-lamp {
   position: absolute;
-  top: 6px;
-  right: 20px;
+  top: 0;
+  right: 22px;
   z-index: 100;
-  width: 48px;
-  height: 95px;
+  width: 64px;
+  height: 112px;
   display: flex;
   flex-direction: column;
   align-items: center;
   pointer-events: none;
 }
+.lamp-canopy {
+  width: 26px;
+  height: 6px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(90deg, #1b1e31, #4c5270 35%, #9aa0bd 50%, #3b405a 70%, #171a2a);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .35);
+}
+.lamp-chain {
+  width: 4px;
+  height: 18px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 1px, #8a90ad 1px 4px, transparent 4px 5px),
+    linear-gradient(90deg, transparent 1px, #565c7a 1px 3px, transparent 3px);
+}
+.lamp-swing {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% -24px;
+}
+.lamp-neck {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg, #22253a, #6b7194 45%, #2a2e46);
+}
 .lamp-shade {
   position: relative;
-  width: 37px;
-  height: 24px;
-  background: #71717a;
-  clip-path: polygon(23% 0, 77% 0, 100% 100%, 0 100%);
-  transition: background .3s;
+  width: 50px;
+  height: 27px;
+  border-radius: 50% 50% 5px 5px / 100% 100% 5px 5px;
+  background:
+    radial-gradient(120% 90% at 35% 18%, rgba(255, 255, 255, .55), transparent 38%),
+    linear-gradient(90deg, #141729 0%, #3b4060 22%, #8d93b4 44%, #4a5072 64%, #191c30 100%);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .35), 0 6px 14px rgba(0, 0, 0, .35);
+  transition: filter .4s;
+}
+.lamp-rim {
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  bottom: -3px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #2b2f45, #0c0e1a);
+  box-shadow: 0 0 0 1px rgba(160, 166, 200, .35);
+  transition: background .35s;
 }
 .lamp-light {
   position: absolute;
   left: 50%;
-  bottom: -2px;
-  width: 13px;
-  height: 13px;
+  bottom: -9px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
   transform: translateX(-50%);
-  background: #52525b;
-  transition: all .3s;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .55), rgba(170, 176, 205, .18) 45%, rgba(60, 64, 90, .55));
+  box-shadow: inset 0 0 0 1px rgba(210, 215, 240, .25);
+  transition: background .3s, box-shadow .3s;
 }
-.lamp-neck { width: 5px; height: 5px; background: #71717a; }
-.lamp-pull-string { position: relative; width: 30px; height: 62px; border: 0; background: transparent; pointer-events: auto; }
-.lamp-cord { position: absolute; top: 0; left: 50%; width: 1.5px; height: 38px; transform: translateX(-50%); background: var(--muted); }
-.lamp-pull-handle { position: absolute; top: 35px; left: 50%; width: 9px; height: 13px; transform: translateX(-50%); border-radius: 5px 5px 7px 7px; background: var(--muted); }
-.lamp-pull-string:hover .lamp-pull-handle { background: var(--accent); }
+.lamp-beam {
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  width: 260px;
+  height: 340px;
+  transform: translateX(-50%);
+  clip-path: polygon(41% 0, 59% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, rgba(255, 214, 140, .30), rgba(255, 214, 140, .08) 55%, transparent);
+  -webkit-mask-image: radial-gradient(60% 100% at 50% 0, #000 30%, transparent 100%);
+  mask-image: radial-gradient(60% 100% at 50% 0, #000 30%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .5s;
+}
+.lamp-pull-string {
+  position: relative;
+  width: 30px;
+  height: 52px;
+  margin-top: 2px;
+  margin-left: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.lamp-cord {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1.5px;
+  height: 32px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #8a90ad, #c9cde4);
+}
+.lamp-pull-handle {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  width: 9px;
+  height: 14px;
+  transform: translateX(-50%);
+  border-radius: 5px 5px 7px 7px;
+  background: linear-gradient(90deg, #4c5270, #c9cde4 45%, #5a6080);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .35);
+  transition: background .2s, box-shadow .2s;
+}
+.lamp-pull-string:hover .lamp-pull-handle,
+.lamp-pull-string:focus-visible .lamp-pull-handle {
+  background: linear-gradient(90deg, #5b5fd6, #b9bcff 45%, #5b5fd6);
+  box-shadow: 0 0 10px var(--accent);
+}
+.lamp-pull-string:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 .theme-lamp.pulling .lamp-cord { animation: cord .45s ease; }
 .theme-lamp.pulling .lamp-pull-handle { animation: handle .45s ease; }
-@keyframes cord { 35% { height: 51px; } 65% { height: 44px; } }
-@keyframes handle { 35% { top: 48px; } 65% { top: 41px; } }
+.theme-lamp.pulling .lamp-swing { animation: lamp-swing 1.6s cubic-bezier(.3, .6, .3, 1); }
+.theme-lamp.pulling .lamp-light { animation: lamp-flicker .5s steps(1) .12s; }
+@keyframes cord { 35% { height: 44px; } 65% { height: 37px; } }
+@keyframes handle { 35% { top: 42px; } 65% { top: 35px; } }
+@keyframes lamp-swing {
+  0% { transform: rotate(0); }
+  18% { transform: rotate(-7deg); }
+  40% { transform: rotate(4.5deg); }
+  62% { transform: rotate(-2.4deg); }
+  82% { transform: rotate(1deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes lamp-flicker { 0% { opacity: .35; } 30% { opacity: 1; } 55% { opacity: .55; } 75% { opacity: 1; } }
 
-html[data-theme="light"] .lamp-shade { background: #d6a93c; }
-html[data-theme="light"] .lamp-light { background: #ffe9a6; box-shadow: 0 0 10px 4px rgba(255, 214, 110, .5); }
-
+/* Lamp on (light theme) */
+html[data-theme="light"] .lamp-light {
+  background: radial-gradient(circle at 45% 40%, #fff, #fff3c4 40%, #ffcf6b 75%);
+  box-shadow: 0 0 10px 3px rgba(255, 207, 107, .9), 0 0 34px 12px rgba(255, 196, 90, .45);
+}
+html[data-theme="light"] .lamp-rim { background: radial-gradient(closest-side, #fff4cf, #ffc766 70%, #b27a1d); }
+html[data-theme="light"] .lamp-beam { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .theme-lamp.pulling .lamp-swing,
+  .theme-lamp.pulling .lamp-light { animation: none; }
+}
 
 /* =========================================================
    4. MAIN CARD & CONTROLS

@@ -32,6 +32,20 @@
         /* tab bar */
         "Home": "హోమ్", "Tools": "టూల్స్", "Alerts": "అలర్ట్స్", "Manual": "మాన్యువల్",
 
+        /* app shell: top nav, dashboard, footer */
+        "Events": "ఈవెంట్స్", "Find a place": "ప్రదేశం వెతకండి", "Find faculty": "అధ్యాపకులు",
+        "Facilities": "సౌకర్యాలు", "Active now": "ఇప్పుడు యాక్టివ్", "Students used it": "వాడిన విద్యార్థులు",
+        "Places mapped": "మ్యాప్‌లో ప్రదేశాలు", "Events this fortnight": "ఈ 2 వారాల ఈవెంట్స్",
+        "Campus weather": "క్యాంపస్ వాతావరణం",
+        "Your campus, live. Search a place, find a teacher or catch what is happening today.":
+            "మీ క్యాంపస్, లైవ్‌గా. ప్రదేశం వెతకండి, టీచర్‌ను కనుగొనండి, ఈ రోజు ఏం జరుగుతోందో చూడండి.",
+        "Explore": "అన్వేషించండి", "Campus": "క్యాంపస్", "Support": "సహాయం",
+        "Quick facilities": "త్వరిత సౌకర్యాలు", "Explore campus": "క్యాంపస్ చూడండి",
+        "Campus events": "క్యాంపస్ ఈవెంట్స్", "NIC 2026 camp": "NIC 2026 క్యాంప్",
+        "Academic calendar": "అకడమిక్ క్యాలెండర్", "Help & emergency": "సహాయం & అత్యవసరం",
+        "User manual": "యూజర్ మాన్యువల్", "Send feedback": "ఫీడ్‌బ్యాక్ పంపండి",
+        "Campus alerts": "క్యాంపస్ అలర్ట్స్", "Install the app": "యాప్ ఇన్‌స్టాల్ చేయండి",
+
         /* home card */
         "Where do you want to go?": "మీరు ఎక్కడికి వెళ్లాలి?",
         "Choose a destination": "గమ్యం ఎంచుకోండి",
@@ -183,7 +197,8 @@
         ".navigator-card > h2", "#destinationSearch", "#destination > option[value='']",
         ".action-buttons", "#locationInfo .info-section-title",
         "#locationInfo .srkr-destination-navigation", "#locationInfo .srkr-share-place",
-        "#locationInfo .srkr-smart-recommendations-title", "#locationInfo .srkr-smart-recommendation-distance"
+        "#locationInfo .srkr-smart-recommendations-title", "#locationInfo .srkr-smart-recommendation-distance",
+        ".srkr-dash-actions", ".srkr-dash-stat small", ".srkr-dash-hello p", ".srkr-foot-col", ".srkr-foot-install"
     ].join(",");
 
     var lang = "en";

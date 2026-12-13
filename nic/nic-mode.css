@@ -165,7 +165,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 9px 64px 9px 14px; /* room for the theme lamp */
+    padding: 9px 96px 9px 14px; /* room for the theme lamp */
     background: var(--glass, rgba(24, 34, 40, 0.58));
     border-bottom: 1px solid var(--edge, rgba(255, 255, 255, 0.09));
     color: var(--text, #e6edf0);

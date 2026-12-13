@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://unpkg.com">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preconnect" href="https://a.tile.openstreetmap.org" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Sans:opsz,wght@9..40,400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 
     <!-- MAIN CSS -->
 
@@ -64,7 +64,7 @@
 </script>
 
     <link rel="manifest" href="./manifest.webmanifest">
-    <meta name="theme-color" content="#0E1417">
+    <meta name="theme-color" content="#0B0D17">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="SRKR Go">
     <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
@@ -909,24 +909,26 @@
 
 
 <div class="theme-lamp">
-
-    <div class="lamp-shade">
-        <span class="lamp-light"></span>
+    <span class="lamp-canopy" aria-hidden="true"></span>
+    <span class="lamp-chain" aria-hidden="true"></span>
+    <div class="lamp-swing">
+        <div class="lamp-neck" aria-hidden="true"></div>
+        <div class="lamp-shade" aria-hidden="true">
+            <span class="lamp-rim"></span>
+            <span class="lamp-light"></span>
+        </div>
+        <span class="lamp-beam" aria-hidden="true"></span>
+        <button
+            type="button"
+            id="srkrThemeToggle"
+            class="lamp-pull-string"
+            aria-label="Pull lamp string to switch theme"
+            aria-pressed="false"
+        >
+            <span class="lamp-cord"></span>
+            <span class="lamp-pull-handle"></span>
+        </button>
     </div>
-
-    <div class="lamp-neck"></div>
-
-    <button
-        type="button"
-        id="srkrThemeToggle"
-        class="lamp-pull-string"
-        aria-label="Pull lamp string to switch theme"
-        aria-pressed="false"
-    >
-        <span class="lamp-cord"></span>
-        <span class="lamp-pull-handle"></span>
-    </button>
-
 </div>
     <!-- MAIN -->
 
@@ -1480,8 +1482,10 @@
 <script src="srkr-i18n.js"></script>
 <script src="srkr-extras.js"></script>
 <link rel="stylesheet" href="srkr-extras.css">
+<script src="srkr-shell.js"></script>
 <!-- Responsive layer: last, so it applies on top of styles injected by scripts -->
 <link rel="stylesheet" href="srkr-responsive.css">
+<link rel="stylesheet" href="srkr-shell.css">
 <script src="srkr-responsive.js"></script>
 <script>
 
@@ -1671,7 +1675,7 @@ window.SRKRDeveloperModal = {
             isLight ? "light" : "dark";
 
         document.querySelector('meta[name="theme-color"]')
-            ?.setAttribute("content", isLight ? "#E9EEF0" : "#0E1417");
+            ?.setAttribute("content", isLight ? "#F3F4FA" : "#0B0D17");
 
         pullString.setAttribute("aria-pressed", String(isLight));
 

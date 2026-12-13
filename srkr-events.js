@@ -63,7 +63,7 @@
             const card = document.createElement("a");
             card.className = "srkr-event-banner is-" + s.state;
             card.href = EVENTS.pageUrl(e);
-            card.style.setProperty("--event", e.accent || "#2DD4BF");
+            card.style.setProperty("--event", e.accent || "#7C83FF");
             card.innerHTML =
                 `<span class="srkr-event-emoji" aria-hidden="true">${escapeHTML(e.emoji)}</span>` +
                 `<span class="srkr-event-text">` +
@@ -155,7 +155,7 @@
     function startEventMode(ev) {
         window.SRKR_EVENT_MODE = ev.id;
         document.documentElement.classList.add("event-mode");
-        document.documentElement.style.setProperty("--event", ev.accent || "#2DD4BF");
+        document.documentElement.style.setProperty("--event", ev.accent || "#7C83FF");
 
         const venueIds = ev.venues.map(function (v) { return v.id; });
         const venueById = {};
