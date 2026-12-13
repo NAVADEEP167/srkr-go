@@ -48,6 +48,7 @@ SRKR Go is a student-built campus navigation web app (PWA). Students, visitors a
   - a special navigation mode (`?nic=1`).
 
 ### App
+- 🎬 **Intro trailer**: a scroll-driven parallax intro that shows what SRKR Go can do, scene by scene (navigation, search, campus info, events and more). Tap **Watch the trailer** to let it play by itself, or skip it.
 - 📱 **Responsive**: a single column on phones, a taller map on tablets, and the search and map side by side on laptops and big screens.
 - 🌐 **తెలుగు**: switch the tab bar, Tools, the home card and the Campus info sheets to Telugu from the top of the Tools tab.
 - 📴 **Installable and works offline**: a service worker caches the app, and map tiles you have already seen are saved, so the campus map still shows with weak or no network.
@@ -75,6 +76,7 @@ srkr-go/
 ├── srkr-campus-info.js/.css  # Campus info sheets (help, hostels, library…)
 ├── srkr-events.js            # Event banners, ?event= mode, ?go= links
 ├── srkr-extras.js/.css       # Share a place, walking time, ?tool= links
+├── srkr-intro.js/.css        # Welcome intro trailer (scenes, autoplay, parallax depth)
 ├── srkr-i18n.js              # English ⇄ Telugu switch
 ├── srkr-nic-mode.js          # NIC 2026 navigation mode (?nic=1)
 ├── srkr-responsive.js/.css   # Layout for small phones, tablets and desktops
