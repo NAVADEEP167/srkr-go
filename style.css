@@ -1879,43 +1879,167 @@ body[data-srkr-tab="tools"] footer { display: none; }
   color: var(--muted);
 }
 
-/* tiles (quick tools + moved feature launcher) */
-.srkr-tools-grid,
-.srkr-tools-view .srkr-feature-launcher-grid {
+/* Tools: search + group chips stay on top while scrolling */
+.srkr-tools-view {
+  padding-bottom: calc(var(--srkr-tabbar-h, 64px) + env(safe-area-inset-bottom, 0px) + 40px);
+}
+.srkr-tools-top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: -26px -26px 4px;
+  padding: 22px 26px 12px;
+  border-radius: 16px 16px 0 0;
+  border-bottom: 1px solid var(--edge);
+  background: var(--solid);
+}
+.srkr-tools-top h2 { margin: 6px 0 12px; }
+
+.srkr-tools-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+  background: var(--field);
+  cursor: text;
+}
+.srkr-tools-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--soft); }
+.srkr-tools-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+.srkr-tools-search input::placeholder { color: var(--muted); }
+
+.srkr-tools-chips {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.srkr-tools-chips::-webkit-scrollbar { display: none; }
+.srkr-tools-chip {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--glass-card);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.srkr-tools-chip:hover { border-color: var(--accent); }
+.srkr-tools-chip.is-active { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+
+.srkr-tools-view .srkr-tools-heading { margin: 20px 0 10px; }
+
+/* One tile style for every tool: icon · name · what it does */
+.srkr-tools-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
-.srkr-tools-view .srkr-feature-launcher {
-  max-width: none;
-  margin: 0;
-  padding: 0;
+@media (min-width: 760px) { .srkr-tools-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .srkr-tools-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.srkr-tool {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 66px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--edge);
+  background: var(--glass-card);
+  box-shadow: var(--hl);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .18s ease, border-color .18s ease;
 }
-.srkr-tools-view .srkr-feature-launcher-button {
-  flex-direction: column;
-  min-height: 88px;
-  padding: 12px 8px;
-  gap: 6px;
-  text-align: center;
+.srkr-tool:hover { transform: translateY(-2px); border-color: var(--accent); }
+.srkr-tool:active { transform: scale(.98); }
+.srkr-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.srkr-tool-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--soft);
+  font-size: 21px;
 }
-.srkr-tools-view .srkr-feature-launcher-icon { font-size: 24px; }
-.srkr-tools-view .srkr-feature-launcher-label {
-  max-width: 100%;
-  white-space: normal;
-  font-size: 12px;
+.srkr-tool-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.srkr-tool-text b { font-size: 14px; line-height: 1.2; }
+.srkr-tool-text small {
+  color: var(--muted);
+  font-size: 11.5px;
   line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
+.srkr-tool.is-urgent { border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+.srkr-tool.is-urgent .srkr-tool-icon { background: color-mix(in srgb, var(--danger) 16%, transparent); }
+.srkr-tools-list.is-recent .srkr-tool { min-height: 56px; }
+
+/* "Need help now?" strip, first thing on the Tools page */
+.srkr-tools-sos {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--danger) 50%, transparent);
+  background: color-mix(in srgb, var(--danger) 10%, var(--glass-card));
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.srkr-tools-sos:hover { border-color: var(--danger); }
+.srkr-tools-sos > span:first-child { font-size: 24px; }
+.srkr-tools-sos b { display: block; font-size: 14px; }
+.srkr-tools-sos small { color: var(--muted); font-size: 12px; }
+.srkr-tools-sos i { margin-left: auto; font-style: normal; font-weight: 800; color: var(--danger); white-space: nowrap; }
+
+.srkr-tools-empty { margin: 22px 0 6px; color: var(--muted); font-size: 13px; text-align: center; }
 
 @media (max-width: 700px) {
-  .srkr-tools-view { padding: 6px 10px 26px; }
+  .srkr-tools-view { padding: 6px 10px calc(var(--srkr-tabbar-h, 64px) + env(safe-area-inset-bottom, 0px) + 30px); }
   .srkr-tools-card { padding: 18px 13px; }
   .srkr-tools-card h2 { font-size: 21px; }
+  .srkr-tools-top { margin: -18px -13px 4px; padding: 16px 13px 10px; }
+  .srkr-tools-top h2 { margin: 4px 0 10px; }
+  .srkr-tools-list { gap: 8px; }
+  .srkr-tool { min-height: 58px; padding: 9px 10px; gap: 9px; border-radius: 14px; }
+  .srkr-tool-icon { width: 34px; height: 34px; border-radius: 10px; font-size: 18px; }
+  .srkr-tool-text b { font-size: 13px; }
+  .srkr-tool-text small { font-size: 11px; -webkit-line-clamp: 1; }
 }
-@media (max-width: 420px) {
-  .srkr-tools-grid,
-  .srkr-tools-view .srkr-feature-launcher-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+@media (max-width: 360px) {
+  .srkr-tools-list { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .srkr-tool, .srkr-tools-chip { transition: none; }
 }
 /* =========================================================
    18. LOADERS & NETWORK STATUS

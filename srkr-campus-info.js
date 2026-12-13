@@ -8,7 +8,7 @@
      📚 Library            🎯 Student clubs  🚌 Transport
      💚 Well-being & sports                  📶 Wi-Fi & CITI
 
-   Every card opens a sheet with phone / mail links, official
+   Each Tools tile opens a sheet with phone / mail links, official
    links and "Navigate" buttons that start SRKR Go's route.
    Deep link: ?info=<card id>   (e.g. ?info=help)
    Styles: srkr-campus-info.css
@@ -289,42 +289,8 @@
         if (window.SRKRNavigation && typeof window.SRKRNavigation.resume === "function") window.SRKRNavigation.resume(id);
     }
 
-    /* ---------- cards in the Tools tab ---------- */
-    function mount() {
-        const host = document.querySelector("#srkrToolsView .srkr-tools-card");
-        if (!host || host.querySelector(".ci-section")) return !!host;
-
-        const section = document.createElement("div");
-        section.className = "ci-section";
-        section.innerHTML =
-            `<h3 class="srkr-tools-heading">Campus info <span class="ci-from">from srkrec.ac.in</span></h3>` +
-            `<div class="ci-grid">` +
-            CARDS.map((c) =>
-                `<button type="button" class="ci-card${c.urgent ? " is-urgent" : ""}" data-info="${c.id}">` +
-                `<span class="ci-card-icon" aria-hidden="true">${c.icon}</span>` +
-                `<span class="ci-card-text"><b>${esc(c.title)}</b><small>${esc(c.sub)}</small></span></button>`
-            ).join("") +
-            `</div>`;
-
-        /* After "Quick tools", before "Campus features" */
-        const featureHeading = Array.from(host.querySelectorAll(".srkr-tools-heading"))
-            .find((el) => /campus features/i.test(el.textContent));
-        host.insertBefore(section, featureHeading || null);
-
-        section.addEventListener("click", function (event) {
-            const btn = event.target.closest("[data-info]");
-            if (btn) open(btn.dataset.info);
-        });
-        return true;
-    }
-
+    /* The cards live in the Tools tab (srkr-tabbar.js), which calls open(id). */
     function start() {
-        let tries = 0;
-        (function attempt() {
-            tries += 1;
-            if (!mount() && tries < 40) setTimeout(attempt, 250);
-        })();
-
         const wanted = new URLSearchParams(location.search).get("info");
         if (wanted) setTimeout(function () { open(wanted); }, 600);
     }

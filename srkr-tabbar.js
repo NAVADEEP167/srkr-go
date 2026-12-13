@@ -25,13 +25,51 @@
         { id: "manual", label: "Manual" }
     ];
 
-    var QUICK_TOOLS = [
-        { id: "faculty", icon: "👨‍🏫", label: "Find Faculty" },
-        { id: "quick", icon: "⚡", label: "Quick Facilities" },
-        { id: "feedback", icon: "💬", label: "Feedback" },
-        { id: "manual", icon: "📖", label: "User Manual" },
-        { id: "developer", icon: "🧑‍💻", label: "Developer" }
+    /*
+     * Every tool in one list. `run` opens it; `when` hides a tool
+     * whose module is not loaded (e.g. campus info in NIC mode).
+     * group: find · info · mine · help
+     */
+    var TOOLS = [
+        { id: "faculty", icon: "👨‍🏫", label: "Find Faculty", desc: "Search a teacher, walk to their room", group: "find", keys: "teacher professor staff hod warden" },
+        { id: "find-classroom", icon: "🔎", label: "Find Classroom", desc: "Rooms, labs and floors", group: "find", feature: true, keys: "room lab class floor" },
+        { id: "quick", icon: "⚡", label: "Quick Facilities", desc: "Nearest washroom, water, tea", group: "find", keys: "washroom toilet water tea coffee restroom" },
+        { id: "near-me", icon: "📍", label: "What's Near Me", desc: "Places around you right now", group: "find", feature: true, keys: "nearby around" },
+        { id: "explore-campus", icon: "🧭", label: "Explore Campus", desc: "Browse every block and spot", group: "find", feature: true, keys: "map browse" },
+        { id: "block-info", icon: "🏢", label: "Block Info", desc: "What is inside each block", group: "find", feature: true, keys: "building block" },
+
+        { id: "info:help", icon: "🆘", label: "Help & Emergency", desc: "Anti-ragging, women helpline", group: "info", info: "help", keys: "emergency sos ragging women helpline grievance call" },
+        { id: "events", icon: "🎉", label: "Campus Events", desc: "Live & upcoming, auto-updated", group: "info", keys: "fest hackathon workshop nic" },
+        { id: "info:hostels", icon: "🏠", label: "Hostels", desc: "Wardens & hostel phones", group: "info", info: "hostels", keys: "warden boys girls" },
+        { id: "info:calendar", icon: "📅", label: "Academic Calendar", desc: "2026-27 for every year", group: "info", info: "calendar", keys: "exam holidays semester schedule" },
+        { id: "info:library", icon: "📚", label: "Library", desc: "OPAC, e-journals, NPTEL", group: "info", info: "library", keys: "books opac journal" },
+        { id: "info:clubs", icon: "🎯", label: "Student Clubs", desc: "Tech, arts, sports, NSS", group: "info", info: "clubs", keys: "club nss ieee coding samagra jaitra" },
+        { id: "info:transport", icon: "🚌", label: "Transport", desc: "Buses, fees, bus pass", group: "info", info: "transport", keys: "bus pass route fee" },
+        { id: "info:wellbeing", icon: "💚", label: "Well-being & Sports", desc: "Counselling, medical, games", group: "info", info: "wellbeing", keys: "health medical counselling sports gym cricket" },
+        { id: "info:wifi", icon: "📶", label: "Wi-Fi & CITI", desc: "Campus network, portals", group: "info", info: "wifi", keys: "internet wifi portal exams results microsoft" },
+
+        { id: "favorites", icon: "⭐", label: "Favorites", desc: "Places you saved", group: "mine", feature: true, keys: "saved" },
+        { id: "recent", icon: "🕘", label: "Recent", desc: "Where you went lately", group: "mine", feature: true, keys: "history" },
+        { id: "freshers", icon: "🎓", label: "Freshers Mode", desc: "First-week guide to campus", group: "mine", feature: true, keys: "first year new student" },
+        { id: "alerts", icon: "🚧", label: "Campus Alerts", desc: "Closures and notices", group: "mine", feature: true, keys: "notice closure" },
+        { id: "go-fan", icon: "📸", label: "GO FAN", desc: "Campus photos by students", group: "mine", feature: true, keys: "photos gallery" },
+        { id: "feedback", icon: "💬", label: "Feedback", desc: "Report a wrong spot or idea", group: "mine", keys: "report bug suggestion" },
+
+        { id: "manual", icon: "📖", label: "User Manual", desc: "How SRKR Go works", group: "help", keys: "guide help how" },
+        { id: "developer", icon: "🧑‍💻", label: "Developer", desc: "Who built SRKR Go", group: "help", keys: "about contact creator" }
     ];
+
+    var GROUPS = [
+        { id: "all", label: "All" },
+        { id: "find", label: "🧭 Find" },
+        { id: "info", label: "🏫 Campus info" },
+        { id: "mine", label: "⭐ My stuff" },
+        { id: "help", label: "❓ Help" }
+    ];
+    var GROUP_TITLES = { find: "Find on campus", info: "Campus info", mine: "My stuff & community", help: "Help" };
+
+    var RECENT_KEY = "srkrRecentTools";
+    var toolFilter = "all";
 
     var currentView = "home";
     var manualOpen = false;
@@ -196,6 +234,70 @@
 
     /* ---------- build the Tools page ---------- */
 
+    function escapeText(value) {
+        return String(value).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+    }
+
+    function toolAvailable(tool) {
+        if (tool.info) return !!window.SRKRCampusInfo;
+        if (tool.id === "events") return !!window.SRKR_EVENTS && !window.SRKR_NIC_MODE && !window.SRKR_EVENT_MODE;
+        if (tool.feature) return !!(window.SRKRFeatures && typeof window.SRKRFeatures.open === "function");
+        return true;
+    }
+
+    function readRecentTools() {
+        try {
+            var list = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+            return Array.isArray(list) ? list : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function rememberTool(id) {
+        try {
+            var list = readRecentTools().filter(function (x) { return x !== id; });
+            list.unshift(id);
+            localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 4)));
+        } catch (error) {
+            /* private mode */
+        }
+    }
+
+    function tileHTML(tool) {
+        return (
+            '<button type="button" class="srkr-tool' + (tool.id === "info:help" ? " is-urgent" : "") +
+            '" data-tool="' + tool.id + '">' +
+            '<span class="srkr-tool-icon" aria-hidden="true">' + tool.icon + "</span>" +
+            '<span class="srkr-tool-text"><b>' + escapeText(tool.label) + "</b>" +
+            "<small>" + escapeText(tool.desc) + "</small></span></button>"
+        );
+    }
+
+    function runTool(id) {
+        var tool = TOOLS.find(function (t) { return t.id === id; });
+        if (!tool) return;
+        rememberTool(id);
+
+        if (tool.info) {
+            window.SRKRCampusInfo.open(tool.info);
+        } else if (tool.feature) {
+            window.SRKRFeatures.open(tool.id);
+        } else {
+            switch (tool.id) {
+                case "faculty": clickIfExists(".faculty-finder-button"); break;
+                case "quick": clickIfExists(".quick-facilities-button"); break;
+                case "feedback": clickIfExists(".srkr-feedback-trigger"); break;
+                case "developer": clickIfExists("#developerProfileButton"); break;
+                case "manual": openManual(); break;
+                case "events": window.location.href = "events/"; break;
+            }
+        }
+        window.setTimeout(renderTools, 300);
+    }
+
     function buildToolsView() {
         toolsView = document.createElement("section");
         toolsView.id = "srkrToolsView";
@@ -204,27 +306,22 @@
 
         toolsView.innerHTML =
             '<div class="srkr-tools-card">' +
-            '<span class="srkr-tools-eyebrow">SRKR GO • TOOLBOARD</span>' +
-            "<h2>Everything in one place</h2>" +
-            '<p class="srkr-tools-lead">Open a tool below. When you start a route, SRKR Go takes you back to the map.</p>' +
-            '<h3 class="srkr-tools-heading">Quick tools</h3>' +
-            '<div class="srkr-tools-grid">' +
-            QUICK_TOOLS.map(function (tool) {
-                return (
-                    '<button type="button" class="srkr-feature-launcher-button" data-tool="' +
-                    tool.id +
-                    '">' +
-                    '<span class="srkr-feature-launcher-icon">' +
-                    tool.icon +
-                    "</span>" +
-                    '<span class="srkr-feature-launcher-label">' +
-                    tool.label +
-                    "</span></button>"
-                );
+            '<div class="srkr-tools-top">' +
+            '<span class="srkr-tools-eyebrow">SRKR GO • TOOLS</span>' +
+            "<h2>What do you need?</h2>" +
+            '<label class="srkr-tools-search">' +
+            '<span aria-hidden="true">🔍</span>' +
+            '<input id="srkrToolsSearch" type="search" autocomplete="off" enterkeyhint="search" ' +
+            'placeholder="Search: library, bus, washroom…" aria-label="Search tools">' +
+            "</label>" +
+            '<div class="srkr-tools-chips" role="tablist" aria-label="Tool groups">' +
+            GROUPS.map(function (g) {
+                return '<button type="button" role="tab" class="srkr-tools-chip" data-group="' + g.id + '">' + g.label + "</button>";
             }).join("") +
-            "</div>" +
-            '<h3 class="srkr-tools-heading">Campus features</h3>' +
-            '<div id="srkrToolsFeatureSlot"></div>' +
+            "</div></div>" +
+            '<div id="srkrToolsBody"></div>' +
+            '<p class="srkr-tools-empty" hidden>No tool matches that. Try the search box on the Home tab for places and faculty.</p>' +
+            '<div id="srkrToolsFeatureSlot" hidden></div>' +
             "</div>";
 
         var main = document.querySelector("main");
@@ -236,30 +333,92 @@
         }
 
         toolsView.addEventListener("click", function (event) {
+            var chip = event.target.closest("[data-group]");
+            if (chip) {
+                toolFilter = chip.dataset.group;
+                renderTools();
+                return;
+            }
             var button = event.target.closest("[data-tool]");
+            if (button) runTool(button.dataset.tool);
+        });
 
-            if (!button) return;
-
-            switch (button.dataset.tool) {
-                case "faculty":
-                    clickIfExists(".faculty-finder-button");
-                    break;
-                case "quick":
-                    clickIfExists(".quick-facilities-button");
-                    break;
-                case "feedback":
-                    clickIfExists(".srkr-feedback-trigger");
-                    break;
-                case "developer":
-                    clickIfExists("#developerProfileButton");
-                    break;
-                case "manual":
-                    openManual();
-                    break;
+        var search = toolsView.querySelector("#srkrToolsSearch");
+        search.addEventListener("input", renderTools);
+        search.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+                /* Without this the Enter also "clicks" the first button of the sheet it opens */
+                event.preventDefault();
+                var first = toolsView.querySelector("#srkrToolsBody [data-tool]");
+                if (first) {
+                    search.blur();
+                    runTool(first.dataset.tool);
+                }
             }
         });
 
+        renderTools();
         adoptFeatureLauncher();
+    }
+
+    function renderTools() {
+        if (!toolsView) return;
+        var body = toolsView.querySelector("#srkrToolsBody");
+        var query = toolsView.querySelector("#srkrToolsSearch").value.trim().toLowerCase();
+        var words = query.split(/\s+/).filter(Boolean);
+        var tools = TOOLS.filter(toolAvailable);
+
+        toolsView.querySelectorAll("[data-group]").forEach(function (chip) {
+            var on = chip.dataset.group === toolFilter && !query;
+            chip.classList.toggle("is-active", on);
+            chip.setAttribute("aria-selected", on ? "true" : "false");
+        });
+
+        var html = "";
+
+        if (query) {
+            /* Search runs over every group */
+            var hits = tools.filter(function (t) {
+                var text = (t.label + " " + t.desc + " " + (t.keys || "")).toLowerCase();
+                return words.every(function (w) { return text.indexOf(w) !== -1; });
+            });
+            if (hits.length) {
+                html = '<h3 class="srkr-tools-heading">' + hits.length + " result" + (hits.length === 1 ? "" : "s") + "</h3>" +
+                    '<div class="srkr-tools-list">' + hits.map(tileHTML).join("") + "</div>";
+            }
+            toolsView.querySelector(".srkr-tools-empty").hidden = hits.length > 0;
+            body.innerHTML = html;
+            return;
+        }
+        toolsView.querySelector(".srkr-tools-empty").hidden = true;
+
+        if (toolFilter === "all" && window.SRKRCampusInfo) {
+            html += '<button type="button" class="srkr-tools-sos" data-tool="info:help">' +
+                '<span aria-hidden="true">🆘</span><span><b>Need help now?</b>' +
+                "<small>Anti-ragging · Women helpline · Grievances</small></span><i>Call →</i></button>";
+        }
+
+        if (toolFilter === "all") {
+            var recent = readRecentTools()
+                .map(function (id) { return tools.find(function (t) { return t.id === id; }); })
+                .filter(Boolean);
+            if (recent.length) {
+                html += '<h3 class="srkr-tools-heading">Recently used</h3>' +
+                    '<div class="srkr-tools-list is-recent">' + recent.map(tileHTML).join("") + "</div>";
+            }
+        }
+
+        ["find", "info", "mine", "help"].forEach(function (group) {
+            if (toolFilter !== "all" && toolFilter !== group) return;
+            var list = tools.filter(function (t) {
+                return t.group === group && !(toolFilter === "all" && t.id === "info:help" && window.SRKRCampusInfo);
+            });
+            if (!list.length) return;
+            html += '<h3 class="srkr-tools-heading">' + GROUP_TITLES[group] + "</h3>" +
+                '<div class="srkr-tools-list">' + list.map(tileHTML).join("") + "</div>";
+        });
+
+        body.innerHTML = html;
     }
 
     /* Move the existing 9-feature launcher into Tools. */
@@ -370,7 +529,8 @@
         current: function () {
             return currentView;
         },
-        show: setView
+        show: setView,
+        openTool: runTool
     };
 
     /* ---------- start ---------- */

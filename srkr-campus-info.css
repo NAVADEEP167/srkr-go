@@ -1,65 +1,7 @@
 /* =========================================================
-   SRKR GO — CAMPUS INFO (Tools tab cards + info sheet)
+   SRKR GO — CAMPUS INFO (info sheet opened from the Tools tab)
    Uses the app's theme tokens, so light / dark follow.
 ========================================================= */
-
-.ci-section { margin-bottom: 6px; }
-.ci-from {
-    margin-left: 6px;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-}
-
-.ci-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-}
-@media (min-width: 700px) { .ci-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-
-.ci-card {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 64px;
-    padding: 12px;
-    border-radius: 16px;
-    border: 1px solid var(--edge);
-    background: var(--glass-card);
-    box-shadow: var(--hl);
-    color: var(--text);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-}
-.ci-card:hover { transform: translateY(-2px); border-color: var(--accent); }
-.ci-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ci-card.is-urgent { border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
-.ci-card-icon {
-    flex-shrink: 0;
-    width: 38px;
-    height: 38px;
-    display: grid;
-    place-items: center;
-    border-radius: 12px;
-    background: var(--soft);
-    font-size: 1.25rem;
-}
-.ci-card.is-urgent .ci-card-icon { background: color-mix(in srgb, var(--danger) 16%, transparent); }
-.ci-card-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ci-card-text b { font-size: 0.9rem; line-height: 1.2; }
-.ci-card-text small {
-    color: var(--muted);
-    font-size: 0.72rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
 
 /* ---------- sheet ---------- */
 .ci-sheet {
@@ -180,6 +122,6 @@
 .ci-source a { color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
-    .ci-card, .ci-action { transition: none; }
+    .ci-action { transition: none; }
     .ci-sheet[open] { animation: none; }
 }
