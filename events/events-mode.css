@@ -1,0 +1,180 @@
+/* =========================================================
+   SRKR GO — EVENTS MODE STYLES  (loaded by srkr-events.js)
+========================================================= */
+
+/* ---------- Home banner (normal SRKR Go) ---------- */
+.srkr-event-strip {
+    display: grid;
+    gap: 10px;
+    width: min(1440px, 100%);
+    margin: 0 auto 14px;
+}
+.srkr-event-banner {
+    --event: #2dd4bf;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--event) 45%, transparent);
+    background:
+        radial-gradient(240px 120px at 0% 0%, color-mix(in srgb, var(--event) 22%, transparent), transparent 70%),
+        var(--glass, rgba(24, 34, 40, 0.58));
+    color: var(--text, #e6edf0);
+    text-decoration: none;
+    box-shadow: var(--shadow, 0 10px 28px rgba(0, 0, 0, 0.35));
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.srkr-event-banner::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, #ff9933, #fff, #138808);
+}
+.srkr-event-banner:hover {
+    transform: translateY(-2px);
+    border-color: var(--event);
+}
+.srkr-event-emoji {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--event) 18%, transparent);
+    font-size: 1.7rem;
+}
+.srkr-event-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.srkr-event-text strong {
+    font-family: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+    font-size: 1.05rem;
+    line-height: 1.2;
+}
+.srkr-event-text small {
+    color: var(--muted, #8a9ba3);
+    font-size: 0.78rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.srkr-event-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--event);
+}
+.srkr-event-live {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22a447;
+    animation: srkrEventPulse 1.6s infinite;
+}
+@keyframes srkrEventPulse {
+    from { box-shadow: 0 0 0 0 rgba(34, 164, 71, 0.7); }
+    to   { box-shadow: 0 0 0 9px rgba(34, 164, 71, 0); }
+}
+.srkr-event-cta {
+    flex-shrink: 0;
+    padding: 9px 13px;
+    border-radius: 12px;
+    background: var(--accent, #2dd4bf);
+    color: var(--ink, #04201c);
+    font-size: 0.82rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+@media (max-width: 520px) {
+    .srkr-event-banner { flex-wrap: wrap; }
+    .srkr-event-cta { width: 100%; text-align: center; }
+}
+
+/* ---------- Event mode (?event=<id>) ---------- */
+html.event-mode .search-area { display: none !important; }
+
+.srkr-event-mode-banner {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 64px 9px 14px; /* room for the theme lamp */
+    background: var(--glass, rgba(24, 34, 40, 0.58));
+    border-bottom: 1px solid var(--edge, rgba(255, 255, 255, 0.09));
+    color: var(--text, #e6edf0);
+    font-size: 13px;
+    font-weight: 700;
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+}
+.srkr-event-mode-banner::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 4px;
+    background: var(--event, #2dd4bf);
+}
+.srkr-event-mode-title {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.srkr-event-mode-sub { color: var(--muted, #8a9ba3); font-weight: 600; }
+.srkr-event-mode-banner a {
+    color: var(--accent, #2dd4bf);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.srkr-event-place {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 10px 14px 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--edge, rgba(255, 255, 255, 0.09));
+    border-left: 4px solid var(--event, #2dd4bf);
+    background: var(--glass, rgba(24, 34, 40, 0.58));
+    color: var(--text, #e6edf0);
+    font-size: 13px;
+}
+.srkr-event-place[hidden] { display: none; }
+.srkr-event-place strong { font-size: 15px; }
+.srkr-event-purpose { color: var(--accent, #2dd4bf); font-weight: 700; }
+.srkr-event-rooms { display: flex; flex-wrap: wrap; gap: 5px; }
+.srkr-event-rooms span {
+    padding: 2px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--edge, rgba(255, 255, 255, 0.09));
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .srkr-event-live { animation: none; }
+    .srkr-event-banner { transition: none; }
+}

@@ -1,0 +1,70 @@
+/* =========================================================
+   SRKR GO — EVENTS PAGE  (on top of ../nic/nic.css)
+========================================================= */
+:root { --event: #2dd4bf; }
+
+.event-accent-bar {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    height: 4px;
+    background: linear-gradient(90deg, var(--event), var(--accent));
+}
+.t-accent { color: var(--event); }
+.event-hero h1 { margin-bottom: 8px; }
+.event-missing { margin-top: 10px; color: var(--saffron); font-weight: 700; }
+
+.event-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--event);
+}
+.camp-status .event-state { margin-bottom: 10px; font-size: .78rem; }
+.event-state.is-past { color: var(--muted); }
+
+.event-list { display: grid; gap: 12px; }
+@media (min-width: 760px) { .event-list { grid-template-columns: 1fr 1fr; } }
+
+.event-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    overflow: hidden;
+    border-left: 4px solid var(--event);
+    color: var(--text);
+    text-decoration: none;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.event-card:hover { transform: translateY(-2px); }
+.event-card.is-past { opacity: .6; }
+.event-emoji {
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--event) 18%, transparent);
+    font-size: 1.8rem;
+}
+.event-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.event-body strong { font-family: var(--font-display); font-size: 1.15rem; }
+.event-body small { color: var(--muted); font-size: .8rem; }
+.event-tagline { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.event-go { font-size: 1.3rem; color: var(--event); }
+
+.event-howto { padding: 18px; }
+.event-howto h2 { font-size: 1.05rem; margin-bottom: 6px; }
+.event-howto code { font-family: var(--font-mono); font-size: .85em; color: var(--accent); }
+.event-back { text-align: center; margin: 8px 0 24px; }
+.event-back a { color: var(--accent); font-weight: 700; text-decoration: none; }
+
+@media (prefers-reduced-motion: reduce) { .event-card { transition: none; } }
