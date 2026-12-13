@@ -4457,10 +4457,16 @@ const NAV_STEP_LENGTH_METERS = 0.75;
 const NAV_TRIP_MIN_STEP_METERS = 2;
 
 let navigationTripStartTime = null;
+
+/* Whole-journey progress (survives reroutes) */
+let navigationJourneyTotalDistance = null;
+let navigationJourneyProgress = 0;
 let navigationTripDistance = 0;
 let navigationTripLastPosition = null;
 
 function startNavigationTrip() {
+    navigationJourneyTotalDistance = null;
+    navigationJourneyProgress = 0;
     navigationTripStartTime = Date.now();
     navigationTripDistance = 0;
     navigationTripLastPosition = null;
@@ -4560,6 +4566,22 @@ const NAV_OFF_ROUTE_DISTANCE = 25;
  * but not hide genuine route deviations.
  */
 function getNavigationOffRouteThreshold() {
+
+    /*
+     * Still walking to the highlighted path (first
+     * instruction): being away from the road is expected,
+     * so do not warn "off route" or keep rerouting.
+     */
+    const joiningInstruction =
+        typeof navigationInstructions !== "undefined" &&
+        navigationInstructions[currentNavigationInstruction];
+
+    if (
+        joiningInstruction &&
+        joiningInstruction.type === "start"
+    ) {
+        return 80;
+    }
 
     const accuracy =
         Number.isFinite(
@@ -5231,8 +5253,9 @@ navigationPanel.innerHTML = `
         type="button"
         class="srkr-navigation-stop"
         id="srkrNavigationStop"
+        aria-label="Stop navigation"
     >
-        🛑 Stop Navigation
+        ✕ Stop
     </button>
 `;
 
@@ -5477,21 +5500,36 @@ if (srkrNavigationCovered) {
         Number.isFinite(remainingRouteDistance)
     ) {
 
+        /*
+         * The route is rebuilt after a detour, so measure
+         * progress against the whole journey, not the
+         * current route, and never move it backwards.
+         */
+        if (
+            !Number.isFinite(navigationJourneyTotalDistance) ||
+            remainingRouteDistance > navigationJourneyTotalDistance
+        ) {
+            navigationJourneyTotalDistance =
+                Math.max(totalRouteDistance, remainingRouteDistance);
+        }
+
         const progress =
             Math.min(
                 1,
                 Math.max(
-                    0,
+                    navigationJourneyProgress,
                     1 -
                     (
                         remainingRouteDistance /
-                        totalRouteDistance
+                        navigationJourneyTotalDistance
                     )
                 )
             );
 
+        navigationJourneyProgress = progress;
+
         srkrNavigationProgressFill.style.width =
-            `${progress * 100}%`;
+            `${(progress * 100).toFixed(1)}%`;
 
     } else if (
         srkrNavigationProgressFill
@@ -5570,24 +5608,17 @@ function updateNavigationPanelWarning(
         destinationName;
 
     srkrNavigationDistance.textContent =
-        "…";
+        "Off route";
 
     srkrNavigationStatus.textContent =
         message;
 
     srkrNavigationIcon.textContent =
         "⚠️";
-        if (srkrNavigationProgressFill) {
-
-    srkrNavigationProgressFill.style.width =
-        "100%";
-
-}
-
 if (srkrNavigationTripETA) {
 
     srkrNavigationTripETA.textContent =
-        "🎉 Arrived";
+        "↩️ Rerouting";
 
 }
 }
@@ -5607,7 +5638,15 @@ function showNavigationArrived(
         destinationName;
 
     srkrNavigationDistance.textContent =
-        "ACHIEVEMENT UNLOCKED";
+        "Achievement unlocked";
+
+    if (srkrNavigationProgressFill) {
+        srkrNavigationProgressFill.style.width = "100%";
+    }
+
+    if (srkrNavigationTripETA) {
+        srkrNavigationTripETA.textContent = "🎉 Arrived";
+    }
 
         const statBox = function (icon, value, label) {
         return `
@@ -5728,11 +5767,11 @@ let destinationConfirmationRetryTimer = null;
 let destinationConfirmationCountdownInterval = null;
 let destinationConfirmationCountdownOverlay = null;
 
-const NAV_TURN_TRIGGER_DISTANCE = 18;
+const NAV_TURN_TRIGGER_DISTANCE = 6;
 const NAV_STRAIGHT_ANGLE = 25;
 const NAV_TURN_ANGLE = 35;
 srkrNavigationStop.addEventListener("click", function () {
-    srkrNavigationStop.textContent = "🛑 Stop Navigation";
+    srkrNavigationStop.textContent = "✕ Stop";
     srkrNavigationStop.setAttribute("aria-label", "Stop navigation");
 
     navigationPending = false;
@@ -6282,7 +6321,7 @@ function getDynamicInstructionText(
         const destinationName =
             instruction.text
                 .replace(
-                    /^Arrive at\s+/i,
+                    /^Arrive (at|near)\s+/i,
                     ""
                 )
                 .trim();
@@ -6292,7 +6331,7 @@ function getDynamicInstructionText(
             safeDistance <= 8
         ) {
 
-            return `🏁 Arrive at ${destinationName}`;
+            return `${destinationName} is right here`;
         }
 
 
@@ -6312,7 +6351,7 @@ function getDynamicInstructionText(
         }
 
 
-        return `Continue toward ${destinationName}`;
+        return `Head to ${destinationName}`;
     }
 
 
@@ -6324,7 +6363,7 @@ function getDynamicInstructionText(
         instruction.type === "start"
     ) {
 
-        return "Head toward the route";
+        return "Walk to the highlighted path";
     }
 
 
@@ -6347,6 +6386,16 @@ function getDynamicInstructionText(
             "Make the turn"
     };
 
+
+    const sharpSide =
+        instruction.type === "turn" &&
+        (instruction.direction === "left" || instruction.direction === "right")
+            ? instruction.direction
+            : null;
+
+    if (sharpSide) {
+        turnNameMap.turn = `Make a sharp ${sharpSide}`;
+    }
 
     const turnName =
         turnNameMap[
@@ -6424,9 +6473,9 @@ function getDynamicInstructionText(
             instruction.type === "turn"
         ) {
 
-            return (
-                "Get ready for the turn"
-            );
+            return sharpSide
+                ? `Get ready for a sharp ${sharpSide}`
+                : "Get ready for the turn";
         }
 
 
@@ -6461,9 +6510,9 @@ function getDynamicInstructionText(
         instruction.type === "turn"
     ) {
 
-        return (
-            "Make the turn now"
-        );
+        return sharpSide
+            ? `Sharp ${sharpSide} now`
+            : "Make the turn now";
     }
 
 
@@ -6480,6 +6529,29 @@ function getDynamicInstructionText(
 /* =========================================================
    FORMAT NAVIGATION DISTANCE
 ========================================================= */
+
+/* Clean arrow icons for each kind of instruction */
+function getNavigationTurnIconSVG(type) {
+    const paths = {
+        left: "M15 20v-6a4 4 0 0 0-4-4H5m0 0 4-4M5 10l4 4",
+        right: "M9 20v-6a4 4 0 0 1 4-4h6m0 0-4-4m4 4-4 4",
+        straight: "M12 20V4m0 0-6 6m6-6 6 6",
+        turn: "M8 20V9a4 4 0 0 1 8 0v5m0 0-3.5-3.5M16 14l3.5-3.5",
+        "sharp-left": "M17 20V8L7 18m0 0h6m-6 0v-6",
+        "sharp-right": "M7 20V8l10 10m0 0h-6m6 0v-6",
+        start: "M12 3 5 20l7-4 7 4-7-17Z",
+        destination: "M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"
+    };
+
+    const d = paths[type] || paths.straight;
+
+    return (
+        '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" ' +
+        'fill="none" stroke="currentColor" stroke-width="2.4" ' +
+        'stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="' + d + '"/></svg>'
+    );
+}
 
 function formatNavigationDistance(
     distance
@@ -6560,8 +6632,23 @@ function updateTurnInstruction() {
      * Keep the original navigation icon.
      */
 
-    srkrNavigationInstructionIcon.textContent =
-        instruction.icon;
+    srkrNavigationInstructionIcon.innerHTML =
+        getNavigationTurnIconSVG(
+            instruction.type === "turn" && instruction.direction
+                ? "sharp-" + instruction.direction
+                : instruction.type
+        );
+
+    srkrNavigationInstructionIcon.dataset.turn =
+        instruction.type || "";
+
+    srkrNavigationInstruction.classList.toggle(
+        "is-now",
+        instruction.type !== "destination" &&
+        instruction.type !== "start" &&
+        Number.isFinite(distance) &&
+        distance <= 12
+    );
 
 
     /*
@@ -6591,26 +6678,37 @@ const headingIcon =
 
 if (
     orientation.text ===
-    "Reorient toward the route"
+    "Reorient toward the route" &&
+    Number.isFinite(distance) &&
+    distance > 12
 ) {
 
-    srkrNavigationInstructionText.textContent =
-        orientation.text;
-
-} else if (
-    orientation.text ===
-    "Junction passed — updating guidance"
-) {
+    srkrNavigationInstructionText.dataset.speak =
+        "Turn around, you are walking away from the route";
 
     srkrNavigationInstructionText.textContent =
-        orientation.text;
+        "Turn around — you're walking away from the route";
 
 } else {
 
-    srkrNavigationInstructionText.textContent =
+    /*
+     * The big distance is shown beside the text,
+     * so the visible line drops "in 94 m"; voice
+     * guidance still reads the full sentence.
+     */
+    const fullInstructionText =
         getDynamicInstructionText(
             instruction,
             distance
+        );
+
+    srkrNavigationInstructionText.dataset.speak =
+        fullInstructionText;
+
+    srkrNavigationInstructionText.textContent =
+        fullInstructionText.replace(
+            /\s+in\s+\d+(\.\d+)?\s*k?m$/i,
+            ""
         );
 }
 
@@ -6676,10 +6774,26 @@ function advanceNavigationInstruction() {
             ];
 
 
-        const distance =
+        let distance =
             getNavigationInstructionDistance(
                 instruction
             );
+
+        /*
+         * "Walk to the route" is complete as soon as the
+         * user is on the highlighted road.
+         */
+        if (instruction.type === "start") {
+            const startMetrics =
+                getNavigationRouteMetrics(currentUserPosition);
+
+            if (
+                Number.isFinite(startMetrics.offRouteDistance) &&
+                startMetrics.offRouteDistance <= 10
+            ) {
+                distance = 0;
+            }
+        }
 
 
         /*
@@ -7046,9 +7160,15 @@ function confirmNavigationGeofence(
 
     navigationGeofenceConfirmations++;
 
+    /*
+     * A phone standing still may report only one reading.
+     * One clearly accurate reading inside campus is enough;
+     * weaker readings still need a second confirmation.
+     */
     if (
         navigationGeofenceConfirmations >=
-        NAV_GEOFENCE_CONFIRMATIONS_REQUIRED
+        NAV_GEOFENCE_CONFIRMATIONS_REQUIRED ||
+        accuracy <= 20
     ) {
         navigationGeofenceConfirmed = true;
     }
@@ -11227,7 +11347,8 @@ function getTurnType(
     return {
         type: "turn",
         icon: "🔄",
-        text: "Make the turn"
+        direction: difference < 0 ? "left" : "right",
+        text: difference < 0 ? "Make a sharp left" : "Make a sharp right"
     };
 }
 
@@ -11417,6 +11538,9 @@ function buildNavigationInstructions(
 
             text:
                 turn.text,
+
+            direction:
+                turn.direction || null,
 
             target:
                 current,
@@ -18555,7 +18679,7 @@ if (
         location.name,
         `You are about ${Math.round(
             offRouteDistance
-        )} m away from the route.`
+        )} m away from the route — head back to the highlighted path.`
     );
 
 } else {
@@ -18569,9 +18693,9 @@ if (
         location.name,
         displayDistance,
         currentGpsAccuracy
-    ? `${walkingETA} · ${getGPSStatusText(
+    ? getGPSStatusText(
         currentGpsAccuracy
-    )}`
+    )
     : walkingETA,
         "🧭"
     );
@@ -19347,11 +19471,8 @@ if (
 
     updateNavigationPanel(
         location.name,
-        currentGpsAccuracy
-            ? `GPS accuracy ±${Math.round(
-                currentGpsAccuracy
-            )} m`
-            : "GPS navigation active",
+        displayDistance,
+        getGPSStatusText(currentGpsAccuracy),
         "🧭"
     );
 
@@ -19682,6 +19803,23 @@ function refreshLiveNavigationRoute() {
 
     return;
 }
+
+    /*
+     * While the user is still on the route, keep it.
+     * Rebuilding on every few metres restarted the turn
+     * guidance ("Head toward the route") and reset progress.
+     * Real deviations are rerouted by the off-route check.
+     */
+    const onRouteMetrics =
+        getNavigationRouteMetrics(stableRoutingPosition);
+
+    if (
+        Number.isFinite(onRouteMetrics.offRouteDistance) &&
+        onRouteMetrics.offRouteDistance <=
+            getNavigationOffRouteThreshold()
+    ) {
+        return;
+    }
 
     /*
      * Only rebuild after meaningful movement.
@@ -21010,8 +21148,11 @@ navigationLastHeadingPosition =
 navigationPassedInstruction =
     false;
 
-        statusMessage.textContent =
-            "Location permission was denied.";
+        navigationPending = false;
+
+        statusMessage.innerHTML =
+            "🔒 <strong>Location is blocked.</strong><br>" +
+            "Tap the 🔒 / ⓘ icon next to the address bar, allow Location for this site, then tap <b>Find My Route</b> again.";
 
     } else if (
         error.code ===
@@ -21021,7 +21162,7 @@ navigationPassedInstruction =
         statusMessage.textContent =
             navigationActive
                 ? "📡 Your location is temporarily unavailable. Trying to continue GPS tracking..."
-                : "Your location is unavailable.";
+                : "📡 Your location is unavailable. Turn on GPS / Location on your phone and try again.";
 
     } else if (
         error.code ===
@@ -21031,7 +21172,7 @@ navigationPassedInstruction =
         statusMessage.textContent =
             navigationActive
                 ? "📡 GPS request timed out. Trying again..."
-                : "GPS request timed out. Try again.";
+                : "📡 GPS is taking too long. Step into an open area and tap Try Again.";
 
     } else {
 
@@ -21201,8 +21342,17 @@ try {
         console.warn("SRKR Go: Basemap tile failed.", event);
     });
 
-    campusBaseLayer.on("load", function () {
-        if (statusMessage) {
+    /*
+     * "load" fires again after every pan/zoom; only replace
+     * the initial loading text, never a navigation message.
+     */
+    campusBaseLayer.once("load", function () {
+        if (
+            statusMessage &&
+            /Campus map ready — loading|Loading SRKR campus map/i.test(
+                statusMessage.textContent
+            )
+        ) {
             statusMessage.textContent =
                 "📍 SRKR campus map ready.";
         }

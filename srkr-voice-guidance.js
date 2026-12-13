@@ -51,7 +51,7 @@
 
     new MutationObserver(function () {
         if (!panel.classList.contains("visible")) return;
-        var text = instruction.textContent.trim();
+        var text = (instruction.dataset.speak || instruction.textContent).trim();
                 if (
             !text ||
             text === "Follow the route" ||

@@ -428,3 +428,165 @@ footer.srkr-site-footer .footer-content {
   .srkr-shell-nic i,
   .srkr-dash-stat strong.is-bump { animation: none; }
 }
+
+/* ---------- 5. Live navigation panel ----------
+   A bold turn card on top, then one compact row each for
+   the trip, the progress and GPS + stop, so more of the
+   map stays visible while walking. */
+html body div.srkr-navigation-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  padding: 10px;
+  max-height: 52dvh;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--solid) 94%, transparent);
+}
+html body div.srkr-navigation-panel.visible { display: grid; }
+html body div.srkr-navigation-panel > * { grid-column: 1 / -1; }
+
+/* Turn card */
+html body div.srkr-navigation-panel .srkr-navigation-instruction {
+  order: -1;
+  grid-template-columns: 54px minmax(0, 1fr) 40px;
+  gap: 12px;
+  margin: 0 0 10px;
+  padding: 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--accent-grad);
+  color: #fff;
+  box-shadow: 0 12px 28px -14px var(--accent), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+html body div.srkr-navigation-panel .srkr-navigation-instruction-icon {
+  order: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .18);
+  color: #fff;
+  font-size: 26px;
+}
+html body div.srkr-navigation-panel .srkr-navigation-instruction-icon svg { width: 32px; height: 32px; }
+html body div.srkr-navigation-panel .srkr-navigation-instruction-content {
+  order: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+html body div.srkr-navigation-panel .srkr-navigation-instruction-distance {
+  margin: 0;
+  color: #fff;
+  font: 700 26px/1 var(--font-display);
+  letter-spacing: -.5px;
+}
+html body div.srkr-navigation-panel .srkr-navigation-instruction-text {
+  color: rgba(255, 255, 255, .92);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+html body div.srkr-navigation-panel .srkr-navigation-heading {
+  order: 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .16);
+}
+html body div.srkr-navigation-panel .srkr-navigation-heading::before { color: rgba(255, 255, 255, .75); }
+html body div.srkr-navigation-panel .srkr-navigation-heading-arrow { border-bottom-color: #fff; }
+html body div.srkr-navigation-panel .srkr-navigation-heading-arrow::after { background: #fff; }
+
+/* Destination row */
+html body div.srkr-navigation-panel .srkr-navigation-top { align-items: center; gap: 8px; }
+html body div.srkr-navigation-panel .srkr-navigation-label { font: 500 10px/1 var(--font-mono); letter-spacing: .8px; }
+html body div.srkr-navigation-panel .srkr-navigation-destination { margin-top: 3px; font: 700 16px/1.2 var(--font-display); }
+html body div.srkr-navigation-panel .srkr-navigation-icon { display: none; }
+html body div.srkr-navigation-panel.arrived .srkr-navigation-icon,
+html body div.srkr-navigation-panel.warning .srkr-navigation-icon { display: grid; }
+html body div.srkr-navigation-panel .srkr-navigation-top .srkr-voice-toggle { width: 38px; height: 38px; flex-basis: 38px; border-radius: 50%; }
+
+/* Trip row: remaining + ETA */
+html body div.srkr-navigation-panel .srkr-navigation-trip-row { margin: 8px 0 8px; }
+html body div.srkr-navigation-panel .srkr-navigation-trip-distance { display: flex; align-items: baseline; gap: 6px; }
+html body div.srkr-navigation-panel .srkr-navigation-distance { font: 700 22px/1 var(--font-display); }
+html body div.srkr-navigation-panel .srkr-navigation-distance-label { font: 500 10px/1 var(--font-mono); letter-spacing: .8px; }
+html body div.srkr-navigation-panel .srkr-navigation-trip-eta { padding: 6px 10px; border-radius: 999px; font-size: 12px; }
+
+/* Progress */
+html body div.srkr-navigation-panel .srkr-navigation-progress { height: 5px; margin: 0 0 10px; }
+html body div.srkr-navigation-panel .srkr-navigation-progress-fill { background: var(--accent-grad); box-shadow: 0 0 10px var(--accent); }
+
+/* GPS status + stop on one row */
+html body div.srkr-navigation-panel .srkr-navigation-status {
+  grid-column: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 11.5px;
+}
+html body div.srkr-navigation-panel .srkr-navigation-stop {
+  grid-column: 2;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--danger) 55%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+html body div.srkr-navigation-panel .srkr-navigation-stop:hover { background: color-mix(in srgb, var(--danger) 22%, transparent); }
+
+/* Off route: amber turn card */
+html body div.srkr-navigation-panel.warning .srkr-navigation-instruction {
+  background: linear-gradient(120deg, #F59E0B, #F97316);
+  box-shadow: 0 12px 28px -14px #F59E0B;
+}
+html body div.srkr-navigation-panel.warning .srkr-navigation-distance { color: var(--warn); font-size: 18px; }
+html body div.srkr-navigation-panel.warning .srkr-navigation-distance-label { display: none; }
+
+/* Arrived: stats and the Done button get the full width */
+html body div.srkr-navigation-panel.arrived .srkr-navigation-status,
+html body div.srkr-navigation-panel.arrived .srkr-navigation-stop { grid-column: 1 / -1; }
+html body div.srkr-navigation-panel.arrived .srkr-navigation-stop {
+  min-height: 46px;
+  margin-top: 10px;
+  border: 0;
+  background: var(--accent-grad);
+  color: var(--ink);
+}
+
+html body div.srkr-navigation-panel.arrived { max-height: 74dvh; }
+html body div.srkr-navigation-panel.arrived .srkr-navigation-label,
+html body div.srkr-navigation-panel.arrived .srkr-navigation-distance-label { display: none; }
+html body div.srkr-navigation-panel.arrived .srkr-navigation-distance {
+  font-size: 18px;
+  background: var(--accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html body div.srkr-navigation-panel.arrived .srkr-navigation-status::before { display: none; }
+html body div.srkr-navigation-panel.arrived .srkr-trip-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+html body div.srkr-navigation-panel.arrived .srkr-trip-stat-value { font-size: 12.5px; white-space: nowrap; }
+html body div.srkr-navigation-panel.arrived .srkr-trip-stat { padding: 8px 6px; }
+
+/* Turn card pulses when a turn is close */
+html body div.srkr-navigation-panel .srkr-navigation-instruction.is-now { animation: nav-now 1.2s ease-in-out infinite; }
+@keyframes nav-now { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent), 0 12px 28px -14px var(--accent); } }
+
+@media (min-width: 1024px) {
+  /* Sit inside the map's right edge (main 28px + card 28px padding) */
+  html body div.srkr-navigation-panel {
+    left: auto;
+    right: calc(68px + max(0px, (100vw - 1496px) / 2));
+    transform: translate(0, 12px);
+  }
+  html body div.srkr-navigation-panel.visible { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body div.srkr-navigation-panel .srkr-navigation-instruction.is-now { animation: none; }
+}

@@ -12,7 +12,7 @@ SRKR Go is a student-built campus navigation web app (PWA). Students, visitors a
 
 ### Navigation
 - 🔎 **Smart search**: one search box for places, classrooms, facilities and **faculty**. Type a name such as "kishore", a role such as "hod" or "warden", or a department, and SRKR Go walks you to that person's room. Search also handles aliases, typos and voice input.
-- 🧭 **Live navigation**: turn-by-turn walking routes on the campus road network, with rerouting and voice guidance.
+- 🧭 **Live navigation**: turn-by-turn walking routes on the campus road network. A turn card shows the next move with an arrow and the distance to it ("Turn left · 42 m" → "Get ready to turn left" → "Turn left now"), plus remaining distance, walking time and a progress bar for the whole trip. If you leave the path it says so and reroutes, and voice guidance reads each new instruction. On arrival you get a trip summary (steps, pace, distance and time).
 - 🗺️ **Interactive campus map**: surveyed block outlines, entrances and points of interest. The map is limited to the SRKR campus.
 - ⚡ **Quick facilities**: the nearest washroom, water refill point or tea counter.
 - 🔗 **Share a place**: a **Share this place** button under any destination sends a link (WhatsApp or anywhere) that opens SRKR Go already routing there.
