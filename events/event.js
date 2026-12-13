@@ -74,12 +74,68 @@
                     }).join("")}
                 </div>
             </section>
+            <section class="section" id="collegeEvents" hidden>
+                <div class="section-head"><h2>From the college website</h2><a class="hint" href="https://www.srkrec.ac.in/events/" target="_blank" rel="noopener">srkrec.ac.in ↗</a></div>
+                <p class="hint sub">Updated automatically from the official SRKR events page.</p>
+                <div class="event-list" id="collegeList"></div>
+                <details class="college-past" hidden><summary>Past events</summary><div class="event-list" id="collegePast"></div></details>
+            </section>
             <section class="section glass event-howto">
                 <h2>Running an event at SRKR?</h2>
                 <p class="hint sub">Add it to <code>events/events-data.js</code> with its dates and venues.
                 It then gets its own page, a banner on the SRKR Go home screen while it's on,
                 and a navigation mode that shows only its venues.</p>
             </section>`;
+        renderCollege();
+    }
+
+    /* ---------- Auto-synced events from srkrec.ac.in ---------- */
+    function renderCollege() {
+        const college = window.SRKR_COLLEGE_EVENTS;
+        if (!college) return;
+        college.load().then(function (list) {
+            const section = document.getElementById("collegeEvents");
+            if (!section || !list.length) return;
+            const current = list.filter(function (e) { return e.status.state !== "past"; });
+            const past = list.filter(function (e) { return e.status.state === "past"; }).reverse();
+
+            document.getElementById("collegeList").innerHTML = current.length
+                ? current.map(collegeCard).join("")
+                : '<p class="hint">No upcoming events published right now.</p>';
+            if (past.length) {
+                document.getElementById("collegePast").innerHTML = past.map(collegeCard).join("");
+                section.querySelector(".college-past").hidden = false;
+            }
+            section.hidden = false;
+
+            /* Open the card a link points at (#college-19) */
+            const target = location.hash && document.getElementById(location.hash.slice(1));
+            if (target) {
+                const details = target.closest("details");
+                if (details) details.open = true;
+                target.classList.add("is-target");
+                target.scrollIntoView({ block: "center" });
+            }
+        });
+    }
+
+    function collegeCard(e) {
+        const actions = [
+            e.locationId ? `<a class="dest-go" href="${ROOT}?go=${encodeURIComponent(e.locationId)}">Navigate →</a>` : "",
+            e.registerUrl ? `<a class="pill-btn" href="${esc(e.registerUrl)}" target="_blank" rel="noopener">Register ↗</a>` : "",
+            e.brochureUrl ? `<a class="pill-btn" href="${esc(e.brochureUrl)}" target="_blank" rel="noopener">Brochure ↗</a>` : ""
+        ].join("");
+        return `<article class="event-card glass college-card is-${e.status.state}" id="${esc(e.id)}">
+            <span class="event-emoji" aria-hidden="true">🎓</span>
+            <span class="event-body">
+                ${statusChip(e.status)}
+                <strong title="${esc(e.fullTitle)}">${esc(e.title)}</strong>
+                <small>📅 ${esc(e.dateText)}</small>
+                ${e.venue ? `<small>📍 ${esc(e.venue)}</small>` : ""}
+                <small>${esc(e.department)}</small>
+                ${actions ? `<span class="college-actions">${actions}</span>` : ""}
+            </span>
+        </article>`;
     }
 
 

@@ -47,17 +47,30 @@
             .filter(Boolean);
     }
 
+    /* College roles that are not in the faculty records
+       (source: srkrec.ac.in/hostels). Key = name without titles. */
+    const ROLES = {
+        kkishoreraju: "Chief Warden · Hostels",
+        avssuryavarma: "Warden · Boys Hostels",
+        vnagavalli: "Warden · Girls Hostels",
+        iswethamonica: "Warden · Girls Hostels",
+        jsslbharani: "Warden · Girls Hostels"
+    };
+
     /* Precompute once: name tokens and a compact form ("ravikiranvarma") */
     const index = directory.map((faculty) => {
         const names = [faculty.name].concat(faculty.nameVariants || []);
         const tokens = [...new Set(names.flatMap(words))];
+        const role = ROLES[words(faculty.name).join("")] || "";
         return {
             faculty,
             tokens,
+            role,
             compact: tokens.join(""),
-            text: String(faculty.searchText || "").toLowerCase()
+            text: String(faculty.searchText || "").toLowerCase() + " " + role.toLowerCase()
         };
     });
+    const roleOf = new Map(index.filter((e) => e.role).map((e) => [e.faculty, e.role]));
 
     /**
      * @returns {{byName: object[], other: object[]}}
@@ -76,6 +89,11 @@
             if (entry.compact.startsWith(qCompact)) score = 3;
             else if (qWords.every((w) => entry.tokens.some((t) => t.startsWith(w)))) score = 2;
             else if (qCompact.length >= 4 && entry.compact.includes(qCompact)) score = 2;
+
+            /* "warden" → the wardens on top; "girls hostel" → under the places */
+            const roleMatch = !score && entry.role && qWords.every((w) => entry.role.toLowerCase().includes(w));
+            if (roleMatch && qRaw.includes("warden")) score = /chief/i.test(entry.role) ? 2.6 : 2.5;
+            else if (roleMatch) { other.push({ entry, score: /chief/i.test(entry.role) ? 1.1 : 1 }); return; }
 
             if (score) byName.push({ entry, score });
             else if (qRaw.length >= 3 && qWords.every((w) => entry.text.includes(w))) other.push({ entry, score: 1 });
@@ -108,6 +126,7 @@
     function subtitle(faculty) {
         const room = known(faculty.room);
         const parts = [
+            roleOf.get(faculty) || "",
             known(faculty.designation),
             known(faculty.department && faculty.department.length < 40 ? faculty.department : faculty.branch),
             faculty.block,

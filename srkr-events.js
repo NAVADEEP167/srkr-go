@@ -36,21 +36,27 @@
     }
 
     if (event) startEventMode(event);
-    else showHomeBanner();
+    else {
+        showHomeBanner();
+        handleGoParam();
+    }
 
 
     /* =====================================================
        1. HOME BANNER
     ===================================================== */
     function showHomeBanner() {
-        const featured = EVENTS.featured().slice(0, 2);
         const main = document.querySelector("main");
-        if (!featured.length || !main) return;
+        if (!main) return;
 
         const wrap = document.createElement("section");
         wrap.className = "srkr-event-strip";
         wrap.setAttribute("aria-label", "Campus events");
+        wrap.hidden = true;
+        main.insertBefore(wrap, main.firstChild);
 
+        /* Events with their own SRKR Go guide (events-data.js) */
+        const featured = EVENTS.featured().slice(0, 2);
         featured.forEach(function (item) {
             const e = item.event;
             const s = item.status;
@@ -68,9 +74,76 @@
                 `<span class="srkr-event-cta">Open guide <span aria-hidden="true">→</span></span>`;
             wrap.appendChild(card);
         });
+        wrap.hidden = !featured.length;
 
-        main.insertBefore(wrap, main.firstChild);
+        /* Events published on srkrec.ac.in (auto-sync) */
+        const college = window.SRKR_COLLEGE_EVENTS;
+        if (!college) return;
+        college.featured(10).then(function (list) {
+            const shown = list.slice(0, Math.max(0, 3 - featured.length));
+            shown.forEach(function (e) {
+                const card = document.createElement("div");
+                card.className = "srkr-event-banner srkr-college-event is-" + e.status.state;
+                card.innerHTML =
+                    `<span class="srkr-event-emoji" aria-hidden="true">🎓</span>` +
+                    `<span class="srkr-event-text">` +
+                    `<span class="srkr-event-status">${e.status.state === "live" ? '<i class="srkr-event-live"></i>' : "📅 "}${escapeHTML(e.status.label)} · ${escapeHTML(e.dateText)}</span>` +
+                    `<strong>${escapeHTML(e.title)}</strong>` +
+                    `<small>${escapeHTML(e.department)}${e.venue ? " · " + escapeHTML(e.venue) : ""}</small>` +
+                    `</span>` +
+                    `<span class="srkr-event-actions">` +
+                    (e.locationId ? `<button type="button" class="srkr-event-cta" data-go="${escapeHTML(e.locationId)}">Navigate <span aria-hidden="true">→</span></button>` : "") +
+                    `<a class="srkr-event-more" href="events/#${escapeHTML(e.id)}">Details</a>` +
+                    `</span>`;
+                wrap.appendChild(card);
+            });
+            if (shown.length) {
+                const more = document.createElement("a");
+                more.className = "srkr-event-all";
+                more.href = "events/";
+                more.textContent = "All campus events →";
+                wrap.appendChild(more);
+                wrap.hidden = false;
+            }
+        });
+
+        wrap.addEventListener("click", function (event) {
+            const btn = event.target.closest("[data-go]");
+            if (btn) goTo(btn.dataset.go);
+        });
     }
+
+    /** Start SRKR Go navigation to a location and bring the map into view. */
+    function goTo(id) {
+        const nav = window.SRKRNavigation;
+        if (!nav || typeof nav.resume !== "function") return false;
+        if (window.SRKRTabs && typeof window.SRKRTabs.show === "function") window.SRKRTabs.show("home");
+        const ok = nav.resume(id);
+        const map = document.getElementById("map");
+        if (ok && map) map.scrollIntoView({ behavior: "smooth", block: "center" });
+        return ok;
+    }
+
+    /* ?go=<location id> — open SRKR Go straight into navigation */
+    function handleGoParam() {
+        const id = params.get("go");
+        if (!id) return;
+        let tries = 0;
+        (function attempt() {
+            tries += 1;
+            const select = document.getElementById("destination");
+            const ready = select && Array.from(select.options).some(function (o) { return o.value === id; });
+            if (!ready || !goTo(id)) {
+                if (tries < 60) setTimeout(attempt, 250);
+                return;
+            }
+            params.delete("go");
+            const q = params.toString();
+            history.replaceState(history.state, "", window.location.pathname + (q ? "?" + q : "") + window.location.hash);
+        })();
+    }
+
+    window.SRKREvents = Object.freeze({ goTo: goTo });
 
 
     /* =====================================================
