@@ -14,6 +14,7 @@ const APP_FILES = [
     "./srkr-app-navigation.js",
     "./srkr-tabbar.js",
     "./srkr-nic-mode.js",
+    "./srkr-faculty-search.js",
     "./nic/nic-data.js",
     "./nic/nic-mode.css",
     "./srkr-loaders.js",
