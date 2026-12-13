@@ -1,0 +1,200 @@
+/* =========================================================
+   SRKR GO — RESPONSIVE LAYER
+   ---------------------------------------------------------
+   Loaded after every other stylesheet. Pure CSS: no markup
+   or script changes, so the navigation engine is untouched.
+
+   01  Layering fixes (all screens)
+   02  Small phones        ≤ 380px
+   03  Phones landscape    short screens
+   04  Tablets             700px – 1023px
+   05  Laptops & desktops  ≥ 1024px  → side-by-side layout
+   06  Large desktops      ≥ 1600px
+   07  Mouse & trackpad    hover polish
+========================================================= */
+
+
+/* ---------------------------------------------------------
+   01  LAYERING FIXES
+   Leaflet's controls (z-index 400–1000) used to paint over
+   the search suggestions. Isolating the map keeps all of its
+   internal layers inside the map box.
+--------------------------------------------------------- */
+.map-container {
+    isolation: isolate;
+}
+.search-area {
+    z-index: 1200;
+}
+
+/* Smooth, consistent tap feedback everywhere */
+.action-buttons button,
+.search-suggestion {
+    -webkit-tap-highlight-color: transparent;
+}
+.action-buttons button:active {
+    transform: scale(.98);
+}
+
+
+/* ---------------------------------------------------------
+   02  SMALL PHONES
+--------------------------------------------------------- */
+@media (max-width: 380px) {
+    main {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+    .navigator-card {
+        padding: 18px 14px;
+        border-radius: 14px;
+    }
+    .navigator-card h2 {
+        font-size: 22px;
+        margin: 8px 0 12px;
+    }
+    .action-buttons {
+        gap: 8px;
+    }
+    .map-container {
+        min-height: 320px;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   03  PHONES IN LANDSCAPE (short screens)
+   Give the map most of the height instead of a thin strip.
+--------------------------------------------------------- */
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 1023px) {
+    .map-container {
+        height: calc(100dvh - 90px);
+        min-height: 260px;
+    }
+    .navigator-card h2 {
+        font-size: 20px;
+        margin: 6px 0 10px;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   04  TABLETS
+--------------------------------------------------------- */
+@media (min-width: 700px) and (max-width: 1023px) and (min-height: 521px) {
+    .navigator-card {
+        padding: 28px;
+    }
+    .map-container {
+        height: min(64dvh, 760px);
+        min-height: 440px;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   05  LAPTOPS & DESKTOPS — SIDE-BY-SIDE
+   Controls on the left, a tall map on the right that fills
+   the screen. The map is positioned against the card, so any
+   element other scripts add to the card simply flows in the
+   left column.
+--------------------------------------------------------- */
+@media (min-width: 1024px) and (min-height: 560px) {
+    .navigator-card {
+        --srkr-left: clamp(340px, 30vw, 420px);
+        --srkr-gap: 28px;
+        --srkr-pad: 28px;
+
+        width: min(1440px, 100%);
+        min-height: max(600px, calc(100dvh - 250px));
+        padding: var(--srkr-pad);
+    }
+
+    /* left column */
+    .navigator-card > :not(.map-container) {
+        width: var(--srkr-left);
+        max-width: var(--srkr-left);
+    }
+    .navigator-card h2 {
+        font-size: 30px;
+        margin-top: 4px;
+    }
+    .action-buttons {
+        grid-template-columns: 1fr;
+    }
+    .search-suggestions {
+        max-height: min(420px, calc(100dvh - 260px));
+    }
+
+    /* right column: the map */
+    .navigator-card > .map-container {
+        position: absolute;
+        top: var(--srkr-pad);
+        bottom: var(--srkr-pad);
+        right: var(--srkr-pad);
+        left: calc(var(--srkr-pad) + var(--srkr-left) + var(--srkr-gap));
+        width: auto;
+        height: auto;
+        min-height: 0;
+        margin: 0;
+        border-radius: 18px;
+    }
+
+    /* header lines up with the wider card */
+    .header-inner {
+        width: min(1440px, 100%);
+    }
+
+    /* tab bar becomes a floating dock instead of a full-width strip */
+    .srkr-tabbar {
+        left: 50%;
+        right: auto;
+        bottom: 14px;
+        width: 520px;
+        transform: translateX(-50%);
+        border: 1px solid var(--edge);
+        border-radius: 20px;
+        box-shadow: var(--shadow, 0 10px 30px rgba(0, 0, 0, .35));
+        padding-bottom: 0;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   06  LARGE DESKTOPS
+--------------------------------------------------------- */
+@media (min-width: 1600px) and (min-height: 560px) {
+    .navigator-card {
+        --srkr-left: 440px;
+        --srkr-pad: 32px;
+    }
+    .navigator-card h2 {
+        font-size: 34px;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   07  MOUSE & TRACKPAD
+--------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+    .action-buttons button {
+        transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+    .action-buttons button:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.06);
+    }
+    .search-suggestion {
+        transition: background-color .15s ease;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .action-buttons button,
+    .action-buttons button:hover,
+    .action-buttons button:active {
+        transform: none;
+        transition: none;
+    }
+}
