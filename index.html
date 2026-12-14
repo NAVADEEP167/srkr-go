@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://unpkg.com">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preconnect" href="https://a.tile.openstreetmap.org" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Archivo:wdth,wght@62..125,500..800&family=JetBrains+Mono:wght@400;500;600&display=swap">
 
     <!-- MAIN CSS -->
 
@@ -64,7 +64,7 @@
 </script>
 
     <link rel="manifest" href="./manifest.webmanifest">
-    <meta name="theme-color" content="#0B0D17">
+    <meta name="theme-color" content="#16110F">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="SRKR Go">
     <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
@@ -88,25 +88,25 @@
     aria-modal="true"
     aria-labelledby="srkrWelcomeTitle"
 >
-    <!-- Atmosphere: aurora, stars and floating pins (mouse / tilt / scroll parallax) -->
-    <div class="srkr-welcome-parallax tr-atmos" aria-hidden="true">
-        <span class="tr-aurora tr-aurora-a" data-px="40"></span>
-        <span class="tr-aurora tr-aurora-b" data-px="-32"></span>
-        <span class="tr-aurora tr-aurora-c" data-px="22"></span>
-        <span class="tr-stars tr-stars-far" data-px="8"></span>
-        <span class="tr-stars tr-stars-near" data-px="18"></span>
-        <div class="intro-grid-glow tr-grid"></div>
-        <span class="px-pin px-pin-a" data-px="26">📍</span>
-        <span class="px-pin px-pin-b" data-px="-34">🧭</span>
-        <span class="px-pin px-pin-c" data-px="20">🏫</span>
-        <span class="px-pin px-pin-d" data-px="-24">🎓</span>
+    <!-- Campus flight: a camera flies over SRKR's real campus plan as you scroll
+         (plan drawn from the app's own building and road data). -->
+    <div class="srkr-welcome-parallax tr-atmos tr-flight" aria-hidden="true">
+        <div class="intro-grid-glow tr-grid" data-px="6"></div>
+        <div class="tr-fl-world" data-px="16">
+            <div class="tr-fl-cam">
+                <svg class="tr-fl-map" width="1120" height="2207" viewBox="0 0 1120 2207" focusable="false"><rect class="tr-fl-ground" x="20" y="20" width="1080" height="2167" rx="18"/><g class="tr-fl-roads"><path d="M384 412L302 1889"/><path d="M370 620L932 619"/><path d="M932 619L934 2129"/><path d="M946 1932L313 1827"/><path d="M721 1891L743 1707"/><path d="M504 1852L527 1669"/><path d="M743 1707L527 1669"/><path d="M941 1474L328 1450"/><path d="M344 1240L938 1268"/><path d="M361 720L60 657"/><path d="M60 657L213 439"/></g><g class="tr-fl-blocks"><path class="cp-academic" d="M117 1560L111 1696L155 1700L153 1766L283 1777L281 1569Z"/><path class="cp-academic" d="M772 1485L902 1486L910 1669L846 1664L839 1571L763 1570L767 1483Z"/><path class="cp-academic" d="M126 1547L283 1550L288 1439L127 1431Z"/><path class="cp-academic" d="M384 862L368 1123L519 1130L519 1033L560 990L521 938L541 870Z"/><path class="cp-academic" d="M391 1469L541 1505L527 1555L496 1555L481 1621L340 1597L345 1466Z"/><path class="cp-academic" d="M908 1693L891 1830L751 1800L759 1717L835 1677L848 1680Z"/><path class="cp-academic" d="M363 1274L551 1275L547 1420L367 1425Z"/><path class="cp-academic" d="M584 402L500 394L422 391L420 477L425 592L501 595L583 590L587 482Z"/><path class="cp-academic" d="M665 1979L921 2031L909 2136L654 2061Z"/><path class="cp-administration" d="M732 1716L699 1875L527 1843L542 1687Z"/><path class="cp-campus-facilities" d="M348 1648L336 1725L497 1762L508 1691L484 1626Z"/><path class="cp-campus-facilities" d="M668 1278L913 1285L902 1436L808 1432L803 1454L767 1453L755 1429L660 1424Z"/><path class="cp-campus-facilities" d="M760 1680L750 1499L554 1490L532 1629Z"/><path class="cp-sports-recreation" d="M403 654L502 654L491 816L402 813Z"/><path class="cp-campus-facilities" d="M957 561L618 588L589 175L873 60Z"/><path class="cp-food-refreshments" d="M343 592L338 675L178 671L177 573L229 478L252 487L250 585Z"/><path class="cp-sports-recreation" d="M541 1160L912 1175L887 722L632 735Z"/><path class="cp-sports-recreation" d="M618 663L510 663L500 743L498 826L610 832L614 753Z"/><path class="cp-sports-recreation" d="M351 471L305 470L254 471L242 526L241 580L299 589L353 587L351 531Z"/><path class="cp-academic" d="M643 725L887 712L884 651L639 662Z"/><path class="cp-sports-recreation" d="M961 731L975 1027L1047 1027L1033 726Z"/><path class="cp-parking-transport" d="M653 1969L890 2013L893 1951L672 1916Z"/><path class="cp-parking-transport" d="M536 1895L527 1951L355 1922L365 1867Z"/><path class="cp-campus-facilities" d="M922 1278L930 1539L1060 1288Z"/></g><path class="tr-fl-route-base" d="M302 1889L302 1889L305 1827L326 1450L338 1240L367 721L361 720L60 657L60 657L100 600"/><path class="tr-fl-route" pathLength="1000" d="M302 1889L302 1889L305 1827L326 1450L338 1240L367 721L361 720L60 657L60 657L100 600"/><circle class="tr-fl-you" r="9" cx="300" cy="1911"/></svg>
+                <span class="tr-fl-pin" style="left:300px;top:1911px"><b>Main Gate</b></span><span class="tr-fl-pin" style="left:422px;top:1672px"><b>Library</b></span><span class="tr-fl-pin" style="left:209px;top:1646px"><b>CSE Block</b></span><span class="tr-fl-pin" style="left:849px;top:1550px"><b>ECE Block</b></span><span class="tr-fl-pin" style="left:597px;top:1942px"><b>SRKR Statue</b></span><span class="tr-fl-pin" style="left:315px;top:744px"><b>Auditorium</b></span><span class="tr-fl-pin" style="left:250px;top:630px"><b>Canteen</b></span><span class="tr-fl-pin" style="left:84px;top:588px"><b>Girls Hostel</b></span><span class="tr-fl-pin" style="left:449px;top:734px"><b>Tennis Court</b></span>
+            </div>
+        </div>
+        <div class="tr-fl-veil"></div>
+        <div class="tr-fl-numeral" data-px="38">00</div>
     </div>
 
     <!-- Top bar -->
     <div class="intro-topbar">
-        <div class="intro-mini-brand">
-            <span class="intro-mini-icon">🧭</span>
-            <span>SRKR <strong>GO</strong></span>
+        <div class="intro-mini-brand tr-hud-brand">
+            <span class="tr-hud-name"><b>SRKR</b> // Go</span>
+            <span class="tr-hud-stop" data-hud-stop>Stop 00 · Welcome</span>
         </div>
 
         <div class="tr-topbar-actions">
@@ -115,13 +115,17 @@
                 <span class="tr-play-label">Pause</span>
             </button>
             <button type="button" id="srkrSkipIntro" class="intro-skip">
-                Skip intro <span aria-hidden="true">↗</span>
+                Skip intro <kbd aria-hidden="true">Esc</kbd>
             </button>
         </div>
     </div>
 
-    <!-- Scene dots -->
+    <!-- Scene rail + counter -->
     <nav class="tr-dots" aria-label="Intro scenes"></nav>
+    <div class="tr-hud-count" aria-hidden="true">
+        <b data-hud-num>00</b><span>/ 06</span>
+        <small>Campus <i></i> Guide</small>
+    </div>
 
     <!-- Scroll-driven trailer -->
     <div class="srkr-intro-scroll" id="srkrIntroScroll">
@@ -1675,7 +1679,7 @@ window.SRKRDeveloperModal = {
             isLight ? "light" : "dark";
 
         document.querySelector('meta[name="theme-color"]')
-            ?.setAttribute("content", isLight ? "#F3F4FA" : "#0B0D17");
+            ?.setAttribute("content", isLight ? "#F7F3EC" : "#16110F");
 
         pullString.setAttribute("aria-pressed", String(isLight));
 

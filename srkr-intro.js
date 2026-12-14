@@ -8,6 +8,9 @@
      that move at different speeds (--p = scene position).
    • "Watch the trailer" plays it by itself, a scene every few
      seconds; touching, scrolling or a key press pauses it.
+   • Behind the scenes a camera flies over SRKR's real campus plan
+     (.tr-flight): scroll moves it from stop to stop, a route draws
+     itself and standing pins drift at a different depth to the map.
    • Mouse / phone-tilt parallax of the background is in parallax.js.
    • Start / Skip / Manual keep the onboarding flow in index.html.
    Styles: srkr-intro.css
@@ -39,6 +42,61 @@
         if (scene) scroller.scrollTo({ top: scene.offsetTop, behavior: behavior() });
     }
 
+
+    /* =====================================================
+       CAMPUS FLIGHT — camera keyframes, one per scene
+       x / y in plan units, z = zoom (1 = whole campus), t = tilt°
+    ===================================================== */
+    var flight = intro.querySelector(".tr-flight");
+    var cam = flight && flight.querySelector(".tr-fl-cam");
+    var mapSvg = cam && cam.querySelector(".tr-fl-map");
+    var routeEl = cam && cam.querySelector(".tr-fl-route");
+    var youEl = cam && cam.querySelector(".tr-fl-you");
+    var numeral = flight && flight.querySelector(".tr-fl-numeral");
+    var routeLen = 0;
+    try { routeLen = routeEl ? routeEl.getTotalLength() : 0; } catch (e) { routeLen = 0; }
+    var KEYS = [
+        { x: 560, y: 1180, z: 1.05, t: 52 },   /* 00 welcome: whole campus */
+        { x: 320, y: 1800, z: 2.6, t: 48 },    /* 01 navigation: main gate */
+        { x: 330, y: 1640, z: 3.0, t: 34 },    /* 02 search: library + CSE */
+        { x: 240, y: 690, z: 2.4, t: 50 },     /* 03 campus info: canteen, hostels */
+        { x: 370, y: 760, z: 2.8, t: 40 },     /* 04 events: auditorium */
+        { x: 700, y: 1450, z: 1.7, t: 56 },    /* 05 everyday: ECE side */
+        { x: 560, y: 1150, z: 1.0, t: 28 }     /* 06 start: back to the whole campus */
+    ];
+    function ease(f) { return f * f * (3 - 2 * f); }
+    function lerp(a, b, f) { return a + (b - a) * f; }
+    function flyTo(pos) {
+        if (!cam || !mapSvg) return;
+        var i = Math.max(0, Math.min(KEYS.length - 1, Math.floor(pos)));
+        var j = Math.min(KEYS.length - 1, i + 1);
+        var f = ease(Math.max(0, Math.min(1, pos - i)));
+        var a = KEYS[i], b = KEYS[j];
+        var vw = flight.clientWidth || window.innerWidth;
+        var vh = flight.clientHeight || window.innerHeight;
+        var fit = Math.min(vw / mapSvg.width.baseVal.value, vh / mapSvg.height.baseVal.value) * 1.1;
+        var zoom = Math.exp(lerp(Math.log(a.z), Math.log(b.z), f)) * fit;
+        var tilt = lerp(a.t, b.t, f);
+        var x = lerp(a.x, b.x, f), y = lerp(a.y, b.y, f);
+        cam.style.transform = "translate3d(" + (vw / 2).toFixed(1) + "px," + (vh * .56).toFixed(1) + "px,0) rotateX(" +
+            tilt.toFixed(2) + "deg) scale(" + zoom.toFixed(4) + ") translate(" + (-x).toFixed(1) + "px," + (-y).toFixed(1) + "px)";
+        cam.style.setProperty("--tilt", tilt.toFixed(2) + "deg");
+        cam.style.setProperty("--inv", (1 / zoom).toFixed(4));
+        /* the route walks from the main gate (stop 1) to the hostels (stop 3) */
+        if (routeEl && routeLen) {
+            var r = Math.max(0, Math.min(1, (pos - .55) / 2.6));
+            routeEl.style.strokeDashoffset = String(1000 - r * 1000);
+            var pt = routeEl.getPointAtLength(r * routeLen);
+            if (youEl) { youEl.setAttribute("cx", pt.x.toFixed(1)); youEl.setAttribute("cy", pt.y.toFixed(1)); }
+        }
+        /* the big stop number rushes past faster than the map: foreground depth */
+        if (numeral) {
+            var k = pos - Math.round(pos);
+            numeral.style.transform = "translate3d(0," + (-k * vh * .9).toFixed(1) + "px,0)";
+            numeral.style.opacity = String(Math.max(0, 1 - Math.abs(k) * 2.4));
+        }
+    }
+
     /* ---------- scroll: progress bar + per-scene depth ---------- */
     var raf = 0;
     function frame() {
@@ -47,6 +105,7 @@
         var h = scroller.clientHeight || 1;
         var max = scroller.scrollHeight - h;
         if (!playing) progress.style.width = (max > 0 ? Math.min(100, Math.max(0, top / max * 100)) : 0) + "%";
+        flyTo(top / h);
         scenes.forEach(function (scene) {
             var p = (scene.offsetTop - top) / h;          /* 0 = in view, 1 = below, -1 = above */
             if (p > 1.4 || p < -1.4) return;
@@ -83,6 +142,12 @@
             if (i === index) d.setAttribute("aria-current", "step"); else d.removeAttribute("aria-current");
         });
         intro.dataset.scene = String(index);
+        var num = (index < 10 ? "0" : "") + index;
+        var hudStop = intro.querySelector("[data-hud-stop]");
+        var hudNum = intro.querySelector("[data-hud-num]");
+        if (hudStop) hudStop.textContent = "Stop " + num + " · " + (scenes[index].dataset.title || "");
+        if (hudNum) hudNum.textContent = num;
+        if (numeral) numeral.textContent = num;
         if (live) live.textContent = scenes[index].dataset.title || "";
         sceneEnter(scenes[index]);
         if (playing) schedule();
@@ -127,6 +192,7 @@
         else if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); pause(); goTo(current - 1); }
         else if (e.key === "Home") { e.preventDefault(); pause(); goTo(0); }
         else if (e.key === "End") { e.preventDefault(); pause(); goTo(scenes.length - 1); }
+        else if (e.key === "Escape" && !document.querySelector(".srkr-user-manual.is-open, #srkrUserManual[aria-hidden='false']")) { e.preventDefault(); skipButton.click(); }
     });
 
     /* =====================================================

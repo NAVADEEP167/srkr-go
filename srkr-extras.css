@@ -61,7 +61,7 @@
 /* Telugu: put a Telugu font straight after each Latin font (before any generic family) */
 html[lang="te"] {
   --font: "Inter", "Noto Sans Telugu", "Nirmala UI", "Gautami", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Noto Sans Telugu", "Nirmala UI", "Gautami", "Inter", system-ui, sans-serif;
+  --font-display: "Archivo", "Noto Sans Telugu", "Nirmala UI", "Gautami", "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "Noto Sans Telugu", "Nirmala UI", ui-monospace, monospace;
 }
 html[lang="te"] body { font-family: var(--font); }

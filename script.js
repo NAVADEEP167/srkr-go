@@ -4726,7 +4726,7 @@ navigationStyle.textContent = `
         rgba(18,18,28,0.96),
         rgba(9,10,18,0.94)
     );
-        border: 1px solid rgba(79,70,229,0.15);
+        border: 1px solid rgba(204, 78, 52,0.15);
         border-radius: 18px;
         padding: 15px;
         box-shadow: 0 14px 40px rgba(15,23,42,0.20);
@@ -4748,7 +4748,7 @@ navigationStyle.textContent = `
     .srkr-navigation-label {
         font-size: 11px;
         font-weight: 800;
-        color: #6366f1;
+        color: #CC4E34;
         text-transform: uppercase;
         letter-spacing: 0.08em;
         margin-bottom: 4px;
@@ -4909,7 +4909,7 @@ border:
     margin-top: 4px;
     font-size: 12px;
     font-weight: 700;
-    color: #6366f1;
+    color: #CC4E34;
 }
     /* =========================================================
    STEP 19. VISUAL HEADING ARROW
@@ -4959,7 +4959,7 @@ border:
 
     border-left: 12px solid transparent;
     border-right: 12px solid transparent;
-    border-bottom: 30px solid #4f46e5;
+    border-bottom: 30px solid #8E1B1B;
 
     transform-origin: 50% 65%;
     position: relative;
@@ -4977,7 +4977,7 @@ border:
 
     border-radius: 50%;
 
-    background: #4f46e5;
+    background: #8E1B1B;
 
     left: -4px;
     top: 22px;
@@ -26984,7 +26984,7 @@ body.faculty-modal-open {
             rgba(0, 0, 0, 0.55),
 
             0 0 45px
-            rgba(99, 102, 241, 0.08);
+            rgba(204, 78, 52, 0.08);
 
         backdrop-filter:
             blur(18px);
@@ -26994,7 +26994,7 @@ body.faculty-modal-open {
 
         scrollbar-width: thin;
         scrollbar-color:
-            rgba(124, 131, 255, 0.45)
+            rgba(204, 78, 52, 0.45)
             transparent;
     }
 
@@ -27009,7 +27009,7 @@ body.faculty-modal-open {
 
     .faculty-panel::-webkit-scrollbar-thumb {
         background:
-            rgba(124, 131, 255, 0.40);
+            rgba(204, 78, 52, 0.40);
 
         border-radius: 10px;
     }
@@ -27082,10 +27082,10 @@ body.faculty-modal-open {
 
     .faculty-close:hover {
         background:
-            rgba(99, 102, 241, 0.16);
+            rgba(204, 78, 52, 0.16);
 
         border-color:
-            rgba(124, 131, 255, 0.25);
+            rgba(204, 78, 52, 0.25);
     }
 
 
@@ -27101,15 +27101,15 @@ body.faculty-modal-open {
 
         border:
             1px solid
-            rgba(99, 102, 241, 0.16);
+            rgba(204, 78, 52, 0.16);
 
         border-radius: 14px;
 
         background:
             linear-gradient(
                 135deg,
-                rgba(99, 102, 241, 0.12),
-                rgba(34, 211, 238, 0.05)
+                rgba(204, 78, 52, 0.12),
+                rgba(229, 154, 47, 0.05)
             );
 
         color:
@@ -27170,14 +27170,14 @@ body.faculty-modal-open {
     .faculty-search:focus {
 
         border-color:
-            rgba(124, 131, 255, 0.65);
+            rgba(204, 78, 52, 0.65);
 
         background:
             rgba(255, 255, 255, 0.065);
 
         box-shadow:
             0 0 0 3px
-            rgba(99, 102, 241, 0.12);
+            rgba(204, 78, 52, 0.12);
     }
 
 
@@ -27228,12 +27228,12 @@ body.faculty-modal-open {
     .faculty-card:hover {
 
         border-color:
-            rgba(124, 131, 255, 0.22);
+            rgba(204, 78, 52, 0.22);
 
         background:
             linear-gradient(
                 145deg,
-                rgba(99, 102, 241, 0.10),
+                rgba(204, 78, 52, 0.10),
                 rgba(255, 255, 255, 0.035)
             );
 
@@ -27471,22 +27471,22 @@ body.faculty-modal-open {
     .faculty-map-button {
 
         background:
-            rgba(99, 102, 241, 0.12);
+            rgba(204, 78, 52, 0.12);
 
         color:
             #858cff;
 
         border-color:
-            rgba(99, 102, 241, 0.12);
+            rgba(204, 78, 52, 0.12);
     }
 
     .faculty-map-button:hover {
 
         background:
-            rgba(99, 102, 241, 0.19);
+            rgba(204, 78, 52, 0.19);
 
         border-color:
-            rgba(124, 131, 255, 0.25);
+            rgba(204, 78, 52, 0.25);
     }
 
 
@@ -27495,21 +27495,17 @@ body.faculty-modal-open {
     .faculty-route-button {
 
         background:
-            linear-gradient(
-                135deg,
-                #4f46e5,
-                #6366f1
-            );
+            var(--accent, #CC4E34);
 
         color:
             #ffffff;
 
         border-color:
-            rgba(124, 131, 255, 0.25);
+            rgba(204, 78, 52, 0.25);
 
         box-shadow:
             0 6px 18px
-            rgba(79, 70, 229, 0.16);
+            rgba(204, 78, 52, 0.16);
     }
 
 

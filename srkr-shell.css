@@ -9,7 +9,7 @@
 html body :is(.srkr-destination-navigate, .srkr-checkpoint-primary, .srkr-manual-done, .faculty-route-button) {
   background: var(--accent-grad);
   border-color: transparent;
-  box-shadow: 0 8px 22px -10px var(--accent), inset 0 1px 0 rgba(255, 255, 255, .25);
+  box-shadow: none;
 }
 #navigateButton:hover { filter: brightness(1.08); }
 #locationButton:hover { border-color: var(--accent); background: var(--soft); }
@@ -35,8 +35,7 @@ html body :is(.srkr-destination-navigate, .srkr-checkpoint-primary, .srkr-manual
   border: 1px solid var(--edge);
   border-radius: 18px;
   background:
-    radial-gradient(90% 140% at 100% 0, rgba(34, 211, 238, .16), transparent 55%),
-    radial-gradient(70% 120% at 0 100%, rgba(124, 131, 255, .20), transparent 60%),
+
     var(--glass);
   box-shadow: var(--shadow), var(--hl);
 }
@@ -186,7 +185,6 @@ footer.srkr-site-footer {
   padding: 34px 16px 18px;
   text-align: left;
   background:
-    radial-gradient(60% 120% at 0 0, rgba(124, 131, 255, .10), transparent 60%),
     var(--glass);
   border-top: 1px solid var(--edge);
 }
@@ -213,7 +211,7 @@ footer.srkr-site-footer {
   color: var(--ink);
   font-size: 12.5px;
   font-weight: 700;
-  box-shadow: 0 8px 20px -10px var(--accent);
+  box-shadow: none;
 }
 .srkr-foot-install[hidden] { display: none; }
 .srkr-foot-install:hover { filter: brightness(1.08); }
@@ -397,7 +395,7 @@ footer.srkr-site-footer .footer-content {
     color: var(--ink);
     font-size: 13px;
     font-weight: 700;
-    box-shadow: 0 8px 20px -10px var(--accent);
+    box-shadow: none;
   }
   .srkr-shell-cta:hover { filter: brightness(1.08); }
 
@@ -456,7 +454,7 @@ html body div.srkr-navigation-panel .srkr-navigation-instruction {
   border-radius: 16px;
   background: var(--accent-grad);
   color: #fff;
-  box-shadow: 0 12px 28px -14px var(--accent), inset 0 1px 0 rgba(255, 255, 255, .25);
+  box-shadow: none;
 }
 html body div.srkr-navigation-panel .srkr-navigation-instruction-icon {
   order: 0;
@@ -515,7 +513,7 @@ html body div.srkr-navigation-panel .srkr-navigation-trip-eta { padding: 6px 10p
 
 /* Progress */
 html body div.srkr-navigation-panel .srkr-navigation-progress { height: 5px; margin: 0 0 10px; }
-html body div.srkr-navigation-panel .srkr-navigation-progress-fill { background: var(--accent-grad); box-shadow: 0 0 10px var(--accent); }
+html body div.srkr-navigation-panel .srkr-navigation-progress-fill { background: var(--accent-grad); box-shadow: none; }
 
 /* GPS status + stop on one row */
 html body div.srkr-navigation-panel .srkr-navigation-status {
@@ -542,8 +540,8 @@ html body div.srkr-navigation-panel .srkr-navigation-stop:hover { background: co
 
 /* Off route: amber turn card */
 html body div.srkr-navigation-panel.warning .srkr-navigation-instruction {
-  background: linear-gradient(120deg, #F59E0B, #F97316);
-  box-shadow: 0 12px 28px -14px #F59E0B;
+  background: #B8661A;
+  box-shadow: none;
 }
 html body div.srkr-navigation-panel.warning .srkr-navigation-distance { color: var(--warn); font-size: 18px; }
 html body div.srkr-navigation-panel.warning .srkr-navigation-distance-label { display: none; }
@@ -576,7 +574,7 @@ html body div.srkr-navigation-panel.arrived .srkr-trip-stat { padding: 8px 6px; 
 
 /* Turn card pulses when a turn is close */
 html body div.srkr-navigation-panel .srkr-navigation-instruction.is-now { animation: nav-now 1.2s ease-in-out infinite; }
-@keyframes nav-now { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent), 0 12px 28px -14px var(--accent); } }
+@keyframes nav-now { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent); } }
 
 @media (min-width: 1024px) {
   /* Sit inside the map's right edge (main 28px + card 28px padding) */

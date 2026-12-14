@@ -48,13 +48,13 @@ SRKR Go is a student-built campus navigation web app (PWA). Students, visitors a
   - a special navigation mode (`?nic=1`).
 
 ### App
-- 🎬 **Intro trailer**: a scroll-driven parallax intro that shows what SRKR Go can do, scene by scene (navigation, search, campus info, events and more). Tap **Watch the trailer** to let it play by itself, or skip it.
+- 🎬 **Intro: campus flight**: a scroll-driven intro where a camera flies over SRKR's real campus plan (drawn from the app's own building and road data). A route draws itself from the main gate to the hostels, standing pins and a big stop number move at different depths, and each stop shows one feature (navigation, search, campus info, events and more). Tap **Watch the trailer** to let it play by itself, or press **Esc** to skip.
 - 🖥️ **App shell**: on laptops the tab bar becomes a top navigation bar (Home, Tools, Alerts, Manual, Events, NIC 2026, Find a place). The home screen opens with a live dashboard: a greeting, quick actions, and live stats (active users, students, places mapped, events this fortnight, campus weather). The footer is a full site footer with links, an install button and the developer credits.
 - 📱 **Responsive**: a single column on phones, a taller map on tablets, and the search and map side by side on laptops and big screens.
 - 🌐 **తెలుగు**: switch the tab bar, Tools, the home card and the Campus info sheets to Telugu from the top of the Tools tab.
 - 📴 **Installable and works offline**: a service worker caches the app, and map tiles you have already seen are saved, so the campus map still shows with weak or no network.
 - 🚀 **Home-screen shortcuts**: long-press the installed SRKR Go icon to jump to Find Faculty, Need help, Campus events or NIC 2026 (`?tool=<id>` and `?info=<card>` links).
-- 🌗 **Midnight Indigo theme** in light and dark, switched by pulling the cord of a hanging pendant lamp (the lamp swings, and the bulb lights up in light mode). Fonts: Inter, Space Grotesk and JetBrains Mono. There is also a built-in 📖 **user manual**.
+- 🌗 **SRKR Maroon theme**, taken from the college emblem (maroon, saffron, warm paper and charcoal), in light and dark. It uses solid colours, with no glows or gradient text. Switch it by pulling the cord of a hanging brass pendant lamp (the lamp swings, and the bulb lights up in light mode). Fonts: Inter, Archivo and JetBrains Mono. There is also a built-in 📖 **user manual**.
 
 ## Built with
 
@@ -77,7 +77,7 @@ srkr-go/
 ├── srkr-campus-info.js/.css  # Campus info sheets (help, hostels, library…)
 ├── srkr-events.js            # Event banners, ?event= mode, ?go= links
 ├── srkr-extras.js/.css       # Share a place, walking time, ?tool= links
-├── srkr-intro.js/.css        # Welcome intro trailer (scenes, autoplay, parallax depth)
+├── srkr-intro.js/.css        # Welcome intro (campus flight camera, scenes, autoplay)
 ├── srkr-shell.js/.css        # Desktop top nav, live home dashboard, site footer
 ├── srkr-i18n.js              # English ⇄ Telugu switch
 ├── srkr-nic-mode.js          # NIC 2026 navigation mode (?nic=1)
