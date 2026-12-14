@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "srkr-go-pwa-v19";
+const CACHE_NAME = "srkr-go-pwa-v20";
 
 // Map tiles the visitor has already seen, so the campus map still shows
 // with weak or no network. Kept across app updates; capped in size.

@@ -155,24 +155,25 @@ body:has(.srkr-dash) .user-counter { display: none; }
 
 @media (min-width: 760px) {
   .srkr-dash-hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; padding: 26px 28px; }
+  /* tablets: 3 + 2, so no label gets cut */
+  .srkr-dash-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .srkr-dash-stat[data-stat="weather"] { grid-column: span 2; }
+}
+@media (min-width: 1180px) {
   .srkr-dash-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .srkr-dash-stat[data-stat="weather"] { grid-column: auto; }
 }
-/* Phones: keep the map close — compact hero, stats in one swipeable row */
+.srkr-dash-stat-body { min-width: 0; }
+.srkr-dash-stat-body strong, .srkr-dash-stat-body small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Phones: keep the map close — compact hero, stats in a tidy 2-column grid */
 @media (max-width: 759px) {
   .srkr-dash-hello p { display: none; }
   .srkr-dash-hero { gap: 14px; }
-  .srkr-dash-stats {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    margin: 0 -2px;
-    padding: 0 2px 2px;
-  }
-  .srkr-dash-stats::-webkit-scrollbar { display: none; }
-  .srkr-dash-stat { flex: 0 0 auto; min-width: 140px; max-width: 220px; padding: 10px 12px; scroll-snap-align: start; }
+  .srkr-dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .srkr-dash-stat { padding: 10px 12px; gap: 9px; }
+  .srkr-dash-stat[data-stat="weather"] { grid-column: 1 / -1; }
+  .srkr-dash-stat-body { min-width: 0; }
+  .srkr-dash-stat-body strong, .srkr-dash-stat-body small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 @media (max-width: 420px) {
   .srkr-dash-hero { padding: 18px 16px; }
@@ -587,4 +588,29 @@ html body div.srkr-navigation-panel .srkr-navigation-instruction.is-now { animat
 }
 @media (prefers-reduced-motion: reduce) {
   html body div.srkr-navigation-panel .srkr-navigation-instruction.is-now { animation: none; }
+}
+
+/* Landscape phones: the live panel sits on the right, above the tab bar,
+   and scrolls inside itself instead of hiding behind it */
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 1023px) {
+  html body div.srkr-navigation-panel {
+    top: 8px;
+    bottom: calc(var(--srkr-tabbar-h, 64px) + 8px);
+    left: auto;
+    right: 8px;
+    width: min(380px, 58vw);
+    max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: none;
+    translate: none;
+    margin: 0;
+  }
+  html body div.srkr-navigation-panel.visible,
+  html body div.srkr-navigation-panel:not(.visible) { transform: none !important; }
+  html body div.srkr-navigation-panel .srkr-navigation-instruction { margin-bottom: 8px; padding: 10px; }
+}
+/* Landscape phones: toasts move to the left so they never cover the turn card */
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 1023px) {
+  body:has(.srkr-navigation-panel.visible) .srkr-toast { left: 12px; right: auto; max-width: min(320px, 38vw); transform: none; translate: none; }
 }

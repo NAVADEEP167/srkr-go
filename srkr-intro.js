@@ -32,6 +32,7 @@
     var live = intro.querySelector(".tr-sr");
     var SCENE_MS = 5200;
     var current = 0;
+    var introReady = false;
 
     function alive() { return intro.isConnected && !intro.classList.contains("is-closing"); }
     function behavior() { return reduce.matches ? "auto" : "smooth"; }
@@ -105,7 +106,16 @@
         var h = scroller.clientHeight || 1;
         var max = scroller.scrollHeight - h;
         if (!playing) progress.style.width = (max > 0 ? Math.min(100, Math.max(0, top / max * 100)) : 0) + "%";
-        flyTo(top / h);
+        /* scene position from the real scene offsets, so scenes taller than
+           the screen (landscape phones) still fly and count correctly */
+        var pos = 0, probe = top + h * .4, act = 0;
+        for (var n = 0; n < scenes.length; n++) {
+            var st = scenes[n].offsetTop, sh = scenes[n].offsetHeight || h;
+            if (probe >= st) act = n;
+            if (top >= st) pos = n + Math.min(1, Math.max(0, (top - st) / Math.max(1, sh - (sh > h ? h * .6 : 0))));
+        }
+        flyTo(Math.min(scenes.length - 1, pos));
+        if (introReady && act !== current) setActive(act);
         scenes.forEach(function (scene) {
             var p = (scene.offsetTop - top) / h;          /* 0 = in view, 1 = below, -1 = above */
             if (p > 1.4 || p < -1.4) return;
@@ -162,6 +172,7 @@
         scenes.forEach(function (s) { io.observe(s); });
     }
     setActive(0);
+    introReady = true;
 
     /* ---------- buttons ---------- */
     scroller.addEventListener("click", function (e) {
