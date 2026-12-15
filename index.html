@@ -778,30 +778,19 @@
 
         <span class="srkr-checkpoint-eyebrow">WELCOME TO SRKR GO</span>
 
-        <h2 id="srkrCheckpointTitle">One quick step before exploring!</h2>
+        <h2 id="srkrCheckpointTitle">New to SRKR Go?</h2>
 
         <p id="srkrCheckpointDescription">
-            Since this is your first visit, please open the User Manual
-            to understand how SRKR Go works and how to navigate the campus.
+            A one-minute guide shows how to search for a place and follow
+            the live walking directions. You can open it any time from Manual.
         </p>
-
-        <label class="srkr-checkpoint-consent">
-            <input
-                type="checkbox"
-                id="srkrManualAcknowledgement"
-            >
-            <span>
-                I understand. I will read the User Manual before exploring.
-            </span>
-        </label>
 
         <button
             type="button"
             id="srkrCheckpointOpenManual"
             class="srkr-checkpoint-primary"
-            disabled
         >
-            Read User Manual →
+            Show me how (1 min) →
         </button>
 
         <button
@@ -809,7 +798,7 @@
             id="srkrCheckpointCancel"
             class="srkr-checkpoint-secondary"
         >
-            Go Back
+            Skip, start exploring
         </button>
     </div>
 </div>
@@ -1505,7 +1494,6 @@
     const openManualButton = document.getElementById("srkrOpenManual");
 
     const checkpoint = document.getElementById("srkrManualCheckpoint");
-    const acknowledgement = document.getElementById("srkrManualAcknowledgement");
     const checkpointOpenButton = document.getElementById("srkrCheckpointOpenManual");
     const checkpointCancelButton = document.getElementById("srkrCheckpointCancel");
 
@@ -1514,14 +1502,16 @@
         !startButton ||
         !openManualButton ||
         !checkpoint ||
-        !acknowledgement ||
         !checkpointOpenButton ||
         !checkpointCancelButton
     ) return;
 
+    /* First visit: a friendly, optional choice — a one-minute guide or
+       straight into the app. Either way it is asked only once. */
     const STORAGE_KEY = "srkrGoManualOpened_v1";
+    let tourFromCheckpoint = false;
 
-    function hasOpenedManual() {
+    function hasSeenChoice() {
         try {
             return localStorage.getItem(STORAGE_KEY) === "true";
         } catch (error) {
@@ -1529,21 +1519,13 @@
         }
     }
 
-    function closeCheckpoint() {
-        checkpoint.hidden = true;
-        acknowledgement.checked = false;
-        checkpointOpenButton.disabled = true;
-        startButton.focus();
-    }
-
-    function showCheckpoint() {
-        checkpoint.hidden = false;
-        acknowledgement.checked = false;
-        checkpointOpenButton.disabled = true;
-        acknowledgement.focus();
+    function rememberChoice() {
+        try { localStorage.setItem(STORAGE_KEY, "true"); } catch (error) { /* private mode */ }
     }
 
     function launchExplore() {
+        checkpoint.hidden = true;
+        if (!welcomeScreen.isConnected) return;
         welcomeScreen.classList.add("is-closing");
 
         window.setTimeout(function () {
@@ -1553,31 +1535,38 @@
 
     // Let's Explore
     startButton.addEventListener("click", function () {
-        if (!hasOpenedManual()) {
-            showCheckpoint();
+        if (!hasSeenChoice()) {
+            checkpoint.hidden = false;
+            checkpointOpenButton.focus();
             return;
         }
 
         launchExplore();
     });
 
-    // Enable the manual button only after acknowledgement.
-    acknowledgement.addEventListener("change", function () {
-        checkpointOpenButton.disabled = !acknowledgement.checked;
-    });
-
-    // Open the actual User Manual.
+    // Show me how: open the manual, then go straight into the app
     checkpointOpenButton.addEventListener("click", function () {
-        if (!acknowledgement.checked) return;
-
+        rememberChoice();
+        tourFromCheckpoint = true;
         checkpoint.hidden = true;
-
-        // Use the existing manual button and its existing event handler.
         openManualButton.click();
     });
 
-    // Return to the welcome card.
-    checkpointCancelButton.addEventListener("click", closeCheckpoint);
+    document.addEventListener("srkr:popup-closed", function (event) {
+        if (!tourFromCheckpoint || !event.detail || event.detail.popupId !== "manual") return;
+        tourFromCheckpoint = false;
+        launchExplore();
+    });
+
+    // Skip: straight into the app
+    checkpointCancelButton.addEventListener("click", function () {
+        rememberChoice();
+        launchExplore();
+    });
+
+    checkpoint.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { event.preventDefault(); rememberChoice(); launchExplore(); }
+    });
 
 })();
 

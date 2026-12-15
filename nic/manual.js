@@ -290,8 +290,11 @@
         countEl.textContent = `${step + 1} / ${STEP_ICONS.length}`;
         switchBtn.querySelector("span").textContent = t.name;
 
-        backBtn.textContent = t.back;
-        backBtn.style.visibility = step === 0 ? "hidden" : "visible";
+        /* step 1 offers a way straight in ("Start exploring"), so the guide
+           never stands between a visitor and the venues */
+        backBtn.textContent = step === 0 ? t.start : t.back;
+        backBtn.classList.toggle("is-skip", step === 0);
+        backBtn.style.visibility = "visible";
         nextBtn.textContent = last ? `${t.start} 🇮🇳` : `${t.next} →`;
         nextBtn.classList.toggle("is-last", last);
 
@@ -336,7 +339,7 @@
     }
 
     /* ---------------- EVENTS ---------------- */
-    backBtn.addEventListener("click", () => showStep(step - 1));
+    backBtn.addEventListener("click", () => { if (step === 0) close(); else showStep(step - 1); });
     nextBtn.addEventListener("click", () => {
         if (step === STEP_ICONS.length - 1) close();
         else showStep(step + 1);

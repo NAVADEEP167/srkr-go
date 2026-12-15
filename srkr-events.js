@@ -26,7 +26,7 @@
     /* styles */
     const css = document.createElement("link");
     css.rel = "stylesheet";
-    css.href = "events/events-mode.css?v=11";
+    css.href = "events/events-mode.css?v=12";
     document.head.appendChild(css);
 
     function escapeHTML(value) {
@@ -97,15 +97,26 @@
                     `</span>`;
                 wrap.appendChild(card);
             });
-            if (shown.length) {
-                const more = document.createElement("a");
+            if (shown.length) wrap.hidden = false;
+            addMoreLink();
+        });
+        addMoreLink();
+
+        /* Home stays about navigation: only the top event is shown as a slim
+           row; the rest sit behind one small "+N more" link. */
+        function addMoreLink() {
+            const cards = wrap.querySelectorAll(".srkr-event-banner").length;
+            let more = wrap.querySelector(".srkr-event-all");
+            if (cards < 2) { if (more) more.remove(); return; }
+            if (!more) {
+                more = document.createElement("a");
                 more.className = "srkr-event-all";
                 more.href = "events/";
-                more.textContent = "All campus events →";
                 wrap.appendChild(more);
-                wrap.hidden = false;
             }
-        });
+            more.textContent = "+" + (cards - 1) + " more";
+            more.setAttribute("aria-label", "See all " + cards + " campus events");
+        }
 
         wrap.addEventListener("click", function (event) {
             const btn = event.target.closest("[data-go]");

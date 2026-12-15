@@ -61,7 +61,7 @@
                 <div class="section-head"><h2>All events</h2><span class="hint">${items.length} event${items.length === 1 ? "" : "s"}</span></div>
                 <div class="event-list">
                     ${items.map(function (x) {
-                        return `<a class="event-card glass is-${x.s.state}" href="${esc(EVENTS.pageUrl(x.e, ROOT))}" style="--event:${esc(x.e.accent || "#2DD4BF")}">
+                        return `<a class="event-card glass is-${x.s.state}" href="${esc(EVENTS.pageUrl(x.e, ROOT))}" style="--event:${esc(x.e.accent || "#CC4E34")}">
                             <span class="event-emoji" aria-hidden="true">${esc(x.e.emoji)}</span>
                             <span class="event-body">
                                 ${statusChip(x.s)}
@@ -80,12 +80,8 @@
                 <div class="event-list" id="collegeList"></div>
                 <details class="college-past" hidden><summary>Past events</summary><div class="event-list" id="collegePast"></div></details>
             </section>
-            <section class="section glass event-howto">
-                <h2>Running an event at SRKR?</h2>
-                <p class="hint sub">Add it to <code>events/events-data.js</code> with its dates and venues.
-                It then gets its own page, a banner on the SRKR Go home screen while it's on,
-                and a navigation mode that shows only its venues.</p>
-            </section>`;
+`;
+        document.body.classList.add("events-hub");
         renderCollege();
     }
 

@@ -132,7 +132,10 @@
                 stat("weather", "🌦️", "Campus weather") +
             "</div>";
 
-        main.insertBefore(dash, main.querySelector(".srkr-event-strip") || main.firstChild);
+        /* Navigation comes first: the dashboard sits under the search + map */
+        var navCard = main.querySelector(".navigator-card");
+        if (navCard) navCard.insertAdjacentElement("afterend", dash);
+        else main.appendChild(dash);
 
         dash.addEventListener("click", function (event) {
             var button = event.target.closest("[data-dash]");

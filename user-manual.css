@@ -223,3 +223,7 @@ body.srkr-manual-open{overflow:hidden}
 .is-filtered{display:none!important}
 
 @media (max-width:600px){.srkr-manual-searchbar{padding:10px 18px 0}}
+/* Clean reading: no floating emoji pins / rings over the manual text */
+.srkr-manual-parallax .mp-pin,
+.srkr-manual-parallax .mp-ring,
+.srkr-manual-parallax .mp-orb { display: none; }

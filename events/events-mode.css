@@ -218,3 +218,47 @@ html.event-mode .search-area { display: none !important; }
     .srkr-event-live { animation: none; }
     .srkr-event-banner { transition: none; }
 }
+
+/* =========================================================
+   SLIM HOME STRIP — the home screen is for navigation, so the
+   event promotion is one compact row; other events sit behind
+   a small "+N more" link to the events page.
+========================================================= */
+.srkr-event-strip:not([hidden]) {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.srkr-event-strip .srkr-event-banner { flex: 1; min-width: 0; flex-wrap: nowrap !important; gap: 10px; min-height: 0; padding: 8px 10px 8px 14px; border-radius: 12px; background: var(--glass); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.srkr-event-strip .srkr-event-banner ~ .srkr-event-banner { display: none; }
+.srkr-event-strip .srkr-event-banner:hover { transform: none; }
+.srkr-event-strip .srkr-event-banner::before { width: 3px; }
+.srkr-event-strip .srkr-event-emoji { width: 34px; height: 34px; border-radius: 9px; font-size: 1.15rem; }
+.srkr-event-strip .srkr-event-text { gap: 1px; }
+.srkr-event-strip .srkr-event-text strong { font-family: var(--font-display, inherit); font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.srkr-event-strip .srkr-event-text small { display: none; }
+.srkr-event-strip .srkr-event-status { font-size: .6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.srkr-event-strip .srkr-event-status .srkr-event-live { display: inline-block; margin-right: 5px; vertical-align: middle; width: 6px; height: 6px; animation: none; }
+.srkr-event-strip .srkr-event-cta { width: auto !important; padding: 7px 11px; border-radius: 9px; background: var(--accent); color: var(--ink); font-size: .76rem; }
+.srkr-event-strip .srkr-event-actions .srkr-event-more { display: none; }
+.srkr-event-strip .srkr-event-all {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    padding: 0 12px;
+    border: 1px solid var(--edge);
+    border-radius: 12px;
+    background: var(--glass);
+    color: var(--muted);
+    font-size: .74rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.srkr-event-strip .srkr-event-all:hover { color: var(--text); border-color: var(--accent); }
+@media (max-width: 480px) {
+    .srkr-event-strip .srkr-event-emoji { display: none; }
+    .srkr-event-strip .srkr-event-cta { padding: 7px 9px; }
+    .srkr-event-strip .srkr-event-all { padding: 0 10px; }
+}

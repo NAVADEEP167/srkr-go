@@ -203,7 +203,18 @@
         else if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); pause(); goTo(current - 1); }
         else if (e.key === "Home") { e.preventDefault(); pause(); goTo(0); }
         else if (e.key === "End") { e.preventDefault(); pause(); goTo(scenes.length - 1); }
-        else if (e.key === "Escape" && !document.querySelector(".srkr-user-manual.is-open, #srkrUserManual[aria-hidden='false']")) { e.preventDefault(); skipButton.click(); }
+
+    });
+
+    /* Esc skips the intro wherever focus is (not while a dialog is open) */
+    document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape" || !alive()) return;
+        var manual = document.getElementById("srkrUserManual");
+        var cp = document.getElementById("srkrManualCheckpoint");
+        if ((manual && !manual.hidden) || (cp && !cp.hidden)) return;
+        e.preventDefault();
+        pause();
+        skipButton.click();
     });
 
     /* =====================================================

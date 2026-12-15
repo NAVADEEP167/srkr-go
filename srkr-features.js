@@ -4241,10 +4241,10 @@ featurePanelBody.innerHTML = `
             </button>
 
             <button type="button"
-                class="srkr-alert-button primary"
+                class="srkr-alert-button srkr-alert-host"
                 id="srkrAlertPublishToggle"
                 aria-expanded="false">
-                + Publish an alert
+                🔒 Hosts: publish an alert
             </button>
         </div>
 
@@ -4354,7 +4354,7 @@ document.getElementById("srkrAlertPublishToggle")
         const toggle = document.getElementById("srkrAlertPublishToggle");
         toggle.setAttribute("aria-expanded", String(!form.hidden));
         toggle.textContent = form.hidden
-            ? "+ Publish an alert"
+            ? "🔒 Hosts: publish an alert"
             : "− Close publish form";
 
         if (!form.hidden) {

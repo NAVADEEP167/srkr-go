@@ -91,3 +91,27 @@
 .college-past summary { cursor: pointer; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
 
 @media (prefers-reduced-motion: reduce) { .event-card { transition: none; } }
+
+/* =========================================================
+   EVENTS HUB in SRKR Maroon (same look as the main app).
+   Single event pages keep their own event colour.
+========================================================= */
+body.events-hub {
+    --bg: #16110F; --mask: #16110F; --solid: #201916; --solid-2: #2A211D;
+    --glass: rgba(32, 25, 22, .94); --glass-card: rgba(255, 240, 225, .04);
+    --edge: rgba(243, 236, 228, .10); --grid: rgba(243, 236, 228, .035);
+    --text: #F3ECE4; --muted: #A89C92;
+    --accent: #CC4E34; --ink: #FFFFFF; --soft: rgba(204, 78, 52, .14);
+    --event: #CC4E34;
+    --blur: blur(10px);
+    background: var(--bg);
+}
+html[data-theme="light"] body.events-hub {
+    --bg: #F7F3EC; --mask: #F7F3EC; --solid: #FFFFFF; --solid-2: #F1EAE0;
+    --glass: rgba(255, 253, 249, .96); --glass-card: #FFFFFF;
+    --edge: rgba(60, 30, 20, .13); --grid: rgba(60, 30, 20, .05);
+    --text: #23160F; --muted: #6E5E52;
+    --accent: #8E1B1B; --ink: #FFFFFF; --soft: rgba(142, 27, 27, .08);
+    --event: #8E1B1B;
+}
+body.events-hub .college-card { --event: #5E7FB5; }

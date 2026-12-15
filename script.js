@@ -21821,12 +21821,15 @@ initializeMap();
                 current.weather_code,
                 current.precipitation
             );
+            widget.hidden = false;
         } catch (error) {
             // A weather failure must never affect campus navigation.
             isRainy = false;
             weatherLayer.replaceChildren();
             weatherLabel.textContent = "🌦️ Weather unavailable";
             updateToggle();
+            /* nothing to show: keep the map clear */
+            widget.hidden = true;
 
             console.warn(
                 "SRKR Go: live weather could not be loaded.",
