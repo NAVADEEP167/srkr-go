@@ -122,6 +122,35 @@ Events published on the college website appear on their own. They don't need an 
 
 > Opening `index.html` directly as a file stops location features from working. Use a local server instead.
 
+## Tests
+
+Automated browser tests live in `tests/` and run on GitHub Actions after every push (the ✓ or ✗ next to each commit). To run them on your own computer (needs Node.js and Python):
+
+```bash
+npm install
+```
+
+```bash
+npx playwright install chromium
+```
+
+```bash
+npm test
+```
+
+They check that:
+
+- no secret keys are committed;
+- every page has a Content-Security-Policy, and outside libraries are pinned to an exact version with an integrity hash that matches the real file;
+- the home, NIC and events pages load without errors or blocked files;
+- nothing scrolls sideways from 320 px phones to 1920 px screens;
+- a first-time visitor can always get from the intro into the app;
+- every destination gets a route, and walking one counts down to the arrival question.
+
+The tests never contact the live database or other outside sites.
+
+**Adding an outside site?** List it in the Content-Security-Policy `<meta>` tag at the top of each HTML page, or the browser will block it. When you update Leaflet or Supabase, update the version and the `integrity` hash together; the tests will tell you if they don't match.
+
 ## Backend
 
 Alerts, feedback, counters and GO FAN use a Supabase project. This repository does not fully set up that backend: the database tables, Row Level Security policies, RPC functions and the `go-fan` Edge Function have to be created in your own project.

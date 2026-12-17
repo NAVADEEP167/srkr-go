@@ -8,3 +8,5 @@ node_modules/
 desktop.ini
 supabase/.temp/
 index.html.*
+test-results/
+playwright-report/

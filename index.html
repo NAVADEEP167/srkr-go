@@ -4,6 +4,9 @@
 <head>
 
     <meta charset="UTF-8">
+    <!-- Content-Security-Policy: the browser only loads scripts, styles and data
+         from the sites listed here. Add a site here before the app uses it. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://ztyxinsabvxhpmgnumqf.supabase.co wss://ztyxinsabvxhpmgnumqf.supabase.co https://api.open-meteo.com https://admin.srkrec.ac.in; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 
     <meta
         name="viewport"
@@ -48,7 +51,7 @@
 
     <link
         rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"
     >
 <link rel="stylesheet" href="user-manual.css">
 <script>
@@ -1451,13 +1454,13 @@
     <!-- LEAFLET JS -->
 
     <script
-        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous">
     </script>
 
     <!-- OUR JAVASCRIPT -->
 
     
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="srkr-loaders.js"></script>
 <script src="script.js"></script>
 <script src="srkr-features.js"></script>
