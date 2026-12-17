@@ -262,3 +262,7 @@ html.event-mode .search-area { display: none !important; }
     .srkr-event-strip .srkr-event-cta { padding: 7px 9px; }
     .srkr-event-strip .srkr-event-all { padding: 0 10px; }
 }
+
+/* Light mode: bright event colours (like saffron) are too pale on white,
+   so the status line uses a darker shade of the same colour. */
+html[data-theme="light"] .srkr-event-status { color: color-mix(in srgb, var(--event, var(--accent)) 52%, #000); }

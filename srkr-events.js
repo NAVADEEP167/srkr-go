@@ -26,7 +26,7 @@
     /* styles */
     const css = document.createElement("link");
     css.rel = "stylesheet";
-    css.href = "events/events-mode.css?v=12";
+    css.href = "events/events-mode.css?v=13";
     document.head.appendChild(css);
 
     function escapeHTML(value) {
@@ -63,7 +63,7 @@
             const card = document.createElement("a");
             card.className = "srkr-event-banner is-" + s.state;
             card.href = EVENTS.pageUrl(e);
-            card.style.setProperty("--event", e.accent || "#CC4E34");
+            card.style.setProperty("--event", e.accent || "var(--accent)");
             card.innerHTML =
                 `<span class="srkr-event-emoji" aria-hidden="true">${escapeHTML(e.emoji)}</span>` +
                 `<span class="srkr-event-text">` +
@@ -166,7 +166,7 @@
     function startEventMode(ev) {
         window.SRKR_EVENT_MODE = ev.id;
         document.documentElement.classList.add("event-mode");
-        document.documentElement.style.setProperty("--event", ev.accent || "#CC4E34");
+        document.documentElement.style.setProperty("--event", ev.accent || "var(--accent)");
 
         const venueIds = ev.venues.map(function (v) { return v.id; });
         const venueById = {};

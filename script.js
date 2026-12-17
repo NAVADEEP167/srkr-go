@@ -4726,7 +4726,7 @@ navigationStyle.textContent = `
         rgba(18,18,28,0.96),
         rgba(9,10,18,0.94)
     );
-        border: 1px solid rgba(204, 78, 52,0.15);
+        border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
         border-radius: 18px;
         padding: 15px;
         box-shadow: 0 14px 40px rgba(15,23,42,0.20);
@@ -26987,7 +26987,7 @@ body.faculty-modal-open {
             rgba(0, 0, 0, 0.55),
 
             0 0 45px
-            rgba(204, 78, 52, 0.08);
+            color-mix(in srgb, var(--accent) 8%, transparent);
 
         backdrop-filter:
             blur(18px);
@@ -26997,7 +26997,7 @@ body.faculty-modal-open {
 
         scrollbar-width: thin;
         scrollbar-color:
-            rgba(204, 78, 52, 0.45)
+            color-mix(in srgb, var(--accent) 45%, transparent)
             transparent;
     }
 
@@ -27012,7 +27012,7 @@ body.faculty-modal-open {
 
     .faculty-panel::-webkit-scrollbar-thumb {
         background:
-            rgba(204, 78, 52, 0.40);
+            color-mix(in srgb, var(--accent) 40%, transparent);
 
         border-radius: 10px;
     }
@@ -27085,10 +27085,10 @@ body.faculty-modal-open {
 
     .faculty-close:hover {
         background:
-            rgba(204, 78, 52, 0.16);
+            color-mix(in srgb, var(--accent) 16%, transparent);
 
         border-color:
-            rgba(204, 78, 52, 0.25);
+            color-mix(in srgb, var(--accent) 25%, transparent);
     }
 
 
@@ -27104,14 +27104,14 @@ body.faculty-modal-open {
 
         border:
             1px solid
-            rgba(204, 78, 52, 0.16);
+            color-mix(in srgb, var(--accent) 16%, transparent);
 
         border-radius: 14px;
 
         background:
             linear-gradient(
                 135deg,
-                rgba(204, 78, 52, 0.12),
+                color-mix(in srgb, var(--accent) 12%, transparent),
                 rgba(229, 154, 47, 0.05)
             );
 
@@ -27173,14 +27173,14 @@ body.faculty-modal-open {
     .faculty-search:focus {
 
         border-color:
-            rgba(204, 78, 52, 0.65);
+            color-mix(in srgb, var(--accent) 65%, transparent);
 
         background:
             rgba(255, 255, 255, 0.065);
 
         box-shadow:
             0 0 0 3px
-            rgba(204, 78, 52, 0.12);
+            color-mix(in srgb, var(--accent) 12%, transparent);
     }
 
 
@@ -27231,12 +27231,12 @@ body.faculty-modal-open {
     .faculty-card:hover {
 
         border-color:
-            rgba(204, 78, 52, 0.22);
+            color-mix(in srgb, var(--accent) 22%, transparent);
 
         background:
             linear-gradient(
                 145deg,
-                rgba(204, 78, 52, 0.10),
+                color-mix(in srgb, var(--accent) 10%, transparent),
                 rgba(255, 255, 255, 0.035)
             );
 
@@ -27474,22 +27474,22 @@ body.faculty-modal-open {
     .faculty-map-button {
 
         background:
-            rgba(204, 78, 52, 0.12);
+            color-mix(in srgb, var(--accent) 12%, transparent);
 
         color:
             #858cff;
 
         border-color:
-            rgba(204, 78, 52, 0.12);
+            color-mix(in srgb, var(--accent) 12%, transparent);
     }
 
     .faculty-map-button:hover {
 
         background:
-            rgba(204, 78, 52, 0.19);
+            color-mix(in srgb, var(--accent) 19%, transparent);
 
         border-color:
-            rgba(204, 78, 52, 0.25);
+            color-mix(in srgb, var(--accent) 25%, transparent);
     }
 
 
@@ -27498,17 +27498,17 @@ body.faculty-modal-open {
     .faculty-route-button {
 
         background:
-            var(--accent, #CC4E34);
+            var(--accent);
 
         color:
             #ffffff;
 
         border-color:
-            rgba(204, 78, 52, 0.25);
+            color-mix(in srgb, var(--accent) 25%, transparent);
 
         box-shadow:
             0 6px 18px
-            rgba(204, 78, 52, 0.16);
+            color-mix(in srgb, var(--accent) 16%, transparent);
     }
 
 

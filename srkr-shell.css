@@ -454,16 +454,18 @@ html body div.srkr-navigation-panel .srkr-navigation-instruction {
   border: 0;
   border-radius: 16px;
   background: var(--accent-grad);
-  color: #fff;
+  color: var(--nav-ink);
   box-shadow: none;
+  /* Text on the turn card: dark on gold, white on navy. */
+  --nav-ink: var(--ink);
 }
 html body div.srkr-navigation-panel .srkr-navigation-instruction-icon {
   order: 0;
   width: 54px;
   height: 54px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, .18);
-  color: #fff;
+  background: color-mix(in srgb, var(--nav-ink) 14%, transparent);
+  color: var(--nav-ink);
   font-size: 26px;
 }
 html body div.srkr-navigation-panel .srkr-navigation-instruction-icon svg { width: 32px; height: 32px; }
@@ -475,12 +477,12 @@ html body div.srkr-navigation-panel .srkr-navigation-instruction-content {
 }
 html body div.srkr-navigation-panel .srkr-navigation-instruction-distance {
   margin: 0;
-  color: #fff;
+  color: var(--nav-ink);
   font: 700 26px/1 var(--font-display);
   letter-spacing: -.5px;
 }
 html body div.srkr-navigation-panel .srkr-navigation-instruction-text {
-  color: rgba(255, 255, 255, .92);
+  color: color-mix(in srgb, var(--nav-ink) 92%, transparent);
   font-size: 14px;
   font-weight: 650;
   line-height: 1.3;
@@ -490,11 +492,11 @@ html body div.srkr-navigation-panel .srkr-navigation-heading {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, .16);
+  background: color-mix(in srgb, var(--nav-ink) 14%, transparent);
 }
-html body div.srkr-navigation-panel .srkr-navigation-heading::before { color: rgba(255, 255, 255, .75); }
-html body div.srkr-navigation-panel .srkr-navigation-heading-arrow { border-bottom-color: #fff; }
-html body div.srkr-navigation-panel .srkr-navigation-heading-arrow::after { background: #fff; }
+html body div.srkr-navigation-panel .srkr-navigation-heading::before { color: color-mix(in srgb, var(--nav-ink) 75%, transparent); }
+html body div.srkr-navigation-panel .srkr-navigation-heading-arrow { border-bottom-color: var(--nav-ink); }
+html body div.srkr-navigation-panel .srkr-navigation-heading-arrow::after { background: var(--nav-ink); }
 
 /* Destination row */
 html body div.srkr-navigation-panel .srkr-navigation-top { align-items: center; gap: 8px; }
@@ -543,6 +545,7 @@ html body div.srkr-navigation-panel .srkr-navigation-stop:hover { background: co
 html body div.srkr-navigation-panel.warning .srkr-navigation-instruction {
   background: #B8661A;
   box-shadow: none;
+  --nav-ink: #FFFFFF;
 }
 html body div.srkr-navigation-panel.warning .srkr-navigation-distance { color: var(--warn); font-size: 18px; }
 html body div.srkr-navigation-panel.warning .srkr-navigation-distance-label { display: none; }

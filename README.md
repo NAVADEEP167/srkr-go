@@ -55,7 +55,7 @@ SRKR Go is a student-built campus navigation web app (PWA). Students, visitors a
 - 🌐 **తెలుగు**: switch the tab bar, Tools, the home card and the Campus info sheets to Telugu from the top of the Tools tab.
 - 📴 **Installable and works offline**: a service worker caches the app, and map tiles you have already seen are saved, so the campus map still shows with weak or no network.
 - 🚀 **Home-screen shortcuts**: long-press the installed SRKR Go icon to jump to Find Faculty, Need help, Campus events or NIC 2026 (`?tool=<id>` and `?info=<card>` links).
-- 🌗 **SRKR Maroon theme**, taken from the college emblem (maroon, saffron, warm paper and charcoal), in light and dark. It uses solid colours, with no glows or gradient text. Switch it by pulling the cord of a hanging brass pendant lamp (the lamp swings, and the bulb lights up in light mode). Fonts: Inter, Archivo and JetBrains Mono. There is also a built-in 📖 **user manual**.
+- 🌗 **SRKR Navy & Gold theme**: deep navy with gold buttons in dark mode, navy buttons on cool white in light mode. Text meets WCAG AA contrast in both. It uses solid colours, with no glows or gradient text. Switch it by pulling the cord of a hanging brass pendant lamp (the lamp swings, and the bulb lights up in light mode). Fonts: Inter, Archivo and JetBrains Mono. There is also a built-in 📖 **user manual**.
 
 ## Built with
 
