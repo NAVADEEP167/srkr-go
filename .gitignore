@@ -10,3 +10,4 @@ supabase/.temp/
 index.html.*
 test-results/
 playwright-report/
+backups/

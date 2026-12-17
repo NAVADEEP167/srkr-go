@@ -71,6 +71,8 @@ SRKR Go is a student-built campus navigation web app (PWA). Students, visitors a
 srkr-go/
 ├── index.html                # Main application page
 ├── style.css                 # Main styles (theme tokens, layout, Tools tab)
+├── srkr-error-report.js      # Sends crash reports to Supabase (loads first)
+├── data/menus.js             # Cafeteria and Porsch food menus (data only)
 ├── script.js                 # Map, search, routing, navigation, faculty directory
 ├── srkr-features.js/.css     # Campus feature panels (near me, explore, favorites…)
 ├── srkr-tabbar.js            # Bottom tab bar and the Tools tab
@@ -89,7 +91,9 @@ srkr-go/
 ├── events/                   # Events pages, event data, college events sync, add to calendar
 ├── nic/                      # NIC 2026 guide (page, data, indoor photo routes)
 ├── assets/                   # Images, icons, emblem
-├── supabase/                 # Supabase-related project files
+├── supabase/                 # Supabase edge function and database migrations
+├── tests/                    # Automated browser tests (npm test)
+├── docs/                     # Guides, such as splitting script.js
 ├── LICENSE                   # MIT License
 └── README.md
 ```
@@ -150,6 +154,31 @@ They check that:
 The tests never contact the live database or other outside sites.
 
 **Adding an outside site?** List it in the Content-Security-Policy `<meta>` tag at the top of each HTML page, or the browser will block it. When you update Leaflet or Supabase, update the version and the `integrity` hash together; the tests will tell you if they don't match.
+
+## Crash reports
+
+`srkr-error-report.js` loads first on every page. If something crashes in a visitor's browser, it sends a short report (the error message, file, line, page path and browser) to the `client_errors` table in Supabase. It sends no location, no search text and no personal data, at most 5 reports per visit, and the database rate-limits each device. Reports are skipped on `localhost`, and reports older than 30 days are deleted.
+
+**To read them:** Supabase dashboard → **Table Editor** → `client_errors`, newest first. The same error showing up from many browsers means a real bug. `app_version` is when that version of the site was deployed.
+
+The database change is saved in `supabase/migrations/`.
+
+## Backups
+
+Supabase's free plan does not keep backups you can restore. Feedback, alerts and GO FAN posts only exist in the database, so export them **once a month** (and before any big database change):
+
+1. Open the Supabase dashboard → your project → **Table Editor**.
+2. For each table that holds data people wrote: `feedback_posts`, `feedback_votes`, `campus_alerts`, `go_fan_posts`, `site_stats`, open it and choose **Export → Export table as CSV**.
+3. GO FAN photos are files, not table rows: download them from **Storage** too.
+4. Put the files in a dated folder (for example `srkr-go-backup-2026-12`) somewhere private, such as your Google Drive. **Don't commit them to GitHub**: this repository is public, and `backups/` is in `.gitignore` in case you keep a copy here.
+
+**To restore:** in the Table Editor, open the empty table and choose **Insert → Import data from CSV**.
+
+The code needs no backup: every version is in git, and any commit can be restored.
+
+## Splitting script.js
+
+`script.js` is being split into smaller files, one section at a time. The food menus are already in `data/menus.js`. See [docs/splitting-script-js.md](docs/splitting-script-js.md) for the steps and the next pieces to move.
 
 ## Backend
 

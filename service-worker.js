@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "srkr-go-pwa-v23";
+const CACHE_NAME = "srkr-go-pwa-v24";
 
 // Map tiles the visitor has already seen, so the campus map still shows
 // with weak or no network. Kept across app updates; capped in size.
@@ -14,6 +14,8 @@ const APP_FILES = [
     "./favicon.svg",
     "./style.css",
     "./srkr-features.css",
+    "./srkr-error-report.js",
+    "./data/menus.js",
     "./script.js",
     "./srkr-features.js",
     "./srkr-app-navigation.js",
