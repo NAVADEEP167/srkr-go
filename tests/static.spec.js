@@ -17,7 +17,6 @@ test("no secret keys are committed", () => {
         .filter(f => f && !f.startsWith("tests/") && !/\.(png|jpe?g|webp|gif|mp4|ico|woff2?)$/i.test(f));
     const patterns = [
         /sb_secret_[A-Za-z0-9_-]{10,}/,            // Supabase secret key
-        /service_role/,                             // Supabase admin role key
         /-----BEGIN [A-Z ]*PRIVATE KEY-----/,       // private keys
         /\b(sk|rk)_live_[A-Za-z0-9]{10,}/,          // payment keys
         /AKIA[0-9A-Z]{16}/                          // AWS access keys
@@ -28,6 +27,13 @@ test("no secret keys are committed", () => {
         if (!fs.existsSync(full) || fs.statSync(full).size > 5_000_000) continue;
         const text = fs.readFileSync(full, "utf8");
         for (const p of patterns) if (p.test(text)) hits.push(`${file}: ${p}`);
+        // Old-style Supabase keys are JWTs: flag any whose role is service_role.
+        for (const jwt of text.match(/eyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]+/g) || []) {
+            try {
+                const payload = JSON.parse(Buffer.from(jwt.split(".")[1], "base64url").toString());
+                if (payload.role === "service_role") hits.push(`${file}: service-role JWT`);
+            } catch (e) { /* not a real JWT */ }
+        }
     }
     expect(hits).toEqual([]);
     expect(tracked.filter(f => /(^|\/)\.env(\.|$)/.test(f))).toEqual([]);
@@ -90,4 +96,27 @@ test("index.html and the service worker use the same file version", () => {
         expect(url, "needs ?v=" + version).toMatch(new RegExp(`\\?v=${version}$`));
         expect(pageFiles, "missing from PAGE_FILES").toContain(url.replace(/^\.\//, "").replace(/\?v=\d+$/, ""));
     }
+});
+
+// Lockouts and rate limits are per phone, not per campus Wi-Fi network,
+// so every call that is limited must send the device key.
+test("limited database calls send the device key", () => {
+    const LIMITED = [
+        "increment_site_users", "submit_srkr_feedback", "verify_srkr_host",
+        "srkr_host_reply", "srkr_host_delete_feedback",
+        "srkr_host_create_alert", "srkr_host_delete_alert"
+    ];
+    const files = ["script.js", "srkr-features.js", "nic/feedback.js"];
+    const missing = [];
+    for (const file of files) {
+        const text = read(file);
+        const re = /\.rpc\(\s*"([a-z_]+)"([\s\S]*?)\)\s*;/g;
+        let m;
+        while ((m = re.exec(text))) {
+            if (LIMITED.includes(m[1]) && !/p_device\s*:/.test(m[2])) missing.push(`${file}: ${m[1]}`);
+        }
+    }
+    expect(missing).toEqual([]);
+    expect(read("srkr-error-report.js")).toMatch(/p_device:\s*window\.srkrDeviceId\(\)/);
+    expect(read("srkr-features.js")).toMatch(/device_id/);
 });

@@ -16,6 +16,54 @@
    This file is loaded first on every page, so it also catches
    errors that happen while the page is still loading.
 ========================================================= */
+
+/* ---------------------------------------------------------
+   DEVICE KEY: window.srkrDeviceId()
+   A random id made once per browser and kept in localStorage.
+   The database uses it for wrong-password lockouts and rate
+   limits, so they apply to one phone instead of everyone on
+   the same campus Wi-Fi (who all share one IP address).
+   It is random, says nothing about the person, and the
+   database stores only a hash of it.
+--------------------------------------------------------- */
+(function () {
+    "use strict";
+
+    var STORAGE_KEY = "srkrDeviceId";
+    var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    var cached = null;
+
+    function makeId() {
+        if (window.crypto && typeof crypto.randomUUID === "function") {
+            return crypto.randomUUID();
+        }
+        var b = new Uint8Array(16);
+        crypto.getRandomValues(b);
+        b[6] = (b[6] & 0x0f) | 0x40;
+        b[8] = (b[8] & 0x3f) | 0x80;
+        var h = Array.prototype.map.call(b, function (x) {
+            return (x + 256).toString(16).slice(1);
+        }).join("");
+        return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) +
+            "-" + h.slice(16, 20) + "-" + h.slice(20);
+    }
+
+    window.srkrDeviceId = function () {
+        if (cached) return cached;
+        try {
+            var saved = localStorage.getItem(STORAGE_KEY);
+            if (saved && UUID.test(saved)) return (cached = saved);
+        } catch (e) { /* private mode: keep it for this visit only */ }
+        try {
+            cached = makeId();
+        } catch (e) {
+            return null;
+        }
+        try { localStorage.setItem(STORAGE_KEY, cached); } catch (e) { /* ignore */ }
+        return cached;
+    };
+})();
+
 (function () {
     "use strict";
 
@@ -65,7 +113,8 @@
             p_col: Number(col) || null,
             p_stack: cleanUrl(stack).slice(0, 2000) || null,
             p_browser: navigator.userAgent.slice(0, 200),
-            p_app_version: document.lastModified  // when this version was deployed
+            p_app_version: document.lastModified,  // when this version was deployed
+            p_device: window.srkrDeviceId()
         });
 
         try {

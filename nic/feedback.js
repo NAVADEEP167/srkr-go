@@ -161,7 +161,8 @@
             const { error } = await client.rpc("submit_srkr_feedback", {
                 p_category: state.rating <= 2 ? "website" : "suggestion",
                 p_location_name: "NIC 2026",
-                p_message: buildMessage()
+                p_message: buildMessage(),
+                p_device: window.srkrDeviceId?.() ?? null
             });
             if (error) throw error;
 

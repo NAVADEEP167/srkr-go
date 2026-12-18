@@ -101,7 +101,8 @@ if (!supabaseClient) {
 
             const { data, error } =
                 await supabaseClient.rpc(
-                    "increment_site_users"
+                    "increment_site_users",
+                    { p_device: window.srkrDeviceId?.() ?? null }
                 );
 
             if (error) {
@@ -31370,7 +31371,8 @@ hostDeleteOverlay
                 "srkr_host_delete_feedback",
                 {
                     p_feedback_id: feedbackId,
-                    p_password: password
+                    p_password: password,
+                    p_device: window.srkrDeviceId?.() ?? null
                 }
             );
 
@@ -31658,7 +31660,10 @@ hostDeleteOverlay
                             location,
 
                         p_message:
-                            message
+                            message,
+
+                        p_device:
+                            window.srkrDeviceId?.() ?? null
                     }
                 );
 
@@ -32324,7 +32329,9 @@ await supabaseClient.rpc(
     "verify_srkr_host",
     {
         p_password:
-            password
+            password,
+        p_device:
+            window.srkrDeviceId?.() ?? null
     }
 );
 
@@ -32467,7 +32474,10 @@ await supabaseClient.rpc(
                                 password,
 
                             p_reply:
-                                reply
+                                reply,
+
+                            p_device:
+                                window.srkrDeviceId?.() ?? null
                         }
                     );
 

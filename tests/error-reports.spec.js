@@ -22,6 +22,7 @@ test("a crash is sent as a crash report", async ({ context, page }) => {
     expect(reports.length, "the same crash is sent only once").toBe(1);
     expect(reports[0].p_message).toContain("test crash");
     expect(reports[0].p_page).toBe("/");
+    expect(reports[0].p_device).toMatch(/^[0-9a-f-]{36}$/);
     expect(JSON.stringify(reports[0])).not.toMatch(/localhost:8765|latitude|longitude/);
 });
 

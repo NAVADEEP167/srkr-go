@@ -71,7 +71,7 @@ SRKR Go is a student-built campus navigation web app (PWA). Students, visitors a
 srkr-go/
 ├── index.html                # Main application page
 ├── style.css                 # Main styles (theme tokens, layout, Tools tab)
-├── srkr-error-report.js      # Sends crash reports to Supabase (loads first)
+├── srkr-error-report.js      # Device key + crash reports to Supabase (loads first)
 ├── data/menus.js             # Cafeteria and Porsch food menus (data only)
 ├── script.js                 # Map, search, routing, navigation, faculty directory
 ├── srkr-features.js/.css     # Campus feature panels (near me, explore, favorites…)
@@ -185,6 +185,15 @@ The code needs no backup: every version is in git, and any commit can be restore
 ## Backend
 
 Alerts, feedback, counters and GO FAN use a Supabase project. This repository does not fully set up that backend: the database tables, Row Level Security policies, RPC functions and the `go-fan` Edge Function have to be created in your own project.
+
+The `go-fan` Edge Function's code is in `supabase/functions/go-fan/`, and later database changes are in `supabase/migrations/`.
+
+### Lockouts and limits on campus Wi-Fi
+
+Everyone on the campus Wi-Fi shares one public IP address, so limits keyed by IP would let one person lock out everyone. Instead, each browser makes a random **device key** once (`window.srkrDeviceId()` in `srkr-error-report.js`, kept in localStorage) and sends it with limited calls. The database stores only a hash of it.
+
+- **Host password:** 2 wrong tries block that **device** for 1 hour. 10 wrong tries from one **network** in an hour block that network for an hour, so changing the device key doesn't help an attacker. A phone where the host password was entered correctly in the last 30 days is never blocked by other people's wrong tries.
+- **Feedback:** 10 per device and 200 per network every 10 minutes. **Votes:** 120 per device, 3000 per network. **Crash reports:** 20 per device, 300 per network. **GO FAN uploads:** 5 per device and 60 per network an hour.
 
 Any key in the frontend must be a **public/publishable key**, never a service-role or secret key. Protect data with Row Level Security.
 

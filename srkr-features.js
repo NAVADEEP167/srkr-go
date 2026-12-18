@@ -4446,7 +4446,8 @@ document.getElementById("srkrAlertPublishToggle")
                                 "srkr_host_delete_alert",
                                 {
                                     p_password: password,
-                                    p_alert_id: Number(button.dataset.deleteAlert)
+                                    p_alert_id: Number(button.dataset.deleteAlert),
+                                    p_device: window.srkrDeviceId?.() ?? null
                                 }
                             );
 
@@ -4507,7 +4508,8 @@ document.getElementById("srkrAlertPublishToggle")
                     p_message: message,
                     p_category: category,
                     p_location_name: location || null,
-                    p_expires_at: expiresAt
+                    p_expires_at: expiresAt,
+                    p_device: window.srkrDeviceId?.() ?? null
                 }
             );
 
@@ -4778,6 +4780,17 @@ function formatGoFanFileSize(bytes) {
     async function callFunction(body) {
         if (!client?.functions?.invoke) {
             throw new Error("Supabase client is unavailable.");
+        }
+
+        // The device key keeps host lockouts and upload limits per phone,
+        // not per campus Wi-Fi network.
+        const deviceId = window.srkrDeviceId?.();
+        if (deviceId) {
+            if (body instanceof FormData) {
+                body.set("device_id", deviceId);
+            } else {
+                body = { ...body, device_id: deviceId };
+            }
         }
 
         const { data, error } = await client.functions.invoke(
