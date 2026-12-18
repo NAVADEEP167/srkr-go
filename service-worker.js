@@ -1,58 +1,73 @@
 "use strict";
 
-const CACHE_NAME = "srkr-go-pwa-v24";
+const VERSION = "25";
+const CACHE_NAME = `srkr-go-pwa-v${VERSION}`;
 
 // Map tiles the visitor has already seen, so the campus map still shows
 // with weak or no network. Kept across app updates; capped in size.
 const TILE_CACHE = "srkr-go-tiles-v1";
 const TILE_LIMIT = 700;
 
-const APP_FILES = [
-    "./",
-    "./index.html",
-    "./manifest.webmanifest",
-    "./favicon.svg",
-    "./style.css",
-    "./srkr-features.css",
+// Files the main page (index.html) loads. index.html asks for each one
+// as "file?v=VERSION", so after an update an old cached copy can never be
+// mixed with the new page. Change VERSION with `npm run bump`, which also
+// updates index.html; tests/static.spec.js checks the two match.
+const PAGE_FILES = [
     "./srkr-error-report.js",
+    "./style.css",
+    "./srkr-intro.css",
+    "./srkr-features.css",
+    "./user-manual.css",
+    "./srkr-intro.js",
+    "./srkr-loaders.js",
     "./data/menus.js",
     "./script.js",
     "./srkr-features.js",
+    "./parallax.js",
+    "./user-manual.js",
     "./srkr-app-navigation.js",
     "./srkr-tabbar.js",
+    "./nic/nic-data.js",
     "./srkr-nic-mode.js",
     "./events/events-data.js",
     "./events/college-events.js",
     "./srkr-events.js",
+    "./srkr-faculty-search.js",
     "./srkr-campus-info.js",
-    "./srkr-campus-info.css",
     "./srkr-i18n.js",
-    "./srkr-intro.js",
-    "./srkr-intro.css",
     "./srkr-extras.js",
     "./srkr-extras.css",
     "./srkr-shell.js",
+    "./srkr-responsive.css",
     "./srkr-shell.css",
+    "./srkr-responsive.js",
+    "./srkr-voice-guidance.js",
+    "./pwa-register.js"
+];
+
+// Everything else kept for offline use.
+const OTHER_FILES = [
+    "./",
+    "./index.html",
+    "./manifest.webmanifest",
+    "./favicon.svg",
+    "./srkr-campus-info.css",
     "./events/events-mode.css",
     "./events/",
     "./events/index.html",
     "./events/event.js",
     "./events/events.css",
     "./events/calendar.js",
-    "./srkr-faculty-search.js",
-    "./srkr-responsive.css",
-    "./srkr-responsive.js",
-    "./nic/nic-data.js",
     "./nic/nic-mode.css",
-    "./srkr-loaders.js",
-    "./srkr-voice-guidance.js",
-    "./user-manual.js",
-    "./user-manual.css",
-    "./parallax.js",
     "./assets/srkr-emblem.png",
     "./assets/pwa-192.png",
     "./assets/pwa-512.png",
     "./assets/apple-touch-icon.png"
+];
+
+const APP_FILES = [
+    ...OTHER_FILES,
+    ...PAGE_FILES.map(file => `${file}?v=${VERSION}`)
 ];
 
 self.addEventListener("install", event => {

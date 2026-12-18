@@ -153,6 +153,8 @@ They check that:
 
 The tests never contact the live database or other outside sites.
 
+**Before every deploy, run `npm run bump`.** It raises the file version in `service-worker.js` and `index.html` together. The main page loads every file as `file?v=N`, so after an update a phone can't mix an old cached `script.js` with the new page (this once crashed the app on two phones; the crash reports caught it).
+
 **Adding an outside site?** List it in the Content-Security-Policy `<meta>` tag at the top of each HTML page, or the browser will block it. When you update Leaflet or Supabase, update the version and the `integrity` hash together; the tests will tell you if they don't match.
 
 ## Crash reports

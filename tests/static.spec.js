@@ -67,3 +67,27 @@ test("integrity hashes match the real library files", () => {
         }
     }
 });
+
+test("index.html and the service worker use the same file version", () => {
+    // Every local script and stylesheet on the main page must carry ?v=VERSION,
+    // and be in the service worker's PAGE_FILES. Otherwise, after an update, a
+    // phone can run an old cached script.js with the new page and crash.
+    // Fix: run `npm run bump`, or add the new file to PAGE_FILES.
+    const sw = read("service-worker.js");
+    const version = sw.match(/const VERSION = "(\d+)";/)[1];
+    const pageFiles = [...sw.match(/const PAGE_FILES = \[([\s\S]*?)\];/)[1].matchAll(/"\.\/([^"]+)"/g)]
+        .map(m => m[1]);
+
+    const html = read("index.html");
+    const tags = html.match(/<(script|link)\b[^>]*>/g) || [];
+    const local = tags
+        .filter(t => !/<link\b/.test(t) || /rel="stylesheet"/.test(t))
+        .map(t => (t.match(/\b(?:src|href)="([^"]+)"/) || [])[1])
+        .filter(url => url && !/^https?:/.test(url) && /\.(js|css)(\?|$)/.test(url));
+
+    expect(local.length).toBeGreaterThan(20);
+    for (const url of local) {
+        expect(url, "needs ?v=" + version).toMatch(new RegExp(`\\?v=${version}$`));
+        expect(pageFiles, "missing from PAGE_FILES").toContain(url.replace(/^\.\//, "").replace(/\?v=\d+$/, ""));
+    }
+});

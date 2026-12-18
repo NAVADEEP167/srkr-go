@@ -24,9 +24,13 @@ in one script can be used by the scripts after it. So a split only has two rules
    which run after the page has loaded, so loading the file earlier is safe.
 3. **Cut and paste** the whole section into the new file. Leave a one-line note in `script.js`
    saying where it went.
-4. **Load the new file** in `index.html`, just before `<script src="script.js"></script>`.
-5. **Add it to the offline list** in `service-worker.js` (`APP_FILES`) and bump `CACHE_NAME`
-   (for example `v24` → `v25`), or phones keep the old copy.
+4. **Load the new file** in `index.html`, just before `<script src="script.js?v=…">`, with the
+   same `?v=` number as the other files.
+5. **Add it to `PAGE_FILES`** in `service-worker.js`, then run `npm run bump`. This raises the
+   version in both places, so phones download every changed file together. **This step is not
+   optional.** Skipping it is exactly what broke the app on two phones the first time: they
+   got the new `data/menus.js` with an old cached `script.js`, and the browser refused to run
+   it. The test in `tests/static.spec.js` now fails if the versions don't match.
 6. **Test.** Run `npm test`. For a new data file, add a small test like
    [`tests/menus.spec.js`](../tests/menus.spec.js): it checks the data loads and the screen
    that uses it still works.
@@ -51,4 +55,6 @@ move broke them.
 - `X is not defined` → the new file loads too late. Move its `<script>` tag earlier.
 - `Identifier 'X' has already been declared` → the section was copied, not cut. Remove the
   old copy from `script.js`.
-- Works on your computer but not on your phone → you forgot step 5.
+- Works on your computer but not on your phone → you forgot step 5 (`npm run bump`).
+- Check Supabase → Table Editor → `client_errors` after every deploy: crash reports show
+  problems the tests can't see.
