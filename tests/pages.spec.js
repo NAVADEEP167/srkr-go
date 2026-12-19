@@ -19,3 +19,19 @@ for (const url of ["/", "/nic/", "/events/"]) {
         expect(problems).toEqual([]);
     });
 }
+
+// In-app browsers (Instagram, WhatsApp) often refuse the clipboard: sharing must not crash.
+test("event share falls back when the clipboard is refused", async ({ context, page }) => {
+    await prepare(context);
+    await context.addInitScript(() => {
+        Object.defineProperty(navigator, "share", { value: undefined });
+        Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("denied")) } });
+    });
+    const problems = watchProblems(page);
+    let shown = "";
+    page.on("dialog", dialog => { shown = dialog.defaultValue(); dialog.dismiss(); });
+    await page.goto("/events/");
+    await page.locator("[data-share]").first().click();
+    await expect.poll(() => shown).toContain("/events/");
+    expect(problems).toEqual([]);
+});

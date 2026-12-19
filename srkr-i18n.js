@@ -498,8 +498,8 @@
         "#locationInfo .quick-facility-route-card", "#locationInfo .location-category"
     ].join(",");
 
-    /* User-written text (feedback, replies, alert bodies, photo captions) is never translated */
-    var SKIP = "script,style,.srkr-walk-time,[data-no-te]";
+    /* User-written text (feedback, replies, alert bodies, photo captions) and place names in lists are never translated */
+    var SKIP = "script,style,.srkr-walk-time,[data-no-te],.srkr-feature-list-name";
 
     var lang = "en";
     try { lang = localStorage.getItem(KEY) === "te" ? "te" : "en"; } catch (e) { /* private mode */ }
@@ -526,6 +526,7 @@
         var key = norm(el.innerHTML.replace(/&amp;/g, "&"));
         if (key.indexOf("<") === -1 || !Object.prototype.hasOwnProperty.call(TE, key)) return false;
         changed.push([el, "html", el.innerHTML]);
+        el.__srkrEnHTML = el.innerHTML;
         el.innerHTML = TE[key];
         el.__srkrTe = true;
         return true;
@@ -546,6 +547,7 @@
             var lead = n.nodeValue.match(/^\s*/)[0];
             var trail = n.nodeValue.match(/\s*$/)[0];
             changed.push([n, "text", n.nodeValue]);
+            n.__srkrEn = n.nodeValue;
             n.nodeValue = lead + te + trail;
             n.__srkrTe = true;
         });
@@ -562,6 +564,20 @@
                 el["__srkrTe_" + attr] = true;
             });
         });
+    }
+
+    function englishText(el) {
+        if (el.nodeType === 3) return el.__srkrTe && el.__srkrEn ? el.__srkrEn : el.nodeValue;
+        if (el.__srkrEnHTML && el.__srkrTe) {
+            var box = document.createElement("div");
+            box.innerHTML = el.__srkrEnHTML;
+            return box.textContent;
+        }
+        var out = "";
+        for (var c = el.firstChild; c; c = c.nextSibling) {
+            if (c.nodeType === 1 || c.nodeType === 3) out += englishText(c);
+        }
+        return out;
     }
 
     function apply() {
@@ -661,7 +677,9 @@
         set: set,
         t: function (key, fallback) { return lang === "te" && KEYED[key] ? KEYED[key] : fallback; },
         /* Telugu for an English text (used by the Tools search so Telugu words match) */
-        tr: function (text) { return TE[norm(text)] || ""; }
+        tr: function (text) { return TE[norm(text)] || ""; },
+        /* The English text of an element, even while it shows Telugu (used by searches) */
+        englishText: englishText
     };
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });

@@ -44,6 +44,11 @@ test("panels switch to Telugu and back to English", async ({ context, page }) =>
     await expect(manual).toContainText("నా లొకేషన్ వాడండి");
     expect(await manual.locator("[placeholder]").first().getAttribute("placeholder")).toContain("గైడ్‌లో వెతకండి");
 
+    // The manual search still finds English words while it shows Telugu.
+    await manual.locator("input[type='search'], input[placeholder]").first().fill("offline");
+    await expect(manual.locator(".srkr-manual-empty")).toBeHidden();
+    await manual.locator("input[type='search'], input[placeholder]").first().fill("");
+
     // Back to English: every translated text is restored.
     await page.evaluate(() => window.SRKRi18n.set("en"));
     await expect(manual).toContainText("1. Find a destination");
@@ -52,4 +57,22 @@ test("panels switch to Telugu and back to English", async ({ context, page }) =>
     await expect(panel).toContainText("Explore Campus");
     await expect(panel.locator(".aria-probe")).toHaveAttribute("aria-label", "Navigate to CSE Block");
     expect(problems).toEqual([]);
+});
+
+// Place names stay in English, so every place in Explore keeps its walking-time badge.
+test("place lists keep walking times in Telugu", async ({ browser }) => {
+    const { CAMPUS } = require("./helpers");
+    const context = await browser.newContext({ geolocation: CAMPUS, permissions: ["geolocation"] });
+    await prepare(context);
+    await context.addInitScript(() => localStorage.setItem("srkrLang", "te"));
+    const page = await context.newPage();
+    await openHome(page);
+    await page.evaluate(() => document.getElementById("locationButton").click());
+    await page.waitForFunction(() => typeof currentUserPosition !== "undefined" && currentUserPosition);
+    await page.evaluate(() => window.openFeaturePanel("explore-campus"));
+    const rows = page.locator(".srkr-feature-list-item");
+    await expect(rows.first()).toBeVisible();
+    await expect.poll(() => page.locator(".srkr-feature-list-item .srkr-walk-time").count()).toBe(await rows.count());
+    await expect(page.locator(".srkr-feature-list-name", { hasText: "Library" }).first()).toBeAttached();
+    await context.close();
 });

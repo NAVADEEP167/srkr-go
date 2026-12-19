@@ -454,6 +454,9 @@
     var LOADING_TEXT =
         /^\s*(loading|getting your location|finding places)/i;
 
+    /* The same "busy" texts in Telugu: "...లోడ్ అవుతున్నాయి...", "పంపుతున్నాం..." */
+    var TE_BUSY_TEXT = /(అవుతోంది|ున్నాం|ున్నాయి)[^.…]*(\.\.\.|…)\s*$/;
+
     var LOADING_CANDIDATES =
         ".srkr-feature-loading, .srkr-feedback-loading, .srkr-feature-empty";
 
@@ -469,7 +472,7 @@
 
         var text = (node.textContent || "").trim();
 
-        if (!LOADING_TEXT.test(text)) return;
+        if (!LOADING_TEXT.test(text) && !TE_BUSY_TEXT.test(text)) return;
 
         node.dataset.srkrSkel = "1";
         node.classList.add("srkr-skel-holder");
@@ -513,7 +516,8 @@
 
         var pulsing =
             node.children.length === 0 &&
-            PULSE_TEXT.test(node.textContent || "");
+            (PULSE_TEXT.test(node.textContent || "") ||
+                TE_BUSY_TEXT.test(node.textContent || ""));
 
         node.classList.toggle("srkr-pulse-text", pulsing);
     }
@@ -542,7 +546,7 @@
                 var status = document.getElementById("srkrGoFanStatus");
 
                 spinning = Boolean(
-                    status && /uploading/i.test(status.textContent || "")
+                    status && /uploading|అప్‌లోడ్ అవుతోంది/i.test(status.textContent || "")
                 );
             }
         }

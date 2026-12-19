@@ -247,10 +247,17 @@
         if (!btn) return;
         btn.addEventListener("click", function () {
             const data = { title: document.title, url: location.href };
+            /* Some in-app browsers refuse the clipboard: then show the link to copy by hand */
+            function showLink() { window.prompt("Copy this link:", location.href); }
             if (navigator.share) {
                 navigator.share(data).catch(function () { /* cancelled */ });
             } else if (navigator.clipboard) {
-                navigator.clipboard.writeText(location.href).then(function () { btn.textContent = "✅"; setTimeout(function () { btn.textContent = "📤"; }, 1500); });
+                navigator.clipboard.writeText(location.href).then(function () {
+                    btn.textContent = "✅";
+                    setTimeout(function () { btn.textContent = "📤"; }, 1500);
+                }, showLink);
+            } else {
+                showLink();
             }
         });
     }

@@ -228,6 +228,16 @@ window.SRKRManual = {
                 "No match. Try another word, like location, water or offline.";
             content.appendChild(empty);
 
+            /* Searches the text on screen and, in Telugu, the English text too,
+               so "water" still finds the water section. */
+            function searchText(node) {
+                const i18n = window.SRKRi18n;
+                const english = i18n && i18n.lang() === "te" && i18n.englishText
+                    ? " " + i18n.englishText(node)
+                    : "";
+                return (node.textContent + english).toLowerCase();
+            }
+
             function runSearch() {
                 const query = (search ? search.value : "")
                     .trim()
@@ -235,7 +245,7 @@ window.SRKRManual = {
 
                 items.forEach(function (item) {
                     const hit = !query ||
-                        item.textContent.toLowerCase().includes(query);
+                        searchText(item).includes(query);
 
                     item.classList.toggle("is-filtered", !hit);
 
@@ -258,7 +268,7 @@ window.SRKRManual = {
                             ? inner.some(function (item) {
                                 return !item.classList.contains("is-filtered");
                             })
-                            : section.textContent.toLowerCase().includes(query);
+                            : searchText(section).includes(query);
                     }
 
                     section.classList.toggle("is-filtered", !show);
