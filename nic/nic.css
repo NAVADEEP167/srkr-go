@@ -545,7 +545,10 @@ html[data-theme="light"] .dest-tag { filter: brightness(.75); }
 --------------------------------------------------------- */
 .quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .quick-grid .quick-card { min-width: 0; }
-.quick-grid .dest-name, .quick-grid .dest-hi { overflow-wrap: anywhere; }
+/* Break between words, never inside one ("Washroo-m"); a slightly smaller
+   name keeps "Washroom" on one line on 360 px phones. */
+.quick-grid .dest-name, .quick-grid .dest-hi { overflow-wrap: break-word; }
+.quick-grid .dest-name { font-size: clamp(.86rem, 3.6vw, 1.02rem); }
 .quick-card {
     display: flex;
     align-items: center;

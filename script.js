@@ -20983,8 +20983,19 @@ function handleGPSError(error) {
 
     locationButton.disabled = false;
 
-    locationButton.textContent =
-        "📍 Try Again";
+    /*
+     * While navigating, a timeout or a lost signal is temporary: the phone
+     * keeps tracking (e.g. standing still at a crossing gives no new fix
+     * for 30 s). Only ask the visitor to try again when tracking stopped.
+     */
+    const trackingContinues =
+        navigationActive &&
+        error.code !== error.PERMISSION_DENIED;
+
+    if (!trackingContinues) {
+        locationButton.textContent =
+            "📍 Try Again";
+    }
 
 
     if (

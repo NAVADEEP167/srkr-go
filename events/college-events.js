@@ -100,9 +100,16 @@
         return cut.length > 90 ? cut.slice(0, 87).trimEnd() + "…" : cut;
     }
 
+    // Resolves a file path from the college site ("/uploads/x.pdf" or
+    // "uploads/x.pdf") to a full link. Only http(s) links are kept.
     function absolute(url) {
         if (!url) return "";
-        return /^https?:/i.test(url) ? url : CMS_URL + url;
+        try {
+            const full = new URL(String(url).trim(), CMS_URL + "/");
+            return /^https?:$/.test(full.protocol) ? full.href : "";
+        } catch (e) {
+            return "";
+        }
     }
 
     function safeLink(url) {

@@ -1,6 +1,6 @@
 "use strict";
 
-const VERSION = "27";
+const VERSION = "28";
 const CACHE_NAME = `srkr-go-pwa-v${VERSION}`;
 
 // Map tiles the visitor has already seen, so the campus map still shows

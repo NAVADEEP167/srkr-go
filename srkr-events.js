@@ -146,14 +146,26 @@
         (function attempt() {
             tries += 1;
             const select = document.getElementById("destination");
-            const ready = select && Array.from(select.options).some(function (o) { return o.value === id; });
+            const listed = select && select.options.length > 1;
+            const ready = listed && Array.from(select.options).some(function (o) { return o.value === id; });
+            const clearParam = function () {
+                params.delete("go");
+                const q = params.toString();
+                history.replaceState(history.state, "", window.location.pathname + (q ? "?" + q : "") + window.location.hash);
+            };
+            /* The place list has loaded but this place isn't in it
+               (old or mistyped link): say so instead of doing nothing. */
+            if (listed && !ready) {
+                const status = document.getElementById("statusMessage");
+                if (status) status.textContent = "That shared place isn't on the campus map any more. Choose your destination below.";
+                clearParam();
+                return;
+            }
             if (!ready || !goTo(id)) {
                 if (tries < 60) setTimeout(attempt, 250);
                 return;
             }
-            params.delete("go");
-            const q = params.toString();
-            history.replaceState(history.state, "", window.location.pathname + (q ? "?" + q : "") + window.location.hash);
+            clearParam();
         })();
     }
 
