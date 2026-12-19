@@ -1,9 +1,12 @@
 /* =========================================================
    SRKR Go — Telugu language switch (English ⇄ తెలుగు)
    ---------------------------------------------------------
-   Translates the main screens: tab bar, Tools tab, the
-   "Where do you want to go?" card and the Campus info sheets.
-   Place names, faculty names and phone numbers stay as they are.
+   Translates the main screens (tab bar, Tools tab, the
+   "Where do you want to go?" card, Campus info sheets) and the
+   panels: feature panels, feedback, host reply, faculty finder,
+   quick facilities, user manual and the developer card.
+   Place names, faculty names, designations and phone numbers stay
+   as they are, and so does anything people wrote ([data-no-te]).
 
    How it works: known English texts are swapped for Telugu
    (the originals are kept, so switching back is instant).
@@ -175,12 +178,290 @@
         "Source:": "మూలం:"
     };
 
+    /* ---------- Panels: feature panels, feedback, host, faculty,
+       quick facilities, user manual, developer card ---------- */
+    var CAT_TE = {
+        "Academic": "అకడమిక్", "Administration": "పరిపాలన", "Food & Refreshments": "ఆహారం & ఫలహారాలు",
+        "Parking & Transport": "పార్కింగ్ & రవాణా", "Sports & Recreation": "క్రీడలు & వినోదం",
+        "Student Activities": "విద్యార్థి కార్యకలాపాలు", "Research & Development": "పరిశోధన & అభివృద్ధి",
+        "Campus Landmark": "క్యాంపస్ ల్యాండ్‌మార్క్", "Campus Facilities": "క్యాంపస్ సౌకర్యాలు",
+        "Campus Entrance": "క్యాంపస్ ప్రవేశం", "Campus Services": "క్యాంపస్ సేవలు",
+        "Campus area": "క్యాంపస్ ప్రాంతం", "Campus destination": "క్యాంపస్ గమ్యం"
+    };
+    var CAT_ICON = {
+        "Academic": "🏫", "Administration": "🏢", "Food & Refreshments": "🍽️", "Parking & Transport": "🅿️",
+        "Sports & Recreation": "🏃", "Student Activities": "🎓", "Research & Development": "🔬",
+        "Campus Landmark": "📌", "Campus Facilities": "📍", "Campus Entrance": "🚪", "Campus Services": "🛠️"
+    };
+
+    var TE_PANELS = {
+        /* panel titles and subtitles */
+        "Campus Alerts": "క్యాంపస్ అలర్ట్స్", "📢 Campus Alerts": "📢 క్యాంపస్ అలర్ట్స్", "🚧 Campus Alerts": "🚧 క్యాంపస్ అలర్ట్స్",
+        "Official updates and important campus announcements.": "అధికారిక అప్‌డేట్లు, ముఖ్యమైన క్యాంపస్ ప్రకటనలు.",
+        "Important temporary campus information.": "ముఖ్యమైన తాత్కాలిక క్యాంపస్ సమాచారం.",
+        "Temporary notices such as closures and events.": "మూసివేతలు, ఈవెంట్ల వంటి తాత్కాలిక నోటీసులు.",
+        "Block Info": "బ్లాక్ సమాచారం", "🏢 Block Information": "🏢 బ్లాక్ సమాచారం", "🏢 Campus Blocks": "🏢 క్యాంపస్ బ్లాకులు",
+        "View verified information about campus blocks.": "క్యాంపస్ బ్లాకుల ధృవీకరించిన సమాచారం చూడండి.",
+        "Floors, rooms and facilities of each block. You can also tap a building on the map.": "ప్రతి బ్లాక్‌లోని అంతస్తులు, గదులు, సౌకర్యాలు. మ్యాప్‌లో భవనాన్ని నొక్కి కూడా చూడవచ్చు.",
+        "Select a block to view its verified floors, rooms and facilities.": "ధృవీకరించిన అంతస్తులు, గదులు, సౌకర్యాలు చూడటానికి ఒక బ్లాక్ ఎంచుకోండి.",
+        "Search all verified blocks": "అన్ని ధృవీకరించిన బ్లాకులు వెతకండి",
+        "Explore Campus": "క్యాంపస్ చూడండి", "🧭 Explore Campus": "🧭 క్యాంపస్ చూడండి", "🧭 Explore SRKR Campus": "🧭 SRKR క్యాంపస్ చూడండి",
+        "Browse SRKR by category and discover places.": "వర్గాల వారీగా SRKR ప్రదేశాలు చూడండి.",
+        "Browse places by category and start navigation.": "వర్గాల వారీగా ప్రదేశాలు చూసి దారి మొదలుపెట్టండి.",
+        "Browse verified campus destinations by category.": "ధృవీకరించిన క్యాంపస్ గమ్యాలను వర్గాల వారీగా చూడండి.",
+        "Find Classroom": "తరగతి గది వెతకండి", "🔎 Find My Classroom": "🔎 నా తరగతి గది వెతకండి",
+        "Search classrooms and rooms from the campus directory.": "క్యాంపస్ డైరెక్టరీ నుంచి తరగతి గదులు, రూమ్‌లు వెతకండి.",
+        "Search classrooms and rooms from the verified SRKR campus directory.": "ధృవీకరించిన SRKR క్యాంపస్ డైరెక్టరీ నుంచి తరగతి గదులు, రూమ్‌లు వెతకండి.",
+        "Search a room, lab or office and get the block it belongs to.": "రూమ్, ల్యాబ్ లేదా ఆఫీస్ వెతికి అది ఏ బ్లాక్‌లో ఉందో తెలుసుకోండి.",
+        "Start typing to search the campus directory.": "క్యాంపస్ డైరెక్టరీ వెతకడానికి టైప్ చేయడం మొదలుపెట్టండి.",
+        "Freshers Mode": "ఫ్రెషర్స్ మోడ్", "🎓 FRESHERS MODE": "🎓 ఫ్రెషర్స్ మోడ్", "🎓 I'm New Here": "🎓 నేను కొత్తగా వచ్చాను",
+        "Welcome to SRKR": "SRKR కి స్వాగతం",
+        "A simple starting guide for new students.": "కొత్త విద్యార్థుల కోసం సులభమైన ప్రారంభ గైడ్.",
+        "New to campus? Start with the places students commonly need first.": "క్యాంపస్‌కి కొత్తా? విద్యార్థులకు మొదట అవసరమయ్యే ప్రదేశాలతో మొదలుపెట్టండి.",
+        "One-tap routes to the places new students need first.": "కొత్త విద్యార్థులకు మొదట అవసరమయ్యే ప్రదేశాలకు ఒక్క నొక్కుతో దారి.",
+        "Start here when entering campus.": "క్యాంపస్‌లోకి వచ్చినప్పుడు ఇక్కడి నుంచి మొదలుపెట్టండి.",
+        "Find the main administration block.": "ప్రధాన పరిపాలన బ్లాక్ కనుక్కోండి.",
+        "Navigate to S Block and its academic facilities.": "S బ్లాక్, అందులోని అకడమిక్ సౌకర్యాలకు దారి.",
+        "Find the campus library.": "క్యాంపస్ లైబ్రరీ కనుక్కోండి.",
+        "Find the main campus food area.": "ప్రధాన క్యాంపస్ ఫుడ్ ఏరియా కనుక్కోండి.",
+        "Find the campus medical facility.": "క్యాంపస్ వైద్య సౌకర్యం కనుక్కోండి.",
+        "Find the campus gym.": "క్యాంపస్ జిమ్ కనుక్కోండి.",
+        "Explore one of the campus landmarks.": "క్యాంపస్ ల్యాండ్‌మార్క్‌లలో ఒకటి చూడండి.",
+        "Favorites": "ఇష్టమైనవి", "⭐ Favorites": "⭐ ఇష్టమైనవి", "⭐ No favorites yet.": "⭐ ఇంకా ఇష్టమైనవి లేవు.",
+        "Keep your frequently used places nearby.": "తరచూ వాడే ప్రదేశాలను దగ్గరగా ఉంచుకోండి.",
+        "Save places you use often for quick access.": "తరచూ వెళ్లే ప్రదేశాలను త్వరగా చేరడానికి సేవ్ చేయండి.",
+        "Save places from Explore Campus and reach them quickly.": "క్యాంపస్ చూడండి నుంచి ప్రదేశాలు సేవ్ చేసి త్వరగా చేరండి.",
+        "Add places from Explore Campus to find them quickly here.": "ఇక్కడ త్వరగా కనుగొనడానికి క్యాంపస్ చూడండి నుంచి ప్రదేశాలు జోడించండి.",
+        "☆ Add to Favorites": "☆ ఇష్టమైనవాటిలో చేర్చండి", "★ Remove from Favorites": "★ ఇష్టమైనవాటి నుంచి తీసేయండి",
+        "Recent": "ఇటీవలివి", "🕘 Recent Destinations": "🕘 ఇటీవలి గమ్యాలు", "No recent destinations": "ఇటీవలి గమ్యాలు లేవు",
+        "Quickly return to places you recently navigated to.": "ఇటీవల వెళ్లిన ప్రదేశాలకు త్వరగా తిరిగి వెళ్లండి.",
+        "Your last destinations, ready to navigate again.": "మీ చివరి గమ్యాలు, మళ్లీ వెళ్లడానికి సిద్ధం.",
+        "Destinations you navigate to will appear here automatically.": "మీరు వెళ్లే గమ్యాలు ఇక్కడ ఆటోమేటిక్‌గా కనిపిస్తాయి.",
+        "📍 What's Near Me": "📍 నా దగ్గర ఏమున్నాయి", "📍 Nearby Places": "📍 దగ్గరలోని ప్రదేశాలు",
+        "Find useful places around your current location.": "మీ ప్రస్తుత స్థానం చుట్టూ ఉపయోగపడే ప్రదేశాలు కనుక్కోండి.",
+        "Places around you. Needs GPS confirmation inside campus.": "మీ చుట్టూ ఉన్న ప్రదేశాలు. క్యాంపస్ లోపల GPS నిర్ధారణ అవసరం.",
+        "Finding places near your current location...": "మీ ప్రస్తుత స్థానం దగ్గర ప్రదేశాలు వెతుకుతున్నాం...",
+        "What's Near Me checks that you are inside SRKR campus before displaying nearby places.": "దగ్గరలోని ప్రదేశాలు చూపించే ముందు మీరు SRKR క్యాంపస్ లోపల ఉన్నారో లేదో నా దగ్గర ఏమున్నాయి చెక్ చేస్తుంది.",
+        "GO FAN": "GO FAN", "📸 GO FAN": "📸 GO FAN",
+        "Share your SRKR campus moments.": "మీ SRKR క్యాంపస్ క్షణాలను పంచుకోండి.",
+        "Share your SRKR campus moments. Every photo needs host approval.": "మీ SRKR క్యాంపస్ క్షణాలను పంచుకోండి. ప్రతి ఫోటోకు హోస్ట్ ఆమోదం అవసరం.",
+        "Share a campus photo. It appears after host approval.": "క్యాంపస్ ఫోటో పంచుకోండి. హోస్ట్ ఆమోదం తర్వాత కనిపిస్తుంది.",
+        "Faculty": "అధ్యాపకులు", "Find Faculty": "అధ్యాపకులను వెతకండి", "Help": "సహాయం", "Features": "ఫీచర్లు",
+        "Suggestions": "సూచనలు", "Campus": "క్యాంపస్", "Location": "స్థానం", "Install": "ఇన్‌స్టాల్",
+        "Website": "వెబ్‌సైట్", "All": "అన్నీ", "Optional": "ఐచ్ఛికం", "Tip:": "చిట్కా:",
+
+        /* list and card bits */
+        "View": "చూడండి", "Navigate": "దారి చూపించు", "🧭 Navigate": "🧭 దారి చూపించు", "📍 Show on Map": "📍 మ్యాప్‌లో చూపించు",
+        "Branch:": "బ్రాంచ్:", "Department:": "విభాగం:", "Role:": "పాత్ర:", "HOD for:": "HOD:", "Coordinator for:": "కోఆర్డినేటర్:",
+        "Block": "బ్లాక్", "Floor": "అంతస్తు", "Room": "రూమ్", "Caption": "క్యాప్షన్", "Category": "వర్గం",
+        "Destination": "గమ్యం", "Choose destination": "గమ్యం ఎంచుకోండి", "Filter destination": "గమ్యం ఫిల్టర్",
+        "All destinations": "అన్ని గమ్యాలు", "Campus photo": "క్యాంపస్ ఫోటో",
+        "Navigation to this block is not available yet.": "ఈ బ్లాక్‌కి దారి ఇంకా అందుబాటులో లేదు.",
+        "Designation not provided": "హోదా ఇవ్వలేదు", "Branch not provided": "బ్రాంచ్ ఇవ్వలేదు", "Floor not provided": "అంతస్తు ఇవ్వలేదు", "Room number not provided": "రూమ్ నంబర్ ఇవ్వలేదు", "Subjects:": "సబ్జెక్టులు:",
+        "No faculty found.": "అధ్యాపకులు ఎవరూ దొరకలేదు.", "Try another name or department.": "వేరే పేరు లేదా విభాగం ప్రయత్నించండి.",
+        "Map location pending verification.": "మ్యాప్ స్థానం ఇంకా ధృవీకరించలేదు.",
+
+        /* campus alerts */
+        "Latest updates": "తాజా అప్‌డేట్లు", "Most recent first": "కొత్తవి ముందు", "↻ Refresh alerts": "↻ అలర్ట్స్ రిఫ్రెష్",
+        "Loading campus alerts...": "క్యాంపస్ అలర్ట్స్ లోడ్ అవుతున్నాయి...",
+        "🔒 Hosts: publish an alert": "🔒 హోస్ట్‌లు: అలర్ట్ ప్రచురించండి", "Publish campus announcement": "క్యాంపస్ ప్రకటన ప్రచురించండి",
+        "Only publish verified campus information.": "ధృవీకరించిన క్యాంపస్ సమాచారం మాత్రమే ప్రచురించండి.",
+        "Alert title": "అలర్ట్ శీర్షిక", "Announcement details": "ప్రకటన వివరాలు", "Location (optional)": "స్థానం (ఐచ్ఛికం)",
+        "Alert duration": "అలర్ట్ వ్యవధి", "24 hours": "24 గంటలు", "7 days": "7 రోజులు", "30 days": "30 రోజులు",
+        "No expiry": "గడువు లేదు", "No expiry set": "గడువు పెట్టలేదు", "Host password": "హోస్ట్ పాస్‌వర్డ్", "Publish alert": "అలర్ట్ ప్రచురించండి",
+        "Publishing...": "ప్రచురిస్తున్నాం...", "Alert published successfully.": "అలర్ట్ విజయవంతంగా ప్రచురించబడింది.",
+        "Couldn't publish the alert.": "అలర్ట్ ప్రచురించలేకపోయాం.", "Could not delete the alert.": "అలర్ట్ తొలగించలేకపోయాం.",
+        "Complete the title, details and host password.": "శీర్షిక, వివరాలు, హోస్ట్ పాస్‌వర్డ్ పూర్తి చేయండి.",
+        "Academic Notice": "అకడమిక్ నోటీసు", "Campus Event": "క్యాంపస్ ఈవెంట్", "Facility Update": "సౌకర్యాల అప్‌డేట్",
+        "Temporary Closure": "తాత్కాలిక మూసివేత", "General Notice": "సాధారణ నోటీసు", "Campus Notice": "క్యాంపస్ నోటీసు",
+
+        /* GO FAN */
+        "JPEG, PNG or WebP · Maximum size: 4 MB": "JPEG, PNG లేదా WebP · గరిష్ఠ పరిమాణం: 4 MB",
+        "Select a photo to begin.": "మొదలుపెట్టడానికి ఫోటో ఎంచుకోండి.", "Photo preview ready.": "ఫోటో ప్రివ్యూ సిద్ధం.",
+        "Choose a valid JPEG, PNG or WebP photo.": "సరైన JPEG, PNG లేదా WebP ఫోటో ఎంచుకోండి.",
+        "Photo exceeds the 4 MB upload limit.": "ఫోటో 4 MB పరిమితి కంటే పెద్దది.",
+        "Submit for approval": "ఆమోదానికి పంపండి", "Uploading...": "అప్‌లోడ్ అవుతోంది...",
+        "Submitted successfully. Waiting for host approval.": "విజయవంతంగా పంపబడింది. హోస్ట్ ఆమోదం కోసం వేచి ఉంది.",
+        "Upload failed. Please try again.": "అప్‌లోడ్ విఫలమైంది. మళ్లీ ప్రయత్నించండి.",
+        "Approved Photos": "ఆమోదించిన ఫోటోలు", "Loading approved photos...": "ఆమోదించిన ఫోటోలు లోడ్ అవుతున్నాయి...",
+        "No approved photos yet.": "ఇంకా ఆమోదించిన ఫోటోలు లేవు.", "Gallery could not load.": "గ్యాలరీ లోడ్ కాలేదు.",
+        "HOST ACCESS": "హోస్ట్ యాక్సెస్", "🔐 Host Approval Panel": "🔐 హోస్ట్ ఆమోద ప్యానెల్",
+        "Only authorized hosts can review submissions.": "అనుమతి ఉన్న హోస్ట్‌లు మాత్రమే సమర్పణలను పరిశీలించగలరు.",
+        "Open Host Queue": "హోస్ట్ క్యూ తెరవండి", "Refresh Host Queue": "హోస్ట్ క్యూ రిఫ్రెష్",
+        "Loading pending submissions...": "పెండింగ్ సమర్పణలు లోడ్ అవుతున్నాయి...", "No pending submissions.": "పెండింగ్ సమర్పణలు లేవు.",
+        "Approve": "ఆమోదించు", "Reject": "తిరస్కరించు", "Delete permanently": "శాశ్వతంగా తొలగించు",
+        "Photo approved.": "ఫోటో ఆమోదించబడింది.", "Photo rejected.": "ఫోటో తిరస్కరించబడింది.",
+        "Review failed. Check backend logs.": "పరిశీలన విఫలమైంది. బ్యాకెండ్ లాగ్స్ చూడండి.",
+        "Delete failed. Check backend logs.": "తొలగింపు విఫలమైంది. బ్యాకెండ్ లాగ్స్ చూడండి.",
+        "Could not open queue. Verify host password and backend.": "క్యూ తెరవలేకపోయాం. హోస్ట్ పాస్‌వర్డ్, బ్యాకెండ్ చూడండి.",
+        "Host verification required.": "హోస్ట్ ధృవీకరణ అవసరం.",
+        "Deleting approved photo...": "ఆమోదించిన ఫోటో తొలగిస్తున్నాం...",
+        "Approved photo permanently deleted.": "ఆమోదించిన ఫోటో శాశ్వతంగా తొలగించబడింది.",
+        "Could not delete the approved photo.": "ఆమోదించిన ఫోటో తొలగించలేకపోయాం.",
+
+        /* feedback and host overlays */
+        "Help Improve SRKR Go": "SRKR Go మెరుగుపరచడంలో సహాయం చేయండి", "✍️ Give Feedback": "✍️ అభిప్రాయం ఇవ్వండి",
+        "Community Feedback": "కమ్యూనిటీ అభిప్రాయాలు", "👥 Community Feedback": "👥 కమ్యూనిటీ అభిప్రాయాలు",
+        "Report mistakes, campus issues, or suggest improvements.": "తప్పులు, క్యాంపస్ సమస్యలు చెప్పండి లేదా మెరుగుదలలు సూచించండి.",
+        "Report wrong information, facility problems or ideas, and see what others reported.": "తప్పు సమాచారం, సౌకర్యాల సమస్యలు లేదా ఆలోచనలు చెప్పండి, ఇతరులు చెప్పినవి చూడండి.",
+        "See what other SRKR Go users reported.": "ఇతర SRKR Go వాడుకరులు చెప్పినవి చూడండి.",
+        "What would you like to report?": "మీరు ఏమి తెలియజేయాలనుకుంటున్నారు?", "Describe the issue": "సమస్యను వివరించండి",
+        "Website Issue": "వెబ్‌సైట్ సమస్య", "Campus Information": "క్యాంపస్ సమాచారం", "Facility Problem": "సౌకర్యాల సమస్య", "Suggestion": "సూచన",
+        "🐛 Website Issue": "🐛 వెబ్‌సైట్ సమస్య", "📍 Campus Information": "📍 క్యాంపస్ సమాచారం",
+        "🚧 Facility Problem": "🚧 సౌకర్యాల సమస్య", "💡 Suggestion": "💡 సూచన", "Feedback": "అభిప్రాయం",
+        "🔴 Open": "🔴 తెరిచి ఉంది", "🟡 Reviewing": "🟡 పరిశీలనలో", "🟢 Fixed": "🟢 సరిచేశాం",
+        "Submit Feedback": "అభిప్రాయం పంపండి", "Submitting...": "పంపుతున్నాం...",
+        "✓ Feedback submitted successfully.": "✓ అభిప్రాయం విజయవంతంగా పంపబడింది.",
+        "Couldn't submit feedback. Please try again.": "అభిప్రాయం పంపలేకపోయాం. మళ్లీ ప్రయత్నించండి.",
+        "Please describe the issue clearly.": "దయచేసి సమస్యను స్పష్టంగా వివరించండి.",
+        "Loading community feedback...": "కమ్యూనిటీ అభిప్రాయాలు లోడ్ అవుతున్నాయి...",
+        "No feedback yet": "ఇంకా అభిప్రాయాలు లేవు", "Be the first to help improve SRKR Go.": "SRKR Go మెరుగుపరచడంలో మొదటివారు కండి.",
+        "True": "నిజం", "False": "తప్పు", "Delete": "తొలగించు", "↩️ Host Reply": "↩️ హోస్ట్ జవాబు",
+        "Just now": "ఇప్పుడే", "1 minute ago": "1 నిమిషం క్రితం", "1 hour ago": "1 గంట క్రితం", "1 day ago": "1 రోజు క్రితం",
+        "1 week ago": "1 వారం క్రితం", "1 month ago": "1 నెల క్రితం",
+        "Reply to Feedback": "అభిప్రాయానికి జవాబు", "Your reply": "మీ జవాబు", "Verify Host": "హోస్ట్ ధృవీకరించండి",
+        "Post Host Reply": "హోస్ట్ జవాబు పోస్ట్ చేయండి",
+        "Host verification is required before posting a reply.": "జవాబు పోస్ట్ చేసే ముందు హోస్ట్ ధృవీకరణ అవసరం.",
+        "Enter the host password.": "హోస్ట్ పాస్‌వర్డ్ ఇవ్వండి.", "Write a reply first.": "ముందు జవాబు రాయండి.",
+        "Couldn't post the reply.": "జవాబు పోస్ట్ చేయలేకపోయాం.", "Host verification failed.": "హోస్ట్ ధృవీకరణ విఫలమైంది.",
+        "You are not the host. Mind your own business.": "మీరు హోస్ట్ కాదు. మీ పని మీరు చూసుకోండి.",
+        "Delete Feedback?": "అభిప్రాయం తొలగించాలా?", "Confirm Delete": "తొలగింపు నిర్ధారించండి", "Deleting...": "తొలగిస్తున్నాం...",
+        "Enter the host password to permanently delete this feedback. This action cannot be undone.": "ఈ అభిప్రాయాన్ని శాశ్వతంగా తొలగించడానికి హోస్ట్ పాస్‌వర్డ్ ఇవ్వండి. దీన్ని వెనక్కి తీసుకోలేరు.",
+        "Could not delete this feedback.": "ఈ అభిప్రాయాన్ని తొలగించలేకపోయాం.",
+        "Invalid feedback. Close this popup and try again.": "చెల్లని అభిప్రాయం. ఈ పాపప్ మూసి మళ్లీ ప్రయత్నించండి.",
+        "Deletion failed. Check the database permissions and try again.": "తొలగింపు విఫలమైంది. డేటాబేస్ అనుమతులు చూసి మళ్లీ ప్రయత్నించండి.",
+
+        /* faculty finder */
+        "👨‍🏫 Faculty Finder": "👨‍🏫 అధ్యాపకుల శోధన", "Prototype Demo": "ప్రోటోటైప్ డెమో",
+        "Faculty information shown here is currently static. Live faculty availability or location sharing will only be considered after college approval.": "ఇక్కడ చూపే అధ్యాపకుల సమాచారం ప్రస్తుతం స్థిరమైనది. లైవ్ అందుబాటు లేదా స్థానం పంచుకోవడం కాలేజీ ఆమోదం తర్వాతే పరిగణిస్తాం.",
+        "Search by name, department or block. This shows the faculty block, not a live personal location.": "పేరు, విభాగం లేదా బ్లాక్‌తో వెతకండి. ఇది అధ్యాపకుల బ్లాక్ చూపిస్తుంది, వ్యక్తిగత లైవ్ స్థానం కాదు.",
+        "That department's block hasn't been surveyed on the map yet, so Show on Map and Navigate stay disabled.": "ఆ విభాగం బ్లాక్ ఇంకా మ్యాప్‌లో సర్వే కాలేదు, కాబట్టి మ్యాప్‌లో చూపించు, దారి చూపించు పనిచేయవు.",
+        "Show on Map and Navigate are disabled until a valid campus destination is available.": "సరైన క్యాంపస్ గమ్యం అందుబాటులోకి వచ్చే వరకు మ్యాప్‌లో చూపించు, దారి చూపించు పనిచేయవు.",
+
+        /* quick facilities */
+        "Quick Facilities": "త్వరిత సౌకర్యాలు", "Choose a nearby facility": "దగ్గరలోని సౌకర్యం ఎంచుకోండి",
+        "Finds the nearest water refill, boys or girls washroom, canteen, library, parking or first aid, then starts the route.": "దగ్గరలోని వాటర్ రీఫిల్, బాలుర లేదా బాలికల వాష్‌రూమ్, క్యాంటీన్, లైబ్రరీ, పార్కింగ్ లేదా ప్రథమ చికిత్స కనుక్కొని దారి మొదలుపెడుతుంది.",
+        "Water Refill Unit": "వాటర్ రీఫిల్ యూనిట్", "Boys Washroom": "బాలుర వాష్‌రూమ్", "Girls Washroom": "బాలికల వాష్‌రూమ్",
+        "Canteen": "క్యాంటీన్", "Library": "లైబ్రరీ", "Parking": "పార్కింగ్", "First Aid": "ప్రథమ చికిత్స",
+        "Find nearest available unit": "దగ్గరలోని యూనిట్ కనుక్కోండి", "Nearest verified location": "దగ్గరలోని ధృవీకరించిన స్థానం",
+        "Navigate to the canteen entrance": "క్యాంటీన్ ప్రవేశానికి దారి", "Navigate to the library entrance": "లైబ్రరీ ప్రవేశానికి దారి",
+        "Find the nearest mapped parking area": "మ్యాప్‌లో ఉన్న దగ్గరలోని పార్కింగ్ కనుక్కోండి",
+        "Find a mapped first-aid location": "మ్యాప్‌లో ఉన్న ప్రథమ చికిత్స స్థానం కనుక్కోండి",
+        "NEAREST VERIFIED FACILITY": "దగ్గరలోని ధృవీకరించిన సౌకర్యం", "Nearest verified facility": "దగ్గరలోని ధృవీకరించిన సౌకర్యం",
+        "🏢 Block": "🏢 బ్లాక్", "🚹 Boys washroom floor": "🚹 బాలుర వాష్‌రూమ్ అంతస్తు", "🚺 Girls washroom floor": "🚺 బాలికల వాష్‌రూమ్ అంతస్తు",
+        "🚹 Boys washrooms in this block": "🚹 ఈ బ్లాక్‌లో బాలుర వాష్‌రూమ్‌లు", "🚺 Girls washrooms in this block": "🚺 ఈ బ్లాక్‌లో బాలికల వాష్‌రూమ్‌లు",
+        "🏬 Floor / Area": "🏬 అంతస్తు / ప్రాంతం", "📍 Walking distance": "📍 నడక దూరం", "📍 Approximate map distance": "📍 మ్యాప్‌పై సుమారు దూరం",
+        "Navigation": "దారి", "Road-network route available": "రోడ్ నెట్‌వర్క్ దారి అందుబాటులో ఉంది",
+        "Route not confirmed by road network": "రోడ్ నెట్‌వర్క్ దారి నిర్ధారించలేదు", "Floor not listed": "అంతస్తు ఇవ్వలేదు",
+        "Not listed in campus data": "క్యాంపస్ డేటాలో లేదు", "Block details not listed": "బ్లాక్ వివరాలు లేవు",
+        "Floor details not listed": "అంతస్తు వివరాలు లేవు", "Distance unavailable": "దూరం తెలియదు",
+        "Exact mapped facility pin": "మ్యాప్‌లో ఖచ్చితమైన సౌకర్యం పిన్",
+        "Navigation will start when GPS confirms you are inside SRKR campus.": "మీరు SRKR క్యాంపస్ లోపల ఉన్నారని GPS నిర్ధారించగానే దారి మొదలవుతుంది.",
+
+        /* user manual */
+        "User Manual": "వాడుక గైడ్", "SRKR GO • QUICK GUIDE": "SRKR GO • త్వరిత గైడ్",
+        "A simple guide to finding places and exploring SRKR campus.": "ప్రదేశాలు కనుగొనడానికి, SRKR క్యాంపస్ చూడటానికి సులభమైన గైడ్.",
+        "No match. Try another word, like location, water or offline.": "ఏదీ దొరకలేదు. location, water, offline లాంటి వేరే పదం ప్రయత్నించండి.",
+        "What's new": "కొత్తవి", "Latest upgrades to SRKR Go.": "SRKR Go తాజా మెరుగుదలలు.",
+        "Voice guidance": "వాయిస్ గైడెన్స్", "Voice guidance.": "వాయిస్ గైడెన్స్.",
+        "Turns are spoken and your phone vibrates near a turn. Use the 🔊 button on the navigation card to mute.": "మలుపులు మాటల్లో చెబుతాం, మలుపు దగ్గర ఫోన్ వైబ్రేట్ అవుతుంది. మ్యూట్ చేయడానికి నావిగేషన్ కార్డ్‌పై 🔊 బటన్ వాడండి.",
+        "Turns are spoken while you navigate. Use the 🔊 button on the navigation card to mute.": "మీరు నడుస్తుండగా మలుపులు మాటల్లో చెబుతాం. మ్యూట్ చేయడానికి నావిగేషన్ కార్డ్‌పై 🔊 బటన్ వాడండి.",
+        "Colour-coded map.": "రంగుల మ్యాప్.",
+        "Academic, administration, sports, food and parking areas each have their own colour.": "అకడమిక్, పరిపాలన, క్రీడలు, ఆహారం, పార్కింగ్ ప్రాంతాలకు ఒక్కోదానికి ఒక్కో రంగు ఉంది.",
+        "Install the app.": "యాప్ ఇన్‌స్టాల్ చేయండి.", "Add SRKR Go to your home screen. See the Install section.": "SRKR Go ని హోమ్ స్క్రీన్‌కి జోడించండి. ఇన్‌స్టాల్ విభాగం చూడండి.",
+        "Search this manual.": "ఈ గైడ్‌లో వెతకండి.", "Use the search box above to jump to any topic.": "ఏ అంశానికైనా వెళ్లడానికి పైన ఉన్న సెర్చ్ బాక్స్ వాడండి.",
+        "Pull the lamp string at the top of the page.": "పేజీ పైన ఉన్న దీపం తాడు లాగండి.",
+        "Say or type things like \"take me to the library\" or \"where is the AICTE lab\". You can also search labs inside blocks, such as DBMS.": "\"take me to the library\" లేదా \"where is the AICTE lab\" లాగా చెప్పండి లేదా టైప్ చేయండి. బ్లాకుల లోపల ఉన్న DBMS లాంటి ల్యాబ్‌లను కూడా వెతకవచ్చు.",
+        "Voice & smart search": "వాయిస్ & స్మార్ట్ సెర్చ్", "Light & dark mode": "లైట్ & డార్క్ మోడ్",
+        "1. Find a destination": "1. గమ్యం కనుక్కోండి", "2. Explore SRKR Go features": "2. SRKR Go ఫీచర్లు చూడండి",
+        "3. Location and access tips": "3. స్థానం, అనుమతి చిట్కాలు", "4. Install SRKR Go": "4. SRKR Go ఇన్‌స్టాల్ చేయండి",
+        "5. Help & troubleshooting": "5. సహాయం & సమస్యల పరిష్కారం",
+        "Use the main navigation card.": "ప్రధాన నావిగేషన్ కార్డ్ వాడండి.",
+        "Search for a place.": "ప్రదేశం వెతకండి.",
+        "Type a building, classroom, facility or campus location in the search box. You can also choose a destination from the category list below it.": "సెర్చ్ బాక్స్‌లో భవనం, తరగతి గది, సౌకర్యం లేదా క్యాంపస్ స్థానం టైప్ చేయండి. దాని కింద ఉన్న వర్గాల జాబితా నుంచి కూడా గమ్యం ఎంచుకోవచ్చు.",
+        "Choose your destination.": "మీ గమ్యం ఎంచుకోండి.", "Select the matching suggestion or dropdown option.": "సరిపోయే సూచన లేదా డ్రాప్‌డౌన్ ఎంపిక ఎంచుకోండి.",
+        "Follow the map.": "మ్యాప్‌ని అనుసరించండి.",
+        "Use the displayed route and navigation guidance to move towards your destination.": "చూపిన దారి, నావిగేషన్ సూచనలతో మీ గమ్యం వైపు వెళ్లండి.",
+        "Location tips": "స్థానం చిట్కాలు", "For location-based features to work smoothly.": "స్థానం ఆధారిత ఫీచర్లు సాఫీగా పనిచేయడానికి.",
+        "Allow location access when your browser asks for it.": "బ్రౌజర్ అడిగినప్పుడు లొకేషన్ అనుమతి ఇవ్వండి.",
+        "Keep your device location service enabled while using current-location features.": "ప్రస్తుత స్థానం ఫీచర్లు వాడేటప్పుడు ఫోన్ లొకేషన్ ఆన్‌లో ఉంచండి.",
+        "If your position is not detected correctly, move to a place with a clearer GPS signal and try again.": "మీ స్థానం సరిగ్గా దొరకకపోతే, GPS సిగ్నల్ బాగా ఉన్న చోటికి వెళ్లి మళ్లీ ప్రయత్నించండి.",
+        "Select a destination before requesting a route. Location access is needed for features that use your current position.": "దారి అడిగే ముందు గమ్యం ఎంచుకోండి. మీ ప్రస్తుత స్థానం వాడే ఫీచర్లకు లొకేషన్ అనుమతి అవసరం.",
+        "Install SRKR Go": "SRKR Go ఇన్‌స్టాల్ చేయండి", "Use it like a normal app.": "సాధారణ యాప్ లాగా వాడండి.",
+        "Android (Chrome).": "Android (Chrome).", "Tap the install button below, or ⋮ → Install app.": "కింద ఉన్న ఇన్‌స్టాల్ బటన్ నొక్కండి, లేదా ⋮ → Install app.",
+        "iPhone (Safari).": "iPhone (Safari).", "Tap Share → Add to Home Screen.": "Share → Add to Home Screen నొక్కండి.",
+        "Laptop (Chrome or Edge).": "ల్యాప్‌టాప్ (Chrome లేదా Edge).", "Click the install icon in the address bar.": "అడ్రస్ బార్‌లో ఇన్‌స్టాల్ ఐకాన్ క్లిక్ చేయండి.",
+        "Quick fixes for common problems.": "సాధారణ సమస్యలకు త్వరిత పరిష్కారాలు.",
+        "My location isn't detected": "నా స్థానం దొరకడం లేదు",
+        "Allow location access, switch on your phone's location, and move to an open area for a few seconds. Indoors, GPS can be weak.": "లొకేషన్ అనుమతి ఇవ్వండి, ఫోన్ లొకేషన్ ఆన్ చేయండి, కొన్ని సెకన్లు బహిరంగ ప్రదేశానికి వెళ్లండి. భవనాల లోపల GPS బలహీనంగా ఉండవచ్చు.",
+        "I can't hear voice guidance": "వాయిస్ గైడెన్స్ వినిపించడం లేదు",
+        "Check that 🔊 on the navigation card isn't muted, turn up the phone volume and switch off silent mode. Tap the page once before starting.": "నావిగేషన్ కార్డ్‌పై 🔊 మ్యూట్ కాలేదని చూడండి, ఫోన్ వాల్యూమ్ పెంచి సైలెంట్ మోడ్ ఆపండి. మొదలుపెట్టే ముందు పేజీని ఒకసారి నొక్కండి.",
+        "The compass arrow doesn't move": "దిక్సూచి బాణం కదలడం లేదు",
+        "On iPhone, allow motion access when asked. Move your phone in a figure-8 to calibrate it. The arrow also updates once you start walking.": "iPhone లో అడిగినప్పుడు మోషన్ అనుమతి ఇవ్వండి. ఫోన్‌ని 8 ఆకారంలో తిప్పి కాలిబ్రేట్ చేయండి. మీరు నడవడం మొదలుపెట్టాక కూడా బాణం మారుతుంది.",
+        "The map is blank or slow": "మ్యాప్ ఖాళీగా లేదా నెమ్మదిగా ఉంది",
+        "The map needs internet. If an offline banner appears, reconnect, then pull down on the page to refresh.": "మ్యాప్‌కి ఇంటర్నెట్ అవసరం. ఆఫ్‌లైన్ బ్యానర్ కనిపిస్తే, మళ్లీ కనెక్ట్ అయి పేజీని కిందకి లాగి రిఫ్రెష్ చేయండి.",
+        "It says I must be inside campus": "క్యాంపస్ లోపల ఉండాలని చెబుతోంది",
+        "Navigation, What's Near Me and Quick Facilities work only after GPS confirms you are inside SRKR. Wait for a better signal, then try again.": "మీరు SRKR లోపల ఉన్నారని GPS నిర్ధారించాకే దారి, నా దగ్గర ఏమున్నాయి, త్వరిత సౌకర్యాలు పనిచేస్తాయి. మంచి సిగ్నల్ కోసం ఆగి మళ్లీ ప్రయత్నించండి.",
+        "I found wrong information": "తప్పు సమాచారం కనిపించింది",
+        "Open Tools → Help Improve SRKR Go and report it. Include the location so it can be fixed.": "టూల్స్ → SRKR Go మెరుగుపరచడంలో సహాయం తెరిచి తెలియజేయండి. సరిచేయడానికి స్థానం కూడా చెప్పండి.",
+        "A faculty member shows \"Map location pending\"": "అధ్యాపకుల వద్ద \"Map location pending\" కనిపిస్తోంది",
+        "Got it": "సరే", "Try it": "ప్రయత్నించండి",
+
+        /* developer card */
+        "SRKR GO • DEVELOPER": "SRKR GO • డెవలపర్", "Let's Connect": "కలుద్దాం",
+        "Choose your preferred platform to connect with me.": "నాతో కనెక్ట్ అవ్వడానికి మీకు నచ్చిన ప్లాట్‌ఫామ్ ఎంచుకోండి.",
+        "Follow my updates": "నా అప్‌డేట్లు ఫాలో అవ్వండి", "Connect professionally": "ప్రొఫెషనల్‌గా కనెక్ట్ అవ్వండి",
+        "Thanks for exploring SRKR Go!": "SRKR Go చూసినందుకు ధన్యవాదాలు!",
+
+        /* near me and block info extras */
+        "Getting your location...": "మీ స్థానం తెలుసుకుంటున్నాం...",
+        "📍 Waiting for GPS confirmation inside SRKR campus...": "📍 SRKR క్యాంపస్ లోపల GPS నిర్ధారణ కోసం వేచి ఉన్నాం...",
+        "📍 Nearby places are available only inside SRKR campus.": "📍 దగ్గరలోని ప్రదేశాలు SRKR క్యాంపస్ లోపల మాత్రమే చూపిస్తాం.",
+        "Campus location data is unavailable right now.": "క్యాంపస్ స్థాన డేటా ప్రస్తుతం అందుబాటులో లేదు.",
+        "No room entries listed": "రూమ్‌లు ఏవీ లేవు",
+        "Start navigation to this block using the existing SRKR Go route engine.": "SRKR Go దారి వ్యవస్థతో ఈ బ్లాక్‌కి దారి మొదలుపెట్టండి.",
+        "← All Blocks": "← అన్ని బ్లాకులు", "← Back to Explore": "← క్యాంపస్ చూడండి కి వెనక్కి",
+        "🛠️ Common Facilities": "🛠️ సాధారణ సౌకర్యాలు", "🧭 Start Navigation": "🧭 దారి మొదలుపెట్టండి",
+        "Ground Floor": "గ్రౌండ్ ఫ్లోర్", "First Floor": "మొదటి అంతస్తు", "Second Floor": "రెండో అంతస్తు",
+        "Third Floor": "మూడో అంతస్తు", "Fourth Floor": "నాలుగో అంతస్తు", "Fifth Floor": "ఐదో అంతస్తు", "Top Floor": "పై అంతస్తు",
+
+        /* manual steps that hold a bold word in the middle (matched on the whole element) */
+        "<strong>Get your location.</strong> Tap <b>Use My Location</b>. If your browser asks for location permission, allow it so SRKR Go can use your current position.":
+            "<strong>మీ స్థానం తెలుసుకోండి.</strong> <b>నా లొకేషన్ వాడండి</b> నొక్కండి. బ్రౌజర్ లొకేషన్ అనుమతి అడిగితే, SRKR Go మీ ప్రస్తుత స్థానం వాడేలా అనుమతి ఇవ్వండి.",
+        "<strong>Start the route.</strong> Tap <b>Find My Route</b> to request directions to the selected destination.":
+            "<strong>దారి మొదలుపెట్టండి.</strong> ఎంచుకున్న గమ్యానికి దారి కోసం <b>నా దారి చూపించు</b> నొక్కండి.",
+        "Open the <b>Tools</b> tab at the bottom of the screen.": "స్క్రీన్ కింద ఉన్న <b>టూల్స్</b> ట్యాబ్ తెరవండి."
+    };
+    Object.keys(CAT_TE).forEach(function (k) {
+        TE_PANELS[k] = CAT_TE[k];
+        if (CAT_ICON[k]) TE_PANELS[CAT_ICON[k] + " " + k] = CAT_ICON[k] + " " + CAT_TE[k];
+    });
+    Object.keys(TE_PANELS).forEach(function (k) {
+        if (!Object.prototype.hasOwnProperty.call(TE, k)) TE[k] = TE_PANELS[k];
+    });
+
     /* Patterns for texts with numbers or names in them */
     var PATTERNS = [
         [/^(\d+) results?$/, "$1 ఫలితాలు"],
         [/^Navigate to (.+)$/, "$1 కు దారి"],
         [/^~(\d+) m away$/, "~$1 మీ. దూరం"],
-        [/^· checked (.+)$/, "· $1 లో సరిచూశాం"]
+        [/^· checked (.+)$/, "· $1 లో సరిచూశాం"],
+        [/^1 destination$/, "1 గమ్యం"],
+        [/^(\d+) destinations$/, "$1 గమ్యాలు"],
+        [/^(\d+) floors? · (\d+) facilit(?:y|ies)$/, "$1 అంతస్తులు · $2 సౌకర్యాలు"],
+        [/^(\d+) m away · (.+)$/, function (m, n, cat) { return n + " మీ. దూరం · " + (CAT_TE[cat] || cat); }],
+        [/^(?:(?:Ground|First|Second|Third|Fourth|Fifth|Top) Floor)(?:, (?:Ground|First|Second|Third|Fourth|Fifth|Top) Floor)+$/, function (m) {
+            return m.split(", ").map(function (f) { return TE[f] || f; }).join(", ");
+        }],
+        [/^(\d+) floors? in the campus directory\.$/, "క్యాంపస్ డైరెక్టరీలో $1 అంతస్తులు."],
+        [/^(\d+) room entr(?:y|ies)$/, "$1 రూమ్‌లు"],
+        [/^(\d+) approved photo\(s\)$/, "$1 ఆమోదించిన ఫోటోలు"],
+        [/^(\d+) photo\(s\) waiting for review\.$/, "$1 ఫోటోలు పరిశీలన కోసం వేచి ఉన్నాయి."],
+        [/^(\d+) (second|minute|hour|day|week|month)s ago$/, function (m, n, u) {
+            return n + " " + { second: "సెకన్ల", minute: "నిమిషాల", hour: "గంటల", day: "రోజుల", week: "వారాల", month: "నెలల" }[u] + " క్రితం";
+        }],
+        [/^Published (.+)$/, "ప్రచురించింది $1"],
+        [/^Expires (.+)$/, "గడువు $1"]
     ];
 
     var ATTR_TE = {
@@ -188,7 +469,19 @@
         "Search buildings, classes, facilities...": "భవనాలు, తరగతులు, సౌకర్యాలు వెతకండి...",
         "Search buildings, classes, faculty, facilities...": "భవనాలు, తరగతులు, అధ్యాపకులు, సౌకర్యాలు వెతకండి...",
         "Search tools": "టూల్స్ వెతకండి",
-        "Choose a destination": "గమ్యం ఎంచుకోండి"
+        "Choose a destination": "గమ్యం ఎంచుకోండి",
+        "Close": "మూసివేయండి", "Close Faculty Finder": "అధ్యాపకుల శోధన మూసివేయండి", "Close Feedback": "అభిప్రాయం మూసివేయండి",
+        "Close Host Reply": "హోస్ట్ జవాబు మూసివేయండి", "Close Quick Facilities": "త్వరిత సౌకర్యాలు మూసివేయండి",
+        "Close user manual": "వాడుక గైడ్ మూసివేయండి", "Close facility details": "సౌకర్యం వివరాలు మూసివేయండి",
+        "Delete Feedback": "అభిప్రాయం తొలగించండి", "Faculty Finder": "అధ్యాపకుల శోధన", "Host Reply": "హోస్ట్ జవాబు",
+        "Refresh feedback": "అభిప్రాయాలు రిఫ్రెష్", "Live feed": "లైవ్ ఫీడ్", "SRKR Go Feedback": "SRKR Go అభిప్రాయం", "Search classroom": "తరగతి గది వెతకండి",
+        "Search the user manual": "వాడుక గైడ్‌లో వెతకండి", "User manual sections": "వాడుక గైడ్ విభాగాలు",
+        "Host password": "హోస్ట్ పాస్‌వర్డ్", "Search faculty name...": "అధ్యాపకుల పేరు వెతకండి...",
+        "Search room, classroom or lab...": "రూమ్, తరగతి గది లేదా ల్యాబ్ వెతకండి...",
+        "Search the manual… (try water, offline, voice)": "గైడ్‌లో వెతకండి… (water, offline, voice ప్రయత్నించండి)",
+        "Tell us what you noticed...": "మీరు గమనించింది చెప్పండి...", "Write the announcement...": "ప్రకటన రాయండి...",
+        "Write your response...": "మీ జవాబు రాయండి...", "Example: Civil Block": "ఉదా: Civil Block",
+        "Example: Library": "ఉదా: Library", "Example: Library closing early": "ఉదా: Library త్వరగా మూస్తున్నారు"
     };
 
     /* Only these parts of the page are translated */
@@ -198,8 +491,15 @@
         ".action-buttons", "#locationInfo .info-section-title",
         "#locationInfo .srkr-destination-navigation", "#locationInfo .srkr-share-place",
         "#locationInfo .srkr-smart-recommendations-title", "#locationInfo .srkr-smart-recommendation-distance",
-        ".srkr-dash-actions", ".srkr-dash-stat small", ".srkr-dash-hello p", ".srkr-foot-col", ".srkr-foot-install"
+        ".srkr-dash-actions", ".srkr-dash-stat small", ".srkr-dash-hello p", ".srkr-foot-col", ".srkr-foot-install",
+        /* panels */
+        ".srkr-feature-panel", ".srkr-feedback-overlay", ".srkr-host-reply-overlay", ".faculty-overlay",
+        ".quick-facilities-panel", ".srkr-manual-overlay", ".developer-social-overlay",
+        "#locationInfo .quick-facility-route-card", "#locationInfo .location-category"
     ].join(",");
+
+    /* User-written text (feedback, replies, alert bodies, photo captions) is never translated */
+    var SKIP = "script,style,.srkr-walk-time,[data-no-te]";
 
     var lang = "en";
     try { lang = localStorage.getItem(KEY) === "te" ? "te" : "en"; } catch (e) { /* private mode */ }
@@ -222,6 +522,7 @@
 
     function translateElementHTML(el) {
         if (el.__srkrTe) return true;
+        if (el.closest(SKIP)) return false;
         var key = norm(el.innerHTML.replace(/&amp;/g, "&"));
         if (key.indexOf("<") === -1 || !Object.prototype.hasOwnProperty.call(TE, key)) return false;
         changed.push([el, "html", el.innerHTML]);
@@ -239,7 +540,7 @@
         var list = [];
         while ((node = walker.nextNode())) list.push(node);
         list.forEach(function (n) {
-            if (n.__srkrTe || (n.parentElement && n.parentElement.closest("script,style,.srkr-walk-time"))) return;
+            if (n.__srkrTe || (n.parentElement && n.parentElement.closest(SKIP))) return;
             var te = lookup(n.nodeValue);
             if (te === null) return;
             var lead = n.nodeValue.match(/^\s*/)[0];
@@ -253,9 +554,11 @@
         els.forEach(function (el) {
             ["placeholder", "aria-label"].forEach(function (attr) {
                 var v = el.getAttribute && el.getAttribute(attr);
-                if (!v || el["__srkrTe_" + attr] || !ATTR_TE[v]) return;
+                if (!v || el["__srkrTe_" + attr]) return;
+                var te = Object.prototype.hasOwnProperty.call(ATTR_TE, v) ? ATTR_TE[v] : lookup(v);
+                if (!te) return;
                 changed.push([el, attr, v]);
-                el.setAttribute(attr, ATTR_TE[v]);
+                el.setAttribute(attr, te);
                 el["__srkrTe_" + attr] = true;
             });
         });

@@ -6912,7 +6912,8 @@ document.addEventListener("click", function (event) {
 
     if (
         !label.includes("what's near me") &&
-        !label.includes("whats near me")
+        !label.includes("whats near me") &&
+        !control.matches('[data-tool="near-me"], [data-manual-try="feature:near-me"]')
     ) {
         return;
     }
@@ -32152,7 +32153,7 @@ hostDeleteOverlay
                                         ↩️ Host Reply
                                     </div>
 
-                                    <p>
+                                    <p data-no-te>
                                         ${escapeHTML(
                                             item.host_reply
                                         )}
@@ -32203,7 +32204,7 @@ hostDeleteOverlay
                             ${
                                 item.location_name
                                     ? `
-                                    <div class="srkr-feedback-location">
+                                    <div class="srkr-feedback-location" data-no-te>
                                         📍
                                         ${escapeHTML(
                                             item.location_name
@@ -32214,7 +32215,7 @@ hostDeleteOverlay
                             }
 
 
-                            <p class="srkr-feedback-message">
+                            <p class="srkr-feedback-message" data-no-te>
                                 ${escapeHTML(
                                     item.message
                                 )}

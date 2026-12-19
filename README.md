@@ -52,7 +52,7 @@ SRKR Go is a student-built campus navigation web app (PWA). Students, visitors a
 - 🎬 **Intro: campus flight**: a scroll-driven intro where a camera flies over SRKR's real campus plan (drawn from the app's own building and road data). A route draws itself from the main gate to the hostels, standing pins and a big stop number move at different depths, and each stop shows one feature (navigation, search, campus info, events and more). Tap **Watch the trailer** to let it play by itself, or press **Esc** to skip.
 - 🖥️ **App shell**: on laptops the tab bar becomes a top navigation bar (Home, Tools, Alerts, Manual, Events, NIC 2026, Find a place). The home screen opens with a live dashboard: a greeting, quick actions, and live stats (active users, students, places mapped, events this fortnight, campus weather). The footer is a full site footer with links, an install button and the developer credits.
 - 📱 **Responsive**: a single column on phones, a taller map on tablets, and the search and map side by side on laptops and big screens.
-- 🌐 **తెలుగు**: switch the tab bar, Tools, the home card and the Campus info sheets to Telugu from the top of the Tools tab.
+- 🌐 **తెలుగు**: switch the whole app to Telugu from the top of the Tools tab: tab bar, Tools, the home card, Campus info sheets and every panel (feature panels, feedback, faculty finder, quick facilities, user manual).
 - 📴 **Installable and works offline**: a service worker caches the app, and map tiles you have already seen are saved, so the campus map still shows with weak or no network.
 - 🚀 **Home-screen shortcuts**: long-press the installed SRKR Go icon to jump to Find Faculty, Need help, Campus events or NIC 2026 (`?tool=<id>` and `?info=<card>` links).
 - 🌗 **SRKR Navy & Gold theme**: deep navy with gold buttons in dark mode, navy buttons on cool white in light mode. Text meets WCAG AA contrast in both. It uses solid colours, with no glows or gradient text. Switch it by pulling the cord of a hanging brass pendant lamp (the lamp swings, and the bulb lights up in light mode). Fonts: Inter, Archivo and JetBrains Mono. There is also a built-in 📖 **user manual**.
@@ -219,7 +219,7 @@ Searches (places, faculty) run on data already in the app and make no requests.
 - Campus coordinates and room details come from manual surveys and may contain errors. Please report corrections through the issue tracker or the in-app feedback.
 - Campus info (phone numbers, wardens, fees, calendars) is copied from [srkrec.ac.in](https://www.srkrec.ac.in) and shows the date it was checked. The college website is the authority. Transport fees there are marked as indicative.
 - The faculty directory shows names and professional details for student reference only. It does not publish personal phone numbers or track anyone's location.
-- The Telugu translation covers the main screens; place and faculty names stay in English. Corrections are welcome through the in-app feedback.
+- The Telugu translation covers the main screens and all panels. Place names, faculty names, designations and departments stay in English, and text people write (feedback, host replies, alerts, photo captions) is never translated. Corrections are welcome through the in-app feedback.
 - **Add to calendar** and **Share** are plain links: SRKR Go sends nothing to a server for them. Saved map tiles stay on your device.
 - SRKR Go is a student project and is **not an official SRKR Engineering College product**.
 

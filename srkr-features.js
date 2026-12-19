@@ -4419,14 +4419,14 @@ document.getElementById("srkrAlertPublishToggle")
                         <div class="srkr-feature-list-meta">
                             ${escape(categories[alert.category] || "Campus Notice")}
                         </div>
-                        <h3 class="srkr-feature-card-title">
+                        <h3 class="srkr-feature-card-title" data-no-te>
                             ${escape(alert.title)}
                         </h3>
-                        <p class="srkr-feature-card-text">
+                        <p class="srkr-feature-card-text" data-no-te>
                             ${escape(alert.message).replace(/\n/g, "<br>")}
                         </p>
                         ${alert.location_name ? `
-                            <p class="srkr-feature-list-meta">
+                            <p class="srkr-feature-list-meta" data-no-te>
                                 📍 ${escape(alert.location_name)}
                             </p>` : ""}
                         <p class="srkr-feature-list-meta">
@@ -4959,9 +4959,11 @@ function formatGoFanFileSize(bytes) {
 
                 const text = document.createElement("p");
                 text.className = "srkr-feature-card-text";
+                text.setAttribute("data-no-te", "");
                 text.textContent = post.caption || "";
 
                 const place = document.createElement("p");
+                place.setAttribute("data-no-te", "");
                 place.textContent = post.location_name || "";
 
                 card.append(img, text, place);
@@ -5063,6 +5065,7 @@ gallery.appendChild(card);
                 }
 
                 const captionText = document.createElement("p");
+captionText.setAttribute("data-no-te", "");
 captionText.textContent = post.caption || "";
 
 const place = document.createElement("p");
