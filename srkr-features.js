@@ -4363,7 +4363,19 @@ document.getElementById("srkrAlertPublishToggle")
     });
 
 
-    async function loadAlerts() {
+    // One request at a time: repeated refresh taps share it.
+    let alertsLoading = null;
+
+    function loadAlerts() {
+        if (!alertsLoading) {
+            alertsLoading = loadAlertsNow().finally(() => {
+                alertsLoading = null;
+            });
+        }
+        return alertsLoading;
+    }
+
+    async function loadAlertsNow() {
         feed.innerHTML =
             `<div class="srkr-feature-empty">Loading campus alerts...</div>`;
 
@@ -4908,7 +4920,12 @@ function formatGoFanFileSize(bytes) {
         }
     });
 
+    // If the filter changes again before an answer arrives, only the
+    // newest answer is shown.
+    let galleryRequestId = 0;
+
     async function loadGallery() {
+        const requestId = ++galleryRequestId;
         gallery.replaceChildren();
         galleryStatus.textContent = "Loading approved photos...";
 
@@ -4917,6 +4934,8 @@ function formatGoFanFileSize(bytes) {
                 action: "gallery",
                 location_id: galleryFilter.value
             });
+
+            if (requestId !== galleryRequestId) return;
 
             const posts = Array.isArray(data.posts) ? data.posts : [];
 
@@ -5007,6 +5026,7 @@ if (hostVerified && post.id !== undefined && post.id !== null) {
 gallery.appendChild(card);
             }
         } catch (error) {
+            if (requestId !== galleryRequestId) return;
             console.error("GO FAN gallery:", error);
             galleryStatus.textContent = "Gallery could not load.";
         }

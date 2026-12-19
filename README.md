@@ -197,6 +197,23 @@ Everyone on the campus Wi-Fi shares one public IP address, so limits keyed by IP
 
 Any key in the frontend must be a **public/publishable key**, never a service-role or secret key. Protect data with Row Level Security.
 
+### Outside requests and how often they happen
+
+| Request | Used for | When / limit in the app |
+|---|---|---|
+| `increment_site_users`, `site_stats` | Visitor counter | Once per browser, then a read on page load |
+| `heartbeat_srkr_active_user` | "Active now" count | Every 30 s while the tab is visible, at most one per 10 s |
+| `feedback_posts` (read) + live updates | Community feedback | On open (reused for 20 s); live changes merged into one reload per 1.5 s, only while feedback is open |
+| `submit_srkr_feedback`, `cast_srkr_feedback_vote` | Send feedback, vote | Button locked while sending; a vote updates its counts without reloading the list |
+| `verify_srkr_host`, `srkr_host_*` | Host replies, deletes, alerts | Button locked while checking, so a double tap is one try |
+| `campus_alerts` (read) | Campus alerts panel | On open; repeated refresh taps share one request |
+| `go-fan` Edge Function | Photo gallery, uploads, host queue | A destination's photos are fetched once and kept 2 min; only the newest gallery answer is shown |
+| `log_client_error` | Crash reports | At most 5 per visit, each crash once |
+| Open-Meteo | Rain on the map | Every 15 min, kept 10 min when you come back to the tab |
+| SRKR college events feed | College events | Kept 30 min in the browser |
+
+Searches (places, faculty) run on data already in the app and make no requests.
+
 ## Data accuracy and privacy
 
 - Campus coordinates and room details come from manual surveys and may contain errors. Please report corrections through the issue tracker or the in-app feedback.

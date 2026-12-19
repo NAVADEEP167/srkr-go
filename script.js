@@ -217,6 +217,7 @@ if (!srkrActiveSessionId) {
 --------------------------------------------------------- */
 
 let srkrActiveHeartbeatRunning = false;
+let srkrActiveHeartbeatLastSent = 0;
 
 
 async function updateSRKRGoActiveUsers() {
@@ -245,6 +246,15 @@ if (
         return;
     }
 
+    /*
+     * Coming back to the tab fires both "focus" and "visibilitychange",
+     * and people switch apps often. One heartbeat per 10 s is plenty
+     * (the timer sends one every 30 s anyway).
+     */
+    if (Date.now() - srkrActiveHeartbeatLastSent < 10000) {
+        return;
+    }
+
 
     /* Don't heartbeat hidden tabs */
     if (
@@ -256,6 +266,7 @@ if (
 
 
     srkrActiveHeartbeatRunning = true;
+    srkrActiveHeartbeatLastSent = Date.now();
 
 
     try {
@@ -14433,6 +14444,48 @@ function attachLocationMediaActions(destinationId) {
     loadLocationFanPhotos(destinationId);
 }
 
+/*
+ * Approved GO FAN photos for one destination.
+ * Picking a destination shows them in two places (the info panel and the
+ * photo popup), and people often tap the same place again. So both share
+ * one request, and the answer is kept for 2 minutes (the photo links it
+ * returns stay valid for an hour).
+ */
+const srkrFanGalleryCache = new Map();
+const SRKR_FAN_GALLERY_CACHE_MS = 2 * 60 * 1000;
+
+function fetchFanGallery(destinationId) {
+    const hit = srkrFanGalleryCache.get(destinationId);
+
+    if (hit && Date.now() - hit.at < SRKR_FAN_GALLERY_CACHE_MS) {
+        return hit.promise;
+    }
+
+    const promise = supabaseClient.functions
+        .invoke("go-fan", {
+            body: {
+                action: "gallery",
+                location_id: destinationId
+            }
+        })
+        .then(function ({ data, error }) {
+            if (error) throw error;
+            if (!data || data.ok !== true) {
+                throw new Error(data?.message || "Gallery request failed.");
+            }
+            return data;
+        });
+
+    srkrFanGalleryCache.set(destinationId, { at: Date.now(), promise });
+
+    // Don't keep a failure: the next tap tries again.
+    promise.catch(function () {
+        srkrFanGalleryCache.delete(destinationId);
+    });
+
+    return promise;
+}
+
 async function loadLocationFanPhotos(destinationId) {
     const container = document.querySelector(
         `[data-location-fan-photos="${destinationId}"]`
@@ -14458,20 +14511,7 @@ async function loadLocationFanPhotos(destinationId) {
     container.appendChild(loading);
 
     try {
-        const { data, error } = await supabaseClient.functions.invoke(
-            "go-fan",
-            {
-                body: {
-                    action: "gallery",
-                    location_id: destinationId
-                }
-            }
-        );
-
-        if (error) throw error;
-        if (!data || data.ok !== true) {
-            throw new Error(data?.message || "Gallery request failed.");
-        }
+        const data = await fetchFanGallery(destinationId);
 
         if (!container.isConnected) return;
 
@@ -21612,10 +21652,19 @@ initializeMap();
 
     updateToggle();
 
+    let weatherFetchedAt = 0;
+
     async function refreshWeather() {
         if (document.visibilityState !== "visible") {
             return;
         }
+
+        // Returning to the tab shouldn't call the weather service each
+        // time: the weather is kept for 10 minutes.
+        if (Date.now() - weatherFetchedAt < 10 * 60 * 1000) {
+            return;
+        }
+        weatherFetchedAt = Date.now();
 
         const url =
             "https://api.open-meteo.com/v1/forecast" +
@@ -21647,6 +21696,8 @@ initializeMap();
             );
             widget.hidden = false;
         } catch (error) {
+            // Try again in about a minute, not 10.
+            weatherFetchedAt = Date.now() - 9 * 60 * 1000;
             // A weather failure must never affect campus navigation.
             isRainy = false;
             weatherLayer.replaceChildren();
@@ -31037,6 +31088,13 @@ document.body.appendChild(hostDeleteOverlay);
 
     let feedbackItems = [];
 
+    // Feedback loading state (see loadFeedback).
+    let feedbackLoading = null;
+    let feedbackReloadQueued = false;
+    let feedbackLoadedAt = 0;
+    let feedbackStale = true;
+    let feedbackRealtimeTimer = null;
+
     let selectedCategory =
         "website";
 
@@ -31155,8 +31213,20 @@ document.body.appendChild(hostDeleteOverlay);
 
         lockFeedbackScroll();
 
-        loadFeedback();
+        loadFeedbackIfOld();
 
+    }
+
+    // Reuse the list if it is under 20 s old and nothing changed since.
+    function loadFeedbackIfOld() {
+        if (
+            feedbackStale ||
+            Date.now() - feedbackLoadedAt > 20000
+        ) {
+            loadFeedback();
+        } else {
+            renderFeedback();
+        }
     }
 
 
@@ -31492,7 +31562,7 @@ hostDeleteOverlay
                             "community"
                         ) {
 
-                            loadFeedback();
+                            loadFeedbackIfOld();
 
                         }
 
@@ -31900,20 +31970,48 @@ hostDeleteOverlay
        LOAD FEEDBACK
     ===================================================== */
 
-    async function loadFeedback() {
+    /*
+     * One feedback request at a time. If more reloads are asked for while
+     * one is running (votes, live updates, refresh taps), they are merged
+     * into a single follow-up request.
+     */
+    function loadFeedback() {
+
+        if (feedbackLoading) {
+            feedbackReloadQueued = true;
+            return feedbackLoading;
+        }
+
+        feedbackLoading = loadFeedbackNow().finally(function () {
+            feedbackLoading = null;
+            if (feedbackReloadQueued) {
+                feedbackReloadQueued = false;
+                loadFeedback();
+            }
+        });
+
+        return feedbackLoading;
+    }
+
+    async function loadFeedbackNow() {
 
         const feed =
             feedbackOverlay.querySelector(
                 ".srkr-feedback-feed"
             );
 
+        feedbackStale = false;
 
-        feed.innerHTML =
-            `
+        // Show "Loading" only the first time; later reloads keep the
+        // current list on screen instead of flashing.
+        if (!feedbackItems.length) {
+            feed.innerHTML =
+                `
             <div class="srkr-feedback-loading">
                 Loading community feedback...
             </div>
             `;
+        }
 
 
         const {
@@ -31956,6 +32054,8 @@ hostDeleteOverlay
 
         feedbackItems =
             data || [];
+
+        feedbackLoadedAt = Date.now();
 
 
         renderFeedback();
@@ -32246,6 +32346,7 @@ hostDeleteOverlay
 
 
                             const {
+                                data: voteResult,
                                 error
                             } =
                                 await supabaseClient.rpc(
@@ -32263,17 +32364,38 @@ hostDeleteOverlay
                                 );
 
 
-                            if (error) {
+                            const counts =
+                                Array.isArray(voteResult)
+                                    ? voteResult[0]
+                                    : voteResult;
 
-                                console.error(
-                                    "Feedback vote error:",
-                                    error
+                            const item =
+                                feedbackItems.find(
+                                    function (entry) {
+                                        return Number(entry.id) === feedbackId;
+                                    }
                                 );
 
+                            if (error || !counts || !item) {
+
+                                if (error) {
+                                    console.error(
+                                        "Feedback vote error:",
+                                        error
+                                    );
+                                }
+
+                                await loadFeedback();
+
+                            } else {
+
+                                // The vote returns the new totals:
+                                // no need to download every post again.
+                                item.true_count = counts.true_count;
+                                item.false_count = counts.false_count;
+                                renderFeedback();
+
                             }
-
-
-                            await loadFeedback();
 
                         }
                     );
@@ -32294,7 +32416,15 @@ hostDeleteOverlay
         )
         .addEventListener(
             "click",
-            async function () {
+            async function (event) {
+
+                const verifyButton =
+                    event.currentTarget;
+
+                // A double tap must not count as two wrong passwords.
+                if (verifyButton.disabled) {
+                    return;
+                }
 
                 const password =
                     hostReplyOverlay
@@ -32321,19 +32451,27 @@ hostDeleteOverlay
                 }
 
 
-                const {
-    data,
-    error
-} =
-await supabaseClient.rpc(
-    "verify_srkr_host",
-    {
-        p_password:
-            password,
-        p_device:
-            window.srkrDeviceId?.() ?? null
-    }
-);
+                verifyButton.disabled = true;
+
+                let data;
+                let error;
+
+                try {
+                    ({ data, error } =
+                        await supabaseClient.rpc(
+                            "verify_srkr_host",
+                            {
+                                p_password:
+                                    password,
+                                p_device:
+                                    window.srkrDeviceId?.() ?? null
+                            }
+                        ));
+                } catch (requestError) {
+                    error = requestError;
+                } finally {
+                    verifyButton.disabled = false;
+                }
 
 
                 /*
@@ -32556,7 +32694,21 @@ await supabaseClient.rpc(
                 },
                 function () {
 
-                    loadFeedback();
+                    // Closed: just remember to reload when it opens.
+                    if (
+                        !feedbackOverlay.classList
+                            .contains("visible")
+                    ) {
+                        feedbackStale = true;
+                        return;
+                    }
+
+                    // A burst of votes becomes one reload.
+                    clearTimeout(feedbackRealtimeTimer);
+                    feedbackRealtimeTimer = setTimeout(
+                        loadFeedback,
+                        1500
+                    );
 
                 }
             )
@@ -32651,24 +32803,11 @@ async function showApprovedDestinationPhotoPopup(destinationId) {
     if (!location || !supabaseClient) return;
 
     try {
-        const { data, error } =
-            await supabaseClient.functions.invoke("go-fan", {
-                body: {
-                    action: "gallery",
-                    location_id: destinationId
-                }
-            });
+        // Shares one request with the info panel's photo list.
+        const data = await fetchFanGallery(destinationId);
 
         // Ignore an older response if another destination was selected.
         if (requestId !== srkrFanPopupRequestId) return;
-
-        if (error) throw error;
-
-        if (!data || data.ok !== true) {
-            throw new Error(
-                data?.message || "Could not load approved photos."
-            );
-        }
 
         const posts = (Array.isArray(data.posts) ? data.posts : [])
             .filter(post => {
