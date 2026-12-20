@@ -5,6 +5,9 @@
 // This copy in the repo is the source of truth. To deploy a change:
 //   Supabase dashboard -> Edge Functions -> go-fan -> paste this file.
 
+// The version is pinned here, not in a deno.json, so this one file can be
+// pasted into the dashboard as it is.
+// deno-lint-ignore no-import-prefix
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;

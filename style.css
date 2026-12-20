@@ -2054,6 +2054,7 @@ body[data-srkr-tab="tools"] footer { display: none; }
   line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -2095,7 +2096,7 @@ body[data-srkr-tab="tools"] footer { display: none; }
   .srkr-tool { min-height: 58px; padding: 9px 10px; gap: 9px; border-radius: 14px; }
   .srkr-tool-icon { width: 34px; height: 34px; border-radius: 10px; font-size: 18px; }
   .srkr-tool-text b { font-size: 13px; }
-  .srkr-tool-text small { font-size: 11px; -webkit-line-clamp: 1; }
+  .srkr-tool-text small { font-size: 11px; -webkit-line-clamp: 1; line-clamp: 1; }
 }
 @media (max-width: 360px) {
   .srkr-tools-list { grid-template-columns: 1fr; }

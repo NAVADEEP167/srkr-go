@@ -4,7 +4,10 @@
 Thumbs.db
 node_modules/
 *.log
-.vscode/
+.vscode/*
+# Shared editor setup: Supabase functions are checked as Deno code
+!.vscode/settings.json
+!.vscode/extensions.json
 desktop.ini
 supabase/.temp/
 index.html.*
