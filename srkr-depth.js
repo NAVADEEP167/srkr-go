@@ -135,6 +135,9 @@
     function frame() {
         raf = 0;
         if (!active || document.hidden || navigating()) { rest(); return; }
+        /* The intro covers the page: nothing here needs to move until it closes. */
+        if (document.getElementById("srkrWelcome")) { rest(); return; }
+        watchSpeed();
 
         var input = window.srkrParallax || { x: 0, y: 0 };
         var targetS = window.scrollY || 0;
@@ -145,10 +148,19 @@
         smooth.y += dy * 0.12;
         smooth.s += ds * 0.18;
 
-        root.style.setProperty("--px", smooth.x.toFixed(3));
-        root.style.setProperty("--py", smooth.y.toFixed(3));
+        /* Only the map frame reads the tilt. Setting it on <html> made the browser
+           restyle the whole page on every frame. */
+        if (!mapBox || !mapBox.isConnected) mapBox = document.querySelector(".map-container");
+        if (mapBox) {
+            mapBox.style.setProperty("--px", smooth.x.toFixed(2));
+            mapBox.style.setProperty("--py", smooth.y.toFixed(2));
+        }
 
         var vh = window.innerHeight;
+        /* Section positions come from a cache: reading them live after writing
+           transforms forced a layout on every frame. */
+        if (Date.now() - placesAt > 1500) measureSections();
+        var scrollNow = window.scrollY || 0;
         var g = gain();
         layers.forEach(function (l) {
             var y = l.y * g * smooth.y - smooth.s * l.scroll;
@@ -171,12 +183,14 @@
 
         /* Sections bend away from the middle of the screen, like pages on a drum. */
         var mid = vh / 2;
-        sections.forEach(function (el) {
-            var r = el.getBoundingClientRect();
-            if (r.bottom < -100 || r.top > vh + 100) return;
+        sections.forEach(function (el, i) {
+            var place = places[i];
+            if (!place) return;
+            var top = place.top - scrollNow;
+            if (top + place.height < -100 || top > vh + 100) return;
             /* A section taller than the screen would tilt as one slab: keep it flat. */
-            if (r.height > vh * 0.9) { el.style.transform = ""; return; }
-            var d = Math.max(-1, Math.min(1, (r.top + r.height / 2 - mid) / vh));
+            if (place.height > vh * 0.9) { el.style.transform = ""; return; }
+            var d = Math.max(-1, Math.min(1, (top + place.height / 2 - mid) / vh));
             var tilt = lite ? 0 : d * -7 + smooth.y * -1.5;
             var turn = lite ? 0 : smooth.x * 1.6;
             el.style.transform = "perspective(1400px) rotateX(" + tilt.toFixed(2) + "deg) rotateY(" + turn.toFixed(2) +
@@ -201,8 +215,41 @@
     function rest() {
         window.srkrWarp = 1;
         sections.forEach(function (el) { el.style.transform = ""; });
-        root.style.setProperty("--px", "0");
-        root.style.setProperty("--py", "0");
+        if (mapBox) {
+            mapBox.style.setProperty("--px", "0");
+            mapBox.style.setProperty("--py", "0");
+        }
+    }
+
+    var mapBox = null;
+    var places = [];
+    var placesAt = 0;
+
+    /* Where each section sits on the page, ignoring transforms (offsetTop does). */
+    function measureSections() {
+        places = sections.map(function (el) {
+            var top = 0;
+            for (var node = el; node; node = node.offsetParent) top += node.offsetTop;
+            return { top: top, height: el.offsetHeight };
+        });
+        placesAt = Date.now();
+    }
+
+    /* If this phone can't keep up (frames take over 26 ms), switch to the
+       lighter version by itself. */
+    var frameTimes = [];
+    var lastFrameAt = 0;
+    function watchSpeed() {
+        var now = performance.now();
+        if (lastFrameAt && now - lastFrameAt < 200) frameTimes.push(now - lastFrameAt);
+        lastFrameAt = now;
+        if (lite || frameTimes.length < 90) return;
+        var sorted = frameTimes.slice().sort(function (a, b) { return a - b; });
+        frameTimes = [];
+        if (sorted[Math.floor(sorted.length / 2)] > 26) {
+            lite = true;
+            root.classList.add("srkr-depth-lite");
+        }
     }
 
     /* ---------- 2. Card tilt and sheen ---------- */
@@ -334,11 +381,12 @@
         document.querySelectorAll(REVEAL).forEach(prepareReveal);
     }
 
+    /* New cards appear as panels open; look for them at most twice a second. */
     var scanQueued = false;
     function queueScan() {
         if (scanQueued) return;
         scanQueued = true;
-        requestAnimationFrame(function () { scanQueued = false; scan(); });
+        setTimeout(function () { scanQueued = false; scan(); placesAt = 0; }, 500);
     }
 
     /* ---------- on / off ---------- */
@@ -376,7 +424,7 @@
         new MutationObserver(queueScan).observe(document.body, { childList: true, subtree: true });
     }
 
-    window.SRKRDepth = Object.freeze({ isOn: function () { return active; }, lite: lite, fine: finePointer.matches });
+    window.SRKRDepth = Object.freeze({ isOn: function () { return active; }, isLite: function () { return lite; } });
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
     else start();

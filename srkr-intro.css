@@ -672,6 +672,9 @@ html[data-theme="light"] .tr-stars { opacity: .12; }
   will-change: transform;
 }
 .tr-fl-map { display: block; overflow: visible; }
+/* the plan and the moving route are separate layers: scrolling repaints only the route */
+.tr-fl-map { will-change: transform; }
+.tr-fl-routes { position: absolute; top: 0; left: 0; overflow: visible; will-change: transform; pointer-events: none; }
 .tr-fl-ground { fill: color-mix(in srgb, var(--text) 3%, transparent); stroke: var(--edge); stroke-width: 2; stroke-dasharray: 10 8; }
 .tr-fl-roads path { fill: none; stroke: color-mix(in srgb, var(--text) 16%, transparent); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .tr-fl-blocks path { fill: color-mix(in srgb, var(--text) 9%, transparent); stroke: color-mix(in srgb, var(--text) 30%, transparent); stroke-width: 2; stroke-linejoin: round; }

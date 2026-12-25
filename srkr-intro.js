@@ -54,6 +54,21 @@
     var routeEl = cam && cam.querySelector(".tr-fl-route");
     var youEl = cam && cam.querySelector(".tr-fl-you");
     var numeral = flight && flight.querySelector(".tr-fl-numeral");
+    /* The route and the "you" dot change on every scroll frame. In their own
+       small SVG layer on top of the map, only they repaint, not the whole plan. */
+    if (mapSvg && routeEl) {
+        var routeSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        routeSvg.setAttribute("class", "tr-fl-routes");
+        routeSvg.setAttribute("width", mapSvg.getAttribute("width"));
+        routeSvg.setAttribute("height", mapSvg.getAttribute("height"));
+        routeSvg.setAttribute("viewBox", mapSvg.getAttribute("viewBox"));
+        routeSvg.setAttribute("focusable", "false");
+        ["tr-fl-route-base", "tr-fl-route", "tr-fl-you"].forEach(function (cls) {
+            var node = mapSvg.querySelector("." + cls);
+            if (node) routeSvg.appendChild(node);
+        });
+        mapSvg.parentNode.insertBefore(routeSvg, mapSvg.nextSibling);
+    }
     var routeLen = 0;
     try { routeLen = routeEl ? routeEl.getTotalLength() : 0; } catch (e) { routeLen = 0; }
     var KEYS = [
@@ -73,8 +88,15 @@
         var j = Math.min(KEYS.length - 1, i + 1);
         var f = ease(Math.max(0, Math.min(1, pos - i)));
         var a = KEYS[i], b = KEYS[j];
-        var vw = flight.clientWidth || window.innerWidth;
-        var vh = flight.clientHeight || window.innerHeight;
+        var vw = flightW || window.innerWidth;
+        var vh = flightH || window.innerHeight;
+        /* read the route point before writing any style, so the browser
+           doesn't have to restyle in the middle of the frame */
+        var r = 0, pt = null;
+        if (routeEl && routeLen) {
+            r = Math.max(0, Math.min(1, (pos - .55) / 2.6));
+            pt = routeEl.getPointAtLength(r * routeLen);
+        }
         var fit = Math.min(vw / mapSvg.width.baseVal.value, vh / mapSvg.height.baseVal.value) * 1.1;
         var zoom = Math.exp(lerp(Math.log(a.z), Math.log(b.z), f)) * fit;
         var tilt = lerp(a.t, b.t, f);
@@ -84,10 +106,8 @@
         cam.style.setProperty("--tilt", tilt.toFixed(2) + "deg");
         cam.style.setProperty("--inv", (1 / zoom).toFixed(4));
         /* the route walks from the main gate (stop 1) to the hostels (stop 3) */
-        if (routeEl && routeLen) {
-            var r = Math.max(0, Math.min(1, (pos - .55) / 2.6));
+        if (pt) {
             routeEl.style.strokeDashoffset = String(1000 - r * 1000);
-            var pt = routeEl.getPointAtLength(r * routeLen);
             if (youEl) { youEl.setAttribute("cx", pt.x.toFixed(1)); youEl.setAttribute("cy", pt.y.toFixed(1)); }
         }
         /* the big stop number rushes past faster than the map: foreground depth */
@@ -100,24 +120,36 @@
 
     /* ---------- scroll: progress bar + per-scene depth ---------- */
     var raf = 0;
+    /* Scene positions are read once (and again after a resize), never in the
+       middle of a frame after styles were written: that forced a full layout
+       on every scroll frame. */
+    var sceneTops = [], sceneHeights = [], measuredAt = 0, flightW = 0, flightH = 0;
+    function measure() {
+        if (flight) { flightW = flight.clientWidth; flightH = flight.clientHeight; }
+        sceneTops = scenes.map(function (s) { return s.offsetTop; });
+        sceneHeights = scenes.map(function (s) { return s.offsetHeight; });
+        measuredAt = Date.now();
+    }
+    window.addEventListener("resize", function () { measuredAt = 0; });
     function frame() {
         raf = 0;
+        if (!measuredAt || Date.now() - measuredAt > 2000) measure();
         var top = scroller.scrollTop;
         var h = scroller.clientHeight || 1;
         var max = scroller.scrollHeight - h;
-        if (!playing) progress.style.width = (max > 0 ? Math.min(100, Math.max(0, top / max * 100)) : 0) + "%";
         /* scene position from the real scene offsets, so scenes taller than
            the screen (landscape phones) still fly and count correctly */
         var pos = 0, probe = top + h * .4, act = 0;
         for (var n = 0; n < scenes.length; n++) {
-            var st = scenes[n].offsetTop, sh = scenes[n].offsetHeight || h;
+            var st = sceneTops[n], sh = sceneHeights[n] || h;
             if (probe >= st) act = n;
             if (top >= st) pos = n + Math.min(1, Math.max(0, (top - st) / Math.max(1, sh - (sh > h ? h * .6 : 0))));
         }
         flyTo(Math.min(scenes.length - 1, pos));
+        if (!playing) progress.style.width = (max > 0 ? Math.min(100, Math.max(0, top / max * 100)) : 0) + "%";
         if (introReady && act !== current) setActive(act);
-        scenes.forEach(function (scene) {
-            var p = (scene.offsetTop - top) / h;          /* 0 = in view, 1 = below, -1 = above */
+        scenes.forEach(function (scene, n) {
+            var p = (sceneTops[n] - top) / h;          /* 0 = in view, 1 = below, -1 = above */
             if (p > 1.4 || p < -1.4) return;
             var a = Math.min(1, Math.abs(p));
             scene.style.setProperty("--p", p.toFixed(3));

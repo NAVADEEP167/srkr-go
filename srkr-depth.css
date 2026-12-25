@@ -5,16 +5,23 @@
    --px / --py: smoothed tilt, -1..1, set on <html> by the script.
 ========================================================= */
 
-/* Glassier panels while depth is on, so the world shows through their blur.
-   Slow phones keep the solid panels (blurring the moving world costs more). */
-html.srkr-depth-on:not(.srkr-depth-lite) {
-    --glass: rgba(16, 20, 58, .66);
-    --glass-panel: rgba(16, 20, 58, .72);
+/* Panels let the world glow through. No backdrop blur: re-blurring the
+   moving world behind every panel each frame made phones lag. */
+html.srkr-depth-on {
+    --glass: rgba(16, 20, 58, .84);
+    --glass-panel: rgba(16, 20, 58, .88);
 }
-html.srkr-depth-on:not(.srkr-depth-lite)[data-theme="light"] {
-    --glass: rgba(255, 255, 255, .74);
-    --glass-panel: rgba(255, 255, 255, .8);
+html.srkr-depth-on[data-theme="light"] {
+    --glass: rgba(255, 255, 255, .86);
+    --glass-panel: rgba(255, 255, 255, .9);
 }
+html.srkr-depth-on body *:not(.srkr-ask):not(dialog) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* Nothing on the page moves while the intro covers it */
+body:has(#srkrWelcome) #srkrDepthWorld { display: none; }
 
 /* ---------- 1. Background world ---------- */
 #srkrDepthWorld {
@@ -36,11 +43,11 @@ html:not(.srkr-depth-on) #srkrDepthWorld { display: none; }
     width: 55vmax;
     height: 55vmax;
     border-radius: 50%;
-    filter: blur(60px);
+    /* soft by its own gradient: a blur filter on something this big is slow */
     opacity: 0.34;
     animation: dwAurora 26s ease-in-out infinite alternate;
 }
-.dw-aurora i:nth-child(1) { left: -10%; top: -15%; background: radial-gradient(closest-side, var(--glow-1), transparent); }
+.dw-aurora i:nth-child(1) { left: -10%; top: -15%; background: radial-gradient(closest-side, var(--glow-1), color-mix(in srgb, var(--glow-1) 30%, transparent) 45%, transparent); }
 .dw-aurora i:nth-child(2) { right: -15%; top: 20%; background: radial-gradient(closest-side, var(--glow-2), transparent); animation-duration: 32s; animation-delay: -8s; }
 .dw-aurora i:nth-child(3) { left: 25%; bottom: -30%; background: radial-gradient(closest-side, var(--glow-3), transparent); animation-duration: 38s; animation-delay: -16s; opacity: 0.22; }
 @keyframes dwAurora {
@@ -118,7 +125,7 @@ html[data-theme="light"] .dw-spot { background: radial-gradient(closest-side, co
     opacity: 0.5;
     animation: dwBob var(--d) ease-in-out infinite alternate;
 }
-.dw-near .dw-shape { opacity: 0.22; filter: blur(1.5px); width: calc(var(--s) * 2.2); height: calc(var(--s) * 2.2); }
+.dw-near .dw-shape { opacity: 0.18; width: calc(var(--s) * 2.2); height: calc(var(--s) * 2.2); }
 .dw-ring { border: 2px solid currentColor; border-radius: 50%; box-shadow: 0 0 18px -2px currentColor; }
 .dw-diamond { border: 2px solid currentColor; border-radius: 4px; rotate: 45deg; }
 .dw-pin {
@@ -260,12 +267,13 @@ html.srkr-depth-on .srkr-depth-sheen::before {
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
     opacity: 0.55;
-    animation: dfxEdge 7s linear infinite;
+    /* still at rest; it turns only while a card is touched or hovered.
+       Turning on every card all the time repainted the whole page each frame. */
 }
 html.srkr-depth-on .is-aimed > .srkr-depth-sheen::before,
-html.srkr-depth-on .is-pressed > .srkr-depth-sheen::before { opacity: 1; animation-duration: 2.5s; }
+html.srkr-depth-on .is-pressed > .srkr-depth-sheen::before { opacity: 1; animation: dfxEdge 2.5s linear infinite; }
 html[data-theme="light"].srkr-depth-on .srkr-depth-sheen::before { opacity: 0.4; }
-.srkr-depth-lite .srkr-depth-sheen::before { animation: none; opacity: 0.35; }
+.srkr-depth-lite .srkr-depth-sheen::before { opacity: 0.35; }
 @keyframes dfxEdge { to { --edge-a: 360deg; } }
 
 /* ---------- 7. Tap ripples and sparks ---------- */
@@ -303,17 +311,96 @@ html:not(.srkr-depth-on) #srkrDepthFx { display: none; }
     to { transform: rotate(var(--a)) translateX(var(--r)) scale(0.2); opacity: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    #srkrDepthWorld, #srkrDepthFx { display: none; }
+/* ---------- 8. Home: neon touches (performance rule: only transform/opacity move) ---------- */
+/* big headings in the iridescent gradient (still, so they cost nothing) */
+html.srkr-depth-on .navigator-card > h2,
+html.srkr-depth-on .srkr-dash-hello h2 {
+    background: linear-gradient(100deg, var(--text) 0%, var(--accent) 45%, var(--glow-2) 75%, var(--glow-3) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+html.srkr-depth-on .srkr-dash-hello h2 span { color: initial; -webkit-text-fill-color: initial; }
+
+/* a slow aurora light drifting inside the main card and the dashboard */
+/* (the main card is not clipped: its search suggestions hang below it;
+   the light fades out before its edges anyway) */
+html.srkr-depth-on .navigator-card { position: relative; isolation: isolate; }
+html.srkr-depth-on .srkr-dash-hero { position: relative; overflow: hidden; isolation: isolate; }
+html.srkr-depth-on .navigator-card::before,
+html.srkr-depth-on .srkr-dash-hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -10%;
+    left: -10%;
+    width: 60%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--glow-1) 26%, transparent), transparent);
+    pointer-events: none;
+    will-change: transform;
+    animation: dwCardLight 18s ease-in-out infinite alternate;
+}
+html.srkr-depth-on .srkr-dash-hero::before {
+    left: auto;
+    right: -25%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--glow-2) 20%, transparent), transparent);
+    animation-duration: 22s;
+}
+@keyframes dwCardLight {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(45%, 35%, 0) scale(1.25); }
 }
 
-/* Phones: cards lean much more with the tilt of the phone */
-@media (pointer: coarse) {
-    html.srkr-depth-on:not(.srkr-depth-lite) .srkr-depth-card.srkr-depth-card {
-        transform:
-            perspective(700px)
-            rotateX(calc(var(--cy) * -9deg + var(--py, 0) * -7deg))
-            rotateY(calc(var(--cx) * 11deg + var(--px, 0) * 9deg))
-            translateZ(var(--lift));
-    }
+/* the main button: a band of light sweeps across it (moved by transform, not repainted) */
+html.srkr-depth-on #navigateButton { position: relative; overflow: hidden; isolation: isolate; box-shadow: 0 10px 30px -10px var(--glow-1), 0 0 22px -8px var(--glow-2); }
+html.srkr-depth-on #navigateButton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .5), transparent);
+    transform: translateX(-120%) skewX(-12deg);
+    pointer-events: none;
+    will-change: transform;
+    animation: dwSweep 3.6s ease-in-out infinite;
 }
+@keyframes dwSweep { 55%, 100% { transform: translateX(330%) skewX(-12deg); } }
+
+/* the map frame: HUD corner brackets and a scan line gliding down it */
+html.srkr-depth-on .map-container::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    z-index: 1000;
+    background: linear-gradient(90deg, transparent, var(--glow-2), var(--glow-1), transparent);
+    box-shadow: 0 0 16px 2px color-mix(in srgb, var(--glow-2) 60%, transparent);
+    opacity: .7;
+    pointer-events: none;
+    will-change: transform;
+    animation: dwScan 6s linear infinite;
+}
+@keyframes dwScan {
+    from { transform: translateY(0); opacity: 0; }
+    10% { opacity: .7; }
+    90% { opacity: .7; }
+    to { transform: translateY(var(--map-h, 60vh)); opacity: 0; }
+}
+html.srkr-depth-on .map-container { --map-h: min(62vh, 680px); }
+
+/* slow phones: keep the colours, drop the moving lights */
+.srkr-depth-lite .navigator-card::before,
+.srkr-depth-lite .srkr-dash-hero::before,
+.srkr-depth-lite #navigateButton::after,
+.srkr-depth-lite .map-container::before { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    #srkrDepthWorld, #srkrDepthFx,
+    .navigator-card::before, .srkr-dash-hero::before, #navigateButton::after, .map-container::before { display: none !important; }
+}
+
+

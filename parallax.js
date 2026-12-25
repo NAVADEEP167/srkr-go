@@ -34,7 +34,6 @@
     var introLayers = [];
 
     var intro = document.getElementById("srkrWelcome");
-    var introScroller = document.getElementById("srkrIntroScroll");
 
     function collect() {
         pageLayers = [];
@@ -100,9 +99,6 @@
 
     function apply() {
         var pageScrollY = window.scrollY || 0;
-        var introScrollY = introScroller
-            ? introScroller.scrollTop
-            : 0;
 
         pageLayers = pageLayers.filter(function (layer) {
             return layer.el.isConnected;
@@ -126,8 +122,7 @@
         /* New cinematic intro atmosphere. */
         introLayers.forEach(function (layer) {
             var x = cur.x * layer.depth;
-            var y = cur.y * layer.depth +
-                introScrollY * 0.035;
+            var y = cur.y * layer.depth;
 
             layer.el.style.translate =
                 x.toFixed(2) + "px " +
@@ -250,13 +245,8 @@
     /* ---------- Page and intro scrolling ---------- */
     window.addEventListener("scroll", request, { passive: true });
 
-    if (introScroller) {
-        introScroller.addEventListener(
-            "scroll",
-            request,
-            { passive: true }
-        );
-    }
+    /* The intro's own scroll code (srkr-intro.js) moves the campus flight;
+       running this on every intro scroll frame too only cost speed. */
 
     /* ---------- Pause / resume ---------- */
     document.addEventListener("visibilitychange", request);

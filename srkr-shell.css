@@ -137,17 +137,28 @@ html body :is(.srkr-destination-navigate, .srkr-checkpoint-primary, .srkr-manual
 .srkr-dash-stat strong.is-bump { animation: dash-bump .5s ease; }
 @keyframes dash-bump { 40% { transform: translateY(-2px); color: var(--accent); } }
 .srkr-dash-pulse {
+  position: relative;
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: var(--ok);
-  box-shadow: 0 0 0 0 var(--ok);
-  animation: dash-pulse 2s infinite;
+}
+/* The pulse is a ring that scales and fades (transform + opacity), so it
+   runs on the graphics chip. Animating box-shadow repainted the page. */
+.srkr-dash-pulse::after,
+.srkr-shell-nic i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: currentColor;
+  color: var(--ok);
+  animation: dash-pulse 2s ease-out infinite;
+  will-change: transform, opacity;
 }
 @keyframes dash-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .6); }
-  70% { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+  0% { transform: scale(1); opacity: .6; }
+  70%, 100% { transform: scale(2.8); opacity: 0; }
 }
 
 /* The dashboard shows these live; the old strip is no longer needed */
@@ -383,10 +394,10 @@ footer.srkr-site-footer .footer-content {
     width: 7px;
     height: 7px;
     border-radius: 50%;
+    position: relative;
     background: var(--danger);
-    box-shadow: 0 0 0 0 rgba(251, 113, 133, .6);
-    animation: dash-pulse 2s infinite;
   }
+  .srkr-shell-nic i::after { color: var(--danger); }
   .srkr-shell-cta {
     margin-left: 6px;
     padding: 9px 16px;
@@ -423,8 +434,8 @@ footer.srkr-site-footer .footer-content {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .srkr-dash-pulse,
-  .srkr-shell-nic i,
+  .srkr-dash-pulse::after,
+  .srkr-shell-nic i::after,
   .srkr-dash-stat strong.is-bump { animation: none; }
 }
 
