@@ -28,10 +28,16 @@
 
     var CARDS = [
         ".srkr-dash-hero", ".srkr-dash-stat", ".srkr-dash-actions button",
-        ".srkr-tool", ".ci-action", ".srkr-ask-suggestions button", ".srkr-ask-go button"
+        ".srkr-tool", ".ci-action", ".srkr-ask-suggestions button", ".srkr-ask-go button",
+        ".srkr-feature-card", ".srkr-tools-chip", ".user-stat",
+        ".footer-social-link", ".srkr-event-place", ".srkr-manual-button"
     ].join(",");
+    /* Whole sections that curve away in 3D as they scroll past the middle of
+       the screen. Never the card that holds the map: the map stays flat. */
+    var SECTIONS = [".college-header", ".srkr-dash", ".user-counter", ".footer-content", ".srkr-foot-col"].join(",");
     var REVEAL = [
-        ".srkr-dash-hero", ".srkr-dash-stat", ".srkr-tool", ".srkr-foot-col", ".user-counter"
+        ".srkr-dash-hero", ".srkr-dash-stat", ".srkr-tool", ".srkr-foot-col", ".user-counter",
+        ".srkr-feature-card", ".srkr-manual-section"
     ].join(",");
 
     function motionOn() {
@@ -88,6 +94,7 @@
         var near = lite ? [] : SHAPES.slice(8);
         world.innerHTML =
             '<div class="dw-layer dw-aurora" data-x="10" data-y="8" data-scroll="0.02"><i></i><i></i><i></i></div>' +
+            '<div class="dw-spot"></div>' +
             '<div class="dw-layer dw-floor" data-x="14" data-y="6" data-scroll="0"><div class="dw-grid"></div></div>' +
             '<div class="dw-layer dw-skyline" data-x="22" data-y="10" data-scroll="-0.04">' + skyline() + "</div>" +
             '<div class="dw-layer dw-float dw-mid" data-x="40" data-y="26" data-scroll="0.35" data-wrap="1">' +
@@ -107,10 +114,16 @@
             };
         });
         grid = world.querySelector(".dw-grid");
+        spot = world.querySelector(".dw-spot");
     }
 
     /* ---------- the motion loop: runs only while something moves ---------- */
     var grid = null;
+    var spot = null;
+    var sections = [];
+    /* Where the glow should be: the finger or mouse, else follows tilt. */
+    var aimAt = null;
+    var spotPos = { x: 0.5, y: 0.35 };
     var smooth = { x: 0, y: 0, s: window.scrollY || 0 };
     var raf = 0;
     var still = 0;
@@ -139,9 +152,35 @@
             l.el.style.transform = "translate3d(" + (l.x * smooth.x).toFixed(1) + "px," + y.toFixed(1) + "px,0)";
         });
         /* Flying over the floor: the grid slides one cell at a time. */
+        /* The glow drifts after the pointer (or the tilt on phones). */
+        var goalX = aimAt ? aimAt.x : 0.5 + input.x * 0.35;
+        var goalY = aimAt ? aimAt.y : 0.35 + input.y * 0.25;
+        var dsx = goalX - spotPos.x;
+        var dsy = goalY - spotPos.y;
+        spotPos.x += dsx * 0.1;
+        spotPos.y += dsy * 0.1;
+        if (spot) spot.style.transform = "translate3d(" + (spotPos.x * window.innerWidth).toFixed(0) + "px," +
+            (spotPos.y * vh).toFixed(0) + "px,0)";
+
+        /* Sections bend away from the middle of the screen, like pages on a drum. */
+        var mid = vh / 2;
+        sections.forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            if (r.bottom < -100 || r.top > vh + 100) return;
+            /* A section taller than the screen would tilt as one slab: keep it flat. */
+            if (r.height > vh * 0.9) { el.style.transform = ""; return; }
+            var d = Math.max(-1, Math.min(1, (r.top + r.height / 2 - mid) / vh));
+            var tilt = lite ? 0 : d * -7 + smooth.y * -1.5;
+            var turn = lite ? 0 : smooth.x * 1.6;
+            el.style.transform = "perspective(1400px) rotateX(" + tilt.toFixed(2) + "deg) rotateY(" + turn.toFixed(2) +
+                "deg) translate3d(0," + (d * 18).toFixed(1) + "px,0) scale(" + (1 - Math.abs(d) * 0.03).toFixed(3) + ")";
+        });
+
+        if (Math.abs(dsx) + Math.abs(dsy) > 0.002) still = 0;
         if (grid) grid.style.transform = "translate3d(0," + ((smooth.s * 0.5) % 60).toFixed(1) + "px,0)";
 
-        if (Math.abs(dx) + Math.abs(dy) < 0.002 && Math.abs(ds) < 0.5) still++;
+        if (Math.abs(dx) + Math.abs(dy) < 0.002 && Math.abs(ds) < 0.5 &&
+            Math.abs(dsx) + Math.abs(dsy) < 0.002) still++;
         else still = 0;
         if (still < 20) raf = requestAnimationFrame(frame);
     }
@@ -152,6 +191,7 @@
     }
 
     function rest() {
+        sections.forEach(function (el) { el.style.transform = ""; });
         root.style.setProperty("--px", "0");
         root.style.setProperty("--py", "0");
     }
@@ -188,7 +228,9 @@
     var hovered = null;
 
     document.addEventListener("pointermove", function (event) {
-        if (!active || event.pointerType !== "mouse") return;
+        if (!active) return;
+        aimAt = { x: event.clientX / window.innerWidth, y: event.clientY / window.innerHeight };
+        if (event.pointerType !== "mouse") return;
         var card = event.target.closest && event.target.closest(".srkr-depth-card");
         if (hovered && hovered !== card) release(hovered);
         hovered = card;
@@ -242,6 +284,10 @@
 
     function scan() {
         if (!active) return;
+        sections = Array.prototype.filter.call(document.querySelectorAll(SECTIONS), function (el) {
+            return !el.querySelector("#map");
+        });
+        sections.forEach(function (el) { el.classList.add("srkr-depth-section"); });
         document.querySelectorAll(CARDS).forEach(prepareCard);
         document.querySelectorAll(REVEAL).forEach(prepareReveal);
     }
@@ -269,6 +315,7 @@
             /* Show anything that was waiting to rise in. */
             document.querySelectorAll(".srkr-depth-reveal").forEach(function (el) { el.classList.add("is-revealed"); });
             layers.forEach(function (l) { l.el.style.transform = ""; });
+            sections.forEach(function (el) { el.style.transform = ""; });
         }
     }
 

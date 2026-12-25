@@ -95,6 +95,19 @@ html:not(.srkr-depth-on) #srkrDepthWorld { display: none; }
 .dw-skyline .dw-win { fill: url(#dwWin); opacity: 0.9; }
 .dw-skyline pattern rect { fill: var(--accent); opacity: 0.6; }
 
+/* a glow that follows the finger, mouse or tilt */
+.dw-spot {
+    position: absolute;
+    left: -35vmax;
+    top: -35vmax;
+    width: 70vmax;
+    height: 70vmax;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 26%, transparent), transparent);
+    will-change: transform;
+}
+html[data-theme="light"] .dw-spot { background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 14%, transparent), transparent); }
+
 /* near: floating shapes, doubled so scrolling wraps */
 .dw-float { bottom: auto; height: 200vh; }
 .dw-shape {
@@ -182,9 +195,15 @@ html.srkr-depth-on .srkr-depth-reveal {
 }
 html.srkr-depth-on .srkr-depth-reveal.is-revealed { opacity: 1; translate: 0 0; rotate: x 0deg; }
 
-/* ---------- 4. Sheets and the AI chat swing in from 3D ---------- */
+/* ---------- sections bending as they scroll (transform set by the script) ---------- */
+html.srkr-depth-on .srkr-depth-section { transform-origin: 50% 50%; will-change: transform; }
+
+/* ---------- 4. Sheets, panels, tabs and the AI chat swing in from 3D ---------- */
 html.srkr-depth-on .ci-sheet[open],
-html.srkr-depth-on .srkr-ask[open] {
+html.srkr-depth-on .srkr-ask[open],
+html.srkr-depth-on .srkr-feature-panel,
+html.srkr-depth-on .srkr-manual-panel,
+html.srkr-depth-on .srkr-tools-list {
     animation: srkrDepthIn 0.5s cubic-bezier(.2, .9, .25, 1.05);
     transform-origin: 50% 100%;
 }

@@ -19,6 +19,16 @@
 (function () {
     "use strict";
 
+    /* Switched off for now: no AI key is set up, so every question would only
+       get "isn't set up yet". With this false, the chat and every way into it
+       (Tools tile, home bar, search link) stay hidden. Set it to true once the
+       srkr-ask function has a GEMINI_API_KEY or ANTHROPIC_API_KEY secret.
+       (localStorage srkrAskPreview = "on" shows it anyway, for testing.) */
+    var ENABLED = false;
+    var preview = false;
+    try { preview = localStorage.getItem("srkrAskPreview") === "on"; } catch (e) { /* private mode */ }
+    if (!ENABLED && !preview) return;
+
     var ENDPOINT = (typeof SUPABASE_URL !== "undefined" ? SUPABASE_URL : "https://ztyxinsabvxhpmgnumqf.supabase.co") +
         "/functions/v1/srkr-ask";
     var KEY = typeof SUPABASE_ANON_KEY !== "undefined" ? SUPABASE_ANON_KEY : "";

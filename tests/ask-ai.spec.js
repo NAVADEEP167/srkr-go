@@ -23,6 +23,18 @@ async function fakeFunction(page, handler) {
     return requests;
 }
 
+test("the AI is switched off: no way into it is shown", async ({ context, page }) => {
+    await prepare(context);
+    await openHome(page);
+    expect(await page.evaluate(() => typeof window.SRKRAsk)).toBe("undefined");
+    await expect(page.locator(".srkr-ask-link, .srkr-dash-ask")).toHaveCount(0);
+});
+
+test.describe("with the AI previewed", () => {
+test.beforeEach(async ({ context }) => {
+    await context.addInitScript(() => localStorage.setItem("srkrAskPreview", "on"));
+});
+
 test("asks a question, streams the answer and offers navigation", async ({ context, page }) => {
     await prepare(context);
     const problems = watchProblems(page);
@@ -187,4 +199,5 @@ test("the place search offers the AI when nothing matches", async ({ context, pa
     await page.locator(".srkr-ask-link").click();
     await expect(page.locator(".srkr-ask-assistant")).toHaveCount(2);
     expect(requests[1].question).toBe("photocopy shop");
+});
 });
