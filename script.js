@@ -30363,9 +30363,13 @@ opacity: Math.random() * 0.42 + 0.28
 
     function render(now) {
 
-        /* The intro covers the starfield (srkr-depth.js sets this class):
-           don't draw what nobody can see. */
-        if (!isVisible || document.documentElement.classList.contains("srkr-under-intro")) {
+        /* The intro or the manual covers the starfield: don't draw what
+           nobody can see (the loop keeps ticking, so it resumes by itself). */
+        if (
+            !isVisible ||
+            document.getElementById("srkrWelcome") ||
+            document.body.classList.contains("srkr-manual-open")
+        ) {
 
             animationFrame =
                 requestAnimationFrame(

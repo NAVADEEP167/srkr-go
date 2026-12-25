@@ -183,7 +183,7 @@ body.srkr-manual-open{overflow:hidden}
 }
 /* ===== Manual upgrades ===== */
 .srkr-manual-progress{flex:0 0 auto;height:3px;background:var(--edge)}
-.srkr-manual-progress span{display:block;width:0;height:100%;background:var(--accent);transition:width .1s linear}
+.srkr-manual-progress span{display:block;width:100%;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left center;transition:transform .1s linear;will-change:transform}
 
 .srkr-manual-searchbar{flex:0 0 auto;padding:12px 26px 0}
 .srkr-manual-searchbar input{

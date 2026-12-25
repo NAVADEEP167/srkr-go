@@ -135,8 +135,9 @@
     function frame() {
         raf = 0;
         if (!active || document.hidden || navigating()) { rest(); return; }
-        /* The intro covers the page: nothing here needs to move until it closes. */
-        if (document.getElementById("srkrWelcome")) { rest(); return; }
+        /* The intro or the manual covers the page: nothing here needs to
+           move until it closes. */
+        if (covered()) { rest(); return; }
         watchSpeed();
 
         var input = window.srkrParallax || { x: 0, y: 0 };
@@ -205,6 +206,11 @@
         else still = 0;
         if (still < 20) raf = requestAnimationFrame(frame);
         else window.srkrWarp = 1;
+    }
+
+    function covered() {
+        return !!document.getElementById("srkrWelcome") ||
+            document.body.classList.contains("srkr-manual-open");
     }
 
     function wake() {
@@ -416,6 +422,7 @@
         window.addEventListener("deviceorientation", wake, { passive: true });
         window.addEventListener("resize", wake, { passive: true });
         document.addEventListener("visibilitychange", wake);
+        document.addEventListener("srkr:popup-closed", wake);
         if (reduceMotion.addEventListener) reduceMotion.addEventListener("change", update);
         /* The footer's "Motion: On/Off" switch (parallax.js) */
         document.addEventListener("click", function (event) {

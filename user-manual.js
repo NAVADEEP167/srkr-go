@@ -185,27 +185,59 @@ window.SRKRManual = {
 
             /* ---------- progress + current section ---------- */
 
+            /* Scrolling the manual must not measure the page on every
+               scroll event: section positions are measured once (again
+               after a search, a resize or reopening), all reads happen
+               before any write, and the work runs at most once a frame.
+               The bar grows with transform (no layout), and the nav is
+               only touched when the current section changes. */
+            let sectionTops = null;
+            let maxScroll = 0;
+            let currentId = undefined;
+            let scrollFrame = 0;
+
+            /* offsetTop ignores transforms, so a section still sliding in
+               is measured where it will land */
+            function topOf(el) {
+                let y = 0;
+                while (el) { y += el.offsetTop; el = el.offsetParent; }
+                return y;
+            }
+
+            function measure() {
+                const base = topOf(content);
+                sectionTops = sections.map(function (section) {
+                    return section.classList.contains("is-filtered")
+                        ? Infinity
+                        : topOf(section) - base;
+                });
+                maxScroll = content.scrollHeight - content.clientHeight;
+            }
+
+            function remeasure() {
+                sectionTops = null;
+            }
+
             function updateProgress() {
+                if (!sectionTops) measure();
                 if (!progress) return;
-                const max = content.scrollHeight - content.clientHeight;
-                progress.style.width =
-                    (max > 0
-                        ? Math.min(100, (content.scrollTop / max) * 100)
-                        : 0) + "%";
+                const k = maxScroll > 0
+                    ? Math.min(1, Math.max(0, content.scrollTop / maxScroll))
+                    : 0;
+                progress.style.transform = "scaleX(" + k.toFixed(4) + ")";
             }
 
             function updateCurrent() {
-                const line = content.getBoundingClientRect().top + 60;
+                if (!sectionTops) measure();
+                const line = content.scrollTop + 60;
                 let current = null;
 
-                sections.forEach(function (section) {
-                    if (
-                        !section.classList.contains("is-filtered") &&
-                        section.getBoundingClientRect().top <= line
-                    ) {
-                        current = section.id;
-                    }
+                sections.forEach(function (section, i) {
+                    if (sectionTops[i] <= line) current = section.id;
                 });
+
+                if (current === currentId) return;
+                currentId = current;
 
                 navLinks.forEach(function (link) {
                     link.classList.toggle(
@@ -216,9 +248,15 @@ window.SRKRManual = {
             }
 
             content.addEventListener("scroll", function () {
-                updateProgress();
-                updateCurrent();
+                if (scrollFrame) return;
+                scrollFrame = requestAnimationFrame(function () {
+                    scrollFrame = 0;
+                    updateProgress();
+                    updateCurrent();
+                });
             }, { passive: true });
+
+            window.addEventListener("resize", remeasure, { passive: true });
 
             /* ---------- search ---------- */
 
@@ -276,6 +314,8 @@ window.SRKRManual = {
                 });
 
                 empty.classList.toggle("is-filtered", anyVisible || !query);
+                remeasure();
+                updateProgress();
                 updateCurrent();
             }
 
@@ -390,8 +430,6 @@ window.SRKRManual = {
 
                 if (search) search.value = "";
                 runSearch();
-                updateProgress();
-                updateCurrent();
             });
 
         })();
@@ -472,10 +510,18 @@ window.SRKRManual = {
             }
 
             /* Scroll parallax: progress through the manual (0 → 1). */
+            /* the scroll height is read once per open / resize, not on
+               every scroll event */
+            let maxP = -1;
+            window.addEventListener("resize", function () { maxP = -1; }, { passive: true });
+            document.addEventListener("srkr:popup-opened", function () { maxP = -1; });
+            const searchBox = document.getElementById("srkrManualSearch");
+            if (searchBox) searchBox.addEventListener("input", function () { maxP = -1; });
+
             function readScroll() {
 
-                const max =
-                    content.scrollHeight - content.clientHeight;
+                if (maxP < 0) maxP = content.scrollHeight - content.clientHeight;
+                const max = maxP;
 
                 target.p =
                     max > 0
