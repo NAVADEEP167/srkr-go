@@ -52,6 +52,7 @@ SRKR Go is a student-built campus navigation web app (PWA). Students, visitors a
 - 🧭 **Navigation first**: after the intro, search and the campus map are the first thing on screen at every size. Live events are one slim row (with "+N more"), and the greeting dashboard sits below the map. New visitors get a choice, never a gate: a one-minute guide or straight into the app.
 - 🎬 **Intro: campus flight**: a scroll-driven intro where a camera flies over SRKR's real campus plan (drawn from the app's own building and road data). A route draws itself from the main gate to the hostels, standing pins and a big stop number move at different depths, and each stop shows one feature (navigation, search, campus info, events and more). Tap **Watch the trailer** to let it play by itself, or press **Esc** to skip.
 - 🖥️ **App shell**: on laptops the tab bar becomes a top navigation bar (Home, Tools, Alerts, Manual, Events, NIC 2026, Find a place). The home screen opens with a live dashboard: a greeting, quick actions, and live stats (active users, students, places mapped, events this fortnight, campus weather). The footer is a full site footer with links, an install button and the developer credits.
+- 🌌 **Depth everywhere**: the page sits in a 3D world: slow aurora glows, a perspective grid floor you fly over as you scroll, a campus skyline on the horizon and floating map shapes, each at its own speed with scrolling, the mouse and phone tilt. Cards and tool tiles tilt toward your finger or mouse and catch a light sheen, sections rise into view in 3D, sheets and the AI chat swing in, and the map frame casts a moving shadow (the map itself never moves). Slow phones get a lighter version; "reduce motion" and the footer's **Motion: Off** switch turn it all off. (`srkr-depth.js/.css`)
 - 📱 **Responsive**: a single column on phones, a taller map on tablets, and the search and map side by side on laptops and big screens.
 - 🌐 **తెలుగు**: switch the whole app to Telugu from the top of the Tools tab: tab bar, Tools, the home card, Campus info sheets and every panel (feature panels, feedback, faculty finder, quick facilities, user manual).
 - 📴 **Installable and works offline**: a service worker caches the app, and map tiles you have already seen are saved, so the campus map still shows with weak or no network.
@@ -76,6 +77,7 @@ srkr-go/
 ├── data/menus.js             # Cafeteria and Porsch food menus (data only)
 ├── script.js                 # Map, search, routing, navigation, faculty directory
 ├── srkr-features.js/.css     # Campus feature panels (near me, explore, favorites…)
+├── srkr-depth.js/.css        # 3D background world, card tilt, rise-in and map frame depth
 ├── srkr-tabbar.js            # Bottom tab bar and the Tools tab
 ├── srkr-faculty-search.js    # Faculty results in the main search
 ├── srkr-campus-info.js/.css  # Campus info sheets (help, hostels, library…)

@@ -1,0 +1,218 @@
+/* =========================================================
+   SRKR GO — DEPTH (srkr-depth.js)
+   Everything here applies only while html.srkr-depth-on is set,
+   so "reduce motion" and the Motion switch give the flat page.
+   --px / --py: smoothed tilt, -1..1, set on <html> by the script.
+========================================================= */
+
+/* Glassier panels while depth is on, so the world shows through their blur.
+   Slow phones keep the solid panels (blurring the moving world costs more). */
+html.srkr-depth-on:not(.srkr-depth-lite) {
+    --glass: rgba(16, 26, 46, .7);
+    --glass-panel: rgba(16, 26, 46, .76);
+}
+html.srkr-depth-on:not(.srkr-depth-lite)[data-theme="light"] {
+    --glass: rgba(255, 255, 255, .74);
+    --glass-panel: rgba(255, 255, 255, .8);
+}
+
+/* ---------- 1. Background world ---------- */
+#srkrDepthWorld {
+    position: fixed;
+    inset: 0;
+    z-index: 0; /* above the page background, under the starfield (1) and content (2) */
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+}
+html:not(.srkr-depth-on) #srkrDepthWorld { display: none; }
+
+.dw-layer { position: absolute; inset: 0; will-change: transform; }
+
+/* far: three slow aurora glows */
+.dw-aurora { inset: -15%; }
+.dw-aurora i {
+    position: absolute;
+    width: 55vmax;
+    height: 55vmax;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.34;
+    animation: dwAurora 26s ease-in-out infinite alternate;
+}
+.dw-aurora i:nth-child(1) { left: -10%; top: -15%; background: radial-gradient(closest-side, var(--accent), transparent); }
+.dw-aurora i:nth-child(2) { right: -15%; top: 20%; background: radial-gradient(closest-side, #5b7cff, transparent); animation-duration: 32s; animation-delay: -8s; }
+.dw-aurora i:nth-child(3) { left: 25%; bottom: -30%; background: radial-gradient(closest-side, #c2417a, transparent); animation-duration: 38s; animation-delay: -16s; opacity: 0.14; }
+@keyframes dwAurora {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(6vw, 4vh, 0) scale(1.18); }
+}
+
+/* the floor: a perspective grid you fly over as you scroll */
+.dw-floor {
+    top: auto;
+    height: 46vh;
+    perspective: 420px;
+    perspective-origin: 50% 0%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
+    mask-image: linear-gradient(to bottom, transparent, #000 45%);
+}
+.dw-grid {
+    position: absolute;
+    left: -60%;
+    right: -60%;
+    top: -60px;
+    bottom: -60px;
+    transform-origin: 50% 0%;
+    background:
+        linear-gradient(color-mix(in srgb, var(--accent) 38%, transparent) 1px, transparent 1px) 0 0 / 60px 60px,
+        linear-gradient(90deg, color-mix(in srgb, var(--accent) 30%, transparent) 1px, transparent 1px) 0 0 / 60px 60px;
+    opacity: 0.5;
+}
+/* tipped back into the distance; the script slides it along the floor */
+.dw-floor .dw-grid { rotate: x 62deg; }
+/* the horizon glow where the floor meets the sky */
+.dw-floor::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    box-shadow: 0 0 30px 6px color-mix(in srgb, var(--accent) 45%, transparent);
+    opacity: 0.5;
+}
+
+/* middle: a campus skyline standing on the horizon */
+.dw-skyline {
+    top: auto;
+    bottom: calc(46vh - 2px);
+    height: 22vh;
+    color: var(--accent);
+}
+.dw-skyline svg { width: 100%; height: 100%; display: block; fill: currentColor; opacity: 0.16; }
+.dw-skyline .dw-win { fill: url(#dwWin); opacity: 0.9; }
+.dw-skyline pattern rect { fill: var(--accent); opacity: 0.6; }
+
+/* near: floating shapes, doubled so scrolling wraps */
+.dw-float { bottom: auto; height: 200vh; }
+.dw-shape {
+    position: absolute;
+    width: var(--s);
+    height: var(--s);
+    color: var(--accent);
+    opacity: 0.5;
+    animation: dwBob var(--d) ease-in-out infinite alternate;
+}
+.dw-near .dw-shape { opacity: 0.22; filter: blur(1.5px); width: calc(var(--s) * 2.2); height: calc(var(--s) * 2.2); }
+.dw-ring { border: 2px solid currentColor; border-radius: 50%; box-shadow: 0 0 18px -2px currentColor; }
+.dw-diamond { border: 2px solid currentColor; border-radius: 4px; rotate: 45deg; }
+.dw-pin {
+    border-radius: 50% 50% 50% 0;
+    background: linear-gradient(135deg, currentColor, transparent 80%);
+    rotate: -45deg;
+}
+.dw-pin::after {
+    content: "";
+    position: absolute;
+    inset: 32%;
+    border-radius: 50%;
+    background: var(--bg);
+}
+.dw-plus { background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat; }
+@keyframes dwBob {
+    from { transform: translate3d(0, -10px, 0); }
+    to { transform: translate3d(0, 12px, 0); }
+}
+
+html[data-theme="light"] .dw-aurora i { opacity: 0.14; }
+html[data-theme="light"] .dw-grid { opacity: 0.22; }
+html[data-theme="light"] .dw-shape { opacity: 0.22; }
+
+/* slow phones: no blur, fewer moving parts */
+.srkr-depth-lite .dw-aurora i { filter: none; opacity: 0.12; animation: none; }
+.srkr-depth-lite .dw-shape { animation: none; }
+
+/* ---------- 2. Cards that tilt, lift and catch the light ---------- */
+html.srkr-depth-on .srkr-depth-card.srkr-depth-card {
+    --cx: 0;
+    --cy: 0;
+    --lift: 0px;
+    position: relative;
+    overflow: hidden;
+    transform:
+        perspective(900px)
+        rotateX(calc(var(--cy) * -9deg + var(--py, 0) * -2.5deg))
+        rotateY(calc(var(--cx) * 11deg + var(--px, 0) * 3.5deg))
+        translateZ(var(--lift));
+    transition: transform 0.35s cubic-bezier(.2, .8, .2, 1), box-shadow 0.35s ease;
+    will-change: transform;
+}
+html.srkr-depth-on .srkr-depth-card.is-aimed { --lift: 14px; transition-duration: 0.12s, 0.35s; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55); }
+html.srkr-depth-on .srkr-depth-card.is-pressed { --lift: -6px; transition-duration: 0.08s; }
+html.srkr-depth-lite .srkr-depth-card.srkr-depth-card {
+    transform: perspective(900px) rotateX(calc(var(--cy) * -9deg)) rotateY(calc(var(--cx) * 11deg)) translateZ(var(--lift));
+}
+
+.srkr-depth-sheen { display: none; }
+html.srkr-depth-on .srkr-depth-sheen {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.16), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    mix-blend-mode: soft-light;
+}
+html.srkr-depth-on .is-aimed > .srkr-depth-sheen,
+html.srkr-depth-on .is-pressed > .srkr-depth-sheen { opacity: 1; }
+html[data-theme="light"].srkr-depth-on .srkr-depth-sheen { background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.7), transparent 60%); mix-blend-mode: normal; }
+
+/* ---------- 3. Rising into view ---------- */
+html.srkr-depth-on .srkr-depth-reveal {
+    opacity: 0;
+    translate: 0 46px;
+    rotate: x 16deg;
+    transform-origin: 50% 100%;
+    transition: opacity 0.6s ease var(--reveal-delay, 0ms), translate 0.7s cubic-bezier(.2, .8, .2, 1) var(--reveal-delay, 0ms), rotate 0.7s cubic-bezier(.2, .8, .2, 1) var(--reveal-delay, 0ms);
+}
+html.srkr-depth-on .srkr-depth-reveal.is-revealed { opacity: 1; translate: 0 0; rotate: x 0deg; }
+
+/* ---------- 4. Sheets and the AI chat swing in from 3D ---------- */
+html.srkr-depth-on .ci-sheet[open],
+html.srkr-depth-on .srkr-ask[open] {
+    animation: srkrDepthIn 0.5s cubic-bezier(.2, .9, .25, 1.05);
+    transform-origin: 50% 100%;
+}
+@keyframes srkrDepthIn {
+    from { opacity: 0; transform: perspective(1000px) translateY(60px) rotateX(18deg) scale(0.92); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ---------- 5. The map frame: moving shadow and depth rim (the map never moves) ---------- */
+html.srkr-depth-on .map-container {
+    box-shadow:
+        calc(var(--px, 0) * -18px) calc(var(--py, 0) * -14px + 22px) 46px -18px rgba(0, 0, 0, 0.55),
+        0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent),
+        0 0 32px -10px color-mix(in srgb, var(--accent) 55%, transparent);
+    transition: box-shadow 0.2s linear;
+}
+html.srkr-depth-on .map-container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1000;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+        inset calc(var(--px, 0) * 10px) calc(var(--py, 0) * 10px) 26px -8px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #srkrDepthWorld { display: none; }
+}

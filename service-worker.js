@@ -1,6 +1,6 @@
 "use strict";
 
-const VERSION = "33";
+const VERSION = "34";
 const CACHE_NAME = `srkr-go-pwa-v${VERSION}`;
 
 // Map tiles the visitor has already seen, so the campus map still shows
@@ -24,6 +24,8 @@ const PAGE_FILES = [
     "./script.js",
     "./srkr-features.js",
     "./parallax.js",
+    "./srkr-depth.js",
+    "./srkr-depth.css",
     "./user-manual.js",
     "./srkr-app-navigation.js",
     "./srkr-tabbar.js",
