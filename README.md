@@ -20,6 +20,7 @@ SRKR Go is a student-built campus navigation web app (PWA). Students, visitors a
 - 📱 **QR starting points**: start from a fixed spot with `?start=<location-id>`, or open straight into a route with `?go=<location-id>`.
 
 ### Tools tab
+- ✦ **Ask SRKR AI**: a chat where students ask anything about the college: rooms, faculty, food prices, buses, hostels, clubs, exams, admissions. It answers from SRKR Go's own campus data and, when that isn't enough, searches the official site srkrec.ac.in and links the pages it used. Answers stream in, follow-up questions work, and any campus place it names gets a **Navigate** button. It answers in Telugu too. Open it from the Tools tab, the home dashboard, the "Can't find it?" link under the place search, or a search that finds no place. 10 questions per phone per day.
 - 🧰 **Every tool in one place**: search box, group chips (Find, Campus info, My stuff, Help), a "Recently used" row and a one-tap **Need help now?** strip.
 - 🏫 **Campus info**, from the official college website:
   - Help & emergency numbers (anti-ragging, women helpline, grievances).
@@ -78,6 +79,7 @@ srkr-go/
 ├── srkr-tabbar.js            # Bottom tab bar and the Tools tab
 ├── srkr-faculty-search.js    # Faculty results in the main search
 ├── srkr-campus-info.js/.css  # Campus info sheets (help, hostels, library…)
+├── srkr-ask.js/.css          # Ask SRKR AI chat (talks to the srkr-ask function)
 ├── srkr-events.js            # Event banners, ?event= mode, ?go= links
 ├── srkr-extras.js/.css       # Share a place, walking time, ?tool= links
 ├── srkr-intro.js/.css        # Welcome intro (campus flight camera, scenes, autoplay)
@@ -91,7 +93,8 @@ srkr-go/
 ├── events/                   # Events pages, event data, college events sync, add to calendar
 ├── nic/                      # NIC 2026 guide (page, data, indoor photo routes)
 ├── assets/                   # Images, icons, emblem
-├── supabase/                 # Supabase edge function and database migrations
+├── supabase/                 # Supabase edge functions (go-fan, srkr-ask) and database migrations
+├── scripts/                  # build-ai-knowledge.js: app data -> the AI's campus knowledge
 ├── tests/                    # Automated browser tests (npm test)
 ├── docs/                     # Guides, such as splitting script.js
 ├── LICENSE                   # MIT License
@@ -188,6 +191,19 @@ Alerts, feedback, counters and GO FAN use a Supabase project. This repository do
 
 The `go-fan` Edge Function's code is in `supabase/functions/go-fan/`, and later database changes are in `supabase/migrations/`.
 
+### Ask SRKR AI (`srkr-ask`)
+
+The chat calls the `srkr-ask` Edge Function (`supabase/functions/srkr-ask/`), which asks Claude (model `claude-haiku-5-5`) through the official Anthropic SDK:
+
+- **What it knows:** `knowledge.ts`, about 100 KB of text built from the app's own data (places and what is near each, blocks and rooms, the faculty directory, menus and prices, the campus info cards, events). It is sent as a cached system prompt, so later questions cost much less. For anything else it may search and open pages on **srkrec.ac.in only** (at most 2 searches and 2 pages a question). It is told to say when it doesn't know instead of guessing.
+- **When the app's data changes**, rebuild the knowledge and redeploy the function:
+  ```bash
+  node scripts/build-ai-knowledge.js
+  ```
+- **Setup:** deploy the function with "Verify JWT" off (see `supabase/config.toml`), and add the secret `ANTHROPIC_API_KEY` (from https://platform.claude.com) under Edge Functions → Secrets in the Supabase dashboard. Never put that key in the frontend or in git.
+- **Limits:** 10 questions per phone a day, 300 per network (the campus Wi-Fi) and 500 for everyone together, using the same `srkr_rate_limit_for_client` counter as GO FAN. A blocked question never reaches Claude, so it costs nothing.
+- **Privacy:** the question, the last few chat messages and the device key go to the function; the question and chat go to Anthropic to be answered. Nothing is stored by SRKR Go apart from the daily counters. The chat stays in the browser tab only (sessionStorage).
+
 ### Lockouts and limits on campus Wi-Fi
 
 Everyone on the campus Wi-Fi shares one public IP address, so limits keyed by IP would let one person lock out everyone. Instead, each browser makes a random **device key** once (`window.srkrDeviceId()` in `srkr-error-report.js`, kept in localStorage) and sends it with limited calls. The database stores only a hash of it.
@@ -208,6 +224,7 @@ Any key in the frontend must be a **public/publishable key**, never a service-ro
 | `verify_srkr_host`, `srkr_host_*` | Host replies, deletes, alerts | Button locked while checking, so a double tap is one try |
 | `campus_alerts` (read) | Campus alerts panel | On open; repeated refresh taps share one request |
 | `go-fan` Edge Function | Photo gallery, uploads, host queue | A destination's photos are fetched once and kept 2 min; only the newest gallery answer is shown |
+| `srkr-ask` Edge Function | Ask SRKR AI | Only when a question is sent; one at a time (Send is locked while answering); 10 per phone a day |
 | `log_client_error` | Crash reports | At most 5 per visit, each crash once |
 | Open-Meteo | Rain on the map | Every 15 min, kept 10 min when you come back to the tab |
 | SRKR college events feed | College events | Kept 30 min in the browser |

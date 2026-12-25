@@ -6,3 +6,10 @@ enabled = true
 # (the same as the deployed function).
 verify_jwt = false
 entrypoint = "./functions/go-fan/index.ts"
+
+[functions.srkr-ask]
+enabled = true
+# Open to the app without sign-in; srkr-ask limits questions per phone,
+# per network and per day itself. Needs the ANTHROPIC_API_KEY secret.
+verify_jwt = false
+entrypoint = "./functions/srkr-ask/index.ts"

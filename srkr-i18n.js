@@ -195,6 +195,24 @@
     };
 
     var TE_PANELS = {
+        /* Ask SRKR AI (srkr-ask.js); the answers themselves come in the student's language */
+        "Ask SRKR AI": "SRKR AIని అడగండి", "Any question about the college": "కాలేజీ గురించి ఏ ప్రశ్న అయినా",
+        "Answers from SRKR Go's campus data and srkrec.ac.in": "SRKR Go క్యాంపస్ సమాచారం, srkrec.ac.in నుంచి సమాధానాలు",
+        "New chat": "కొత్త చాట్", "Can't find it?": "దొరకలేదా?", "Sources": "ఆధారాలు", "Navigate to": "ఇక్కడికి వెళ్ళండి:", "Thinking…": "ఆలోచిస్తోంది…",
+        "Hi! Ask me anything about SRKR.": "హాయ్! SRKR గురించి ఏదైనా అడగండి.",
+        "Rooms, faculty, food, buses, hostels, clubs, exams, admissions…": "గదులు, అధ్యాపకులు, ఫుడ్, బస్సులు, హాస్టళ్లు, క్లబ్బులు, పరీక్షలు, అడ్మిషన్లు…",
+        "Where is the CSE HOD's room?": "CSE HOD గది ఎక్కడ?",
+        "What can I eat in the canteen under ₹50?": "క్యాంటీన్‌లో ₹50 లోపు ఏమి తినొచ్చు?",
+        "How do I get a bus pass?": "బస్ పాస్ ఎలా తీసుకోవాలి?",
+        "Which clubs can I join?": "నేను ఏ క్లబ్బుల్లో చేరొచ్చు?",
+        "Where is the nearest washroom to the Library?": "లైబ్రరీకి దగ్గర్లో వాష్‌రూమ్ ఎక్కడ?",
+        "What is the anti-ragging helpline number?": "యాంటీ-ర్యాగింగ్ హెల్ప్‌లైన్ నంబర్ ఏమిటి?",
+        "AI can make mistakes. Check fees, dates and rules with the college office. 10 questions a day.":
+            "AI తప్పులు చేయొచ్చు. ఫీజులు, తేదీలు, నియమాలు కాలేజీ ఆఫీసులో సరిచూసుకోండి. రోజుకు 10 ప్రశ్నలు.",
+        "You're offline. Connect to the internet to ask SRKR AI.": "మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. SRKR AIని అడగడానికి ఇంటర్నెట్ కనెక్ట్ చేయండి.",
+        "Couldn't reach SRKR AI. Check your internet and try again.": "SRKR AIని చేరలేకపోయాం. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.",
+        "SRKR AI couldn't answer right now. Please try again.": "SRKR AI ఇప్పుడు సమాధానం ఇవ్వలేకపోయింది. మళ్ళీ ప్రయత్నించండి.",
+        "The answer was cut off. Please ask again.": "సమాధానం మధ్యలో ఆగిపోయింది. మళ్ళీ అడగండి.",
         /* panel titles and subtitles */
         "Campus Alerts": "క్యాంపస్ అలర్ట్స్", "📢 Campus Alerts": "📢 క్యాంపస్ అలర్ట్స్", "🚧 Campus Alerts": "🚧 క్యాంపస్ అలర్ట్స్",
         "Official updates and important campus announcements.": "అధికారిక అప్‌డేట్లు, ముఖ్యమైన క్యాంపస్ ప్రకటనలు.",
@@ -465,6 +483,7 @@
     ];
 
     var ATTR_TE = {
+        "Ask anything about SRKR…": "SRKR గురించి ఏదైనా అడగండి…", "Your question": "మీ ప్రశ్న", "Send": "పంపండి",
         "Search: library, bus, washroom…": "వెతకండి: లైబ్రరీ, బస్, వాష్‌రూమ్…",
         "Search buildings, classes, facilities...": "భవనాలు, తరగతులు, సౌకర్యాలు వెతకండి...",
         "Search buildings, classes, faculty, facilities...": "భవనాలు, తరగతులు, అధ్యాపకులు, సౌకర్యాలు వెతకండి...",
@@ -486,8 +505,8 @@
 
     /* Only these parts of the page are translated */
     var ROOTS = [
-        ".srkr-tabbar", "#srkrToolsView", ".ci-sheet",
-        ".navigator-card > h2", "#destinationSearch", "#destination > option[value='']",
+        ".srkr-tabbar", "#srkrToolsView", ".ci-sheet", ".srkr-ask",
+        ".navigator-card > h2", "#destinationSearch", ".srkr-ask-link", "#destination > option[value='']",
         ".action-buttons", "#locationInfo .info-section-title",
         "#locationInfo .srkr-destination-navigation", "#locationInfo .srkr-share-place",
         "#locationInfo .srkr-smart-recommendations-title", "#locationInfo .srkr-smart-recommendation-distance",

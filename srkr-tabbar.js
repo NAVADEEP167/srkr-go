@@ -31,6 +31,7 @@
      * group: find · info · mine · help
      */
     var TOOLS = [
+        { id: "ask-ai", icon: "✦", label: "Ask SRKR AI", desc: "Any question about the college", group: "find", keys: "ai chat assistant question ask help doubt claude bot" },
         { id: "faculty", icon: "👨‍🏫", label: "Find Faculty", desc: "Search a teacher, walk to their room", group: "find", keys: "teacher professor staff hod warden" },
         { id: "find-classroom", icon: "🔎", label: "Find Classroom", desc: "Rooms, labs and floors", group: "find", feature: true, keys: "room lab class floor" },
         { id: "quick", icon: "⚡", label: "Quick Facilities", desc: "Nearest washroom, water, tea", group: "find", keys: "washroom toilet water tea coffee restroom" },
@@ -242,6 +243,7 @@
 
     function toolAvailable(tool) {
         if (tool.info) return !!window.SRKRCampusInfo;
+        if (tool.id === "ask-ai") return !!window.SRKRAsk;
         if (tool.id === "events") return !!window.SRKR_EVENTS && !window.SRKR_NIC_MODE && !window.SRKR_EVENT_MODE;
         if (tool.feature) return !!(window.SRKRFeatures && typeof window.SRKRFeatures.open === "function");
         return true;
@@ -293,6 +295,7 @@
                 case "developer": clickIfExists("#developerProfileButton"); break;
                 case "manual": openManual(); break;
                 case "events": window.location.href = "events/"; break;
+                case "ask-ai": window.SRKRAsk.open(); break;
             }
         }
         window.setTimeout(renderTools, 300);

@@ -122,6 +122,12 @@
                     '<button type="button" data-dash="faculty"><span aria-hidden="true">👨‍🏫</span>Find faculty</button>' +
                     '<button type="button" data-dash="quick"><span aria-hidden="true">⚡</span>Facilities</button>' +
                     '<button type="button" data-dash="info:help"><span aria-hidden="true">🆘</span>Help</button>' +
+                    (window.SRKRAsk
+                        ? '<button type="button" class="srkr-dash-ask" data-dash="ask-ai">' +
+                            '<span class="srkr-dash-ask-icon" aria-hidden="true">✦</span>' +
+                            '<span class="srkr-dash-ask-text"><b>Ask SRKR AI</b><small>Any question about the college</small></span>' +
+                            '<span class="srkr-dash-ask-go" aria-hidden="true">→</span></button>'
+                        : "") +
                 "</div>" +
             "</div>" +
             '<div class="srkr-dash-stats">' +
