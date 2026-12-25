@@ -14,3 +14,6 @@ index.html.*
 test-results/
 playwright-report/
 backups/
+
+# Made by deno check / deno run while testing Edge Functions
+deno.lock
