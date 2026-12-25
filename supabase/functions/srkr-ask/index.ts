@@ -132,7 +132,14 @@ Deno.serve(async (req: Request) => {
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
   const SUPABASE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY");
   if (!SUPABASE_URL || !SUPABASE_KEY || !Deno.env.get("ANTHROPIC_API_KEY")) {
-    console.error("srkr-ask: missing ANTHROPIC_API_KEY or Supabase server variables.");
+    // Names only, never values.
+    const missing = [
+      !SUPABASE_URL && "SUPABASE_URL",
+      !SUPABASE_KEY && "SUPABASE_SERVICE_ROLE_KEY",
+      !Deno.env.get("ANTHROPIC_API_KEY") && "ANTHROPIC_API_KEY",
+    ].filter(Boolean);
+    const similar = Object.keys(Deno.env.toObject()).filter((k) => /anthropic|claude|api_?key/i.test(k));
+    console.error(`srkr-ask: missing ${missing.join(", ")}. Similar secret names: ${similar.join(", ") || "none"}`);
     return reply({ ok: false, message: "The assistant isn't set up yet. Please try again later." }, 503);
   }
 
