@@ -207,8 +207,8 @@
         "Which clubs can I join?": "నేను ఏ క్లబ్బుల్లో చేరొచ్చు?",
         "Where is the nearest washroom to the Library?": "లైబ్రరీకి దగ్గర్లో వాష్‌రూమ్ ఎక్కడ?",
         "What is the anti-ragging helpline number?": "యాంటీ-ర్యాగింగ్ హెల్ప్‌లైన్ నంబర్ ఏమిటి?",
-        "AI can make mistakes. Check fees, dates and rules with the college office. 10 questions a day.":
-            "AI తప్పులు చేయొచ్చు. ఫీజులు, తేదీలు, నియమాలు కాలేజీ ఆఫీసులో సరిచూసుకోండి. రోజుకు 10 ప్రశ్నలు.",
+        "AI can make mistakes. Check fees, dates and rules with the college office. Don't type personal details. 10 questions a day.":
+            "AI తప్పులు చేయొచ్చు. ఫీజులు, తేదీలు, నియమాలు కాలేజీ ఆఫీసులో సరిచూసుకోండి. వ్యక్తిగత వివరాలు టైప్ చేయకండి. రోజుకు 10 ప్రశ్నలు.",
         "You're offline. Connect to the internet to ask SRKR AI.": "మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. SRKR AIని అడగడానికి ఇంటర్నెట్ కనెక్ట్ చేయండి.",
         "Couldn't reach SRKR AI. Check your internet and try again.": "SRKR AIని చేరలేకపోయాం. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.",
         "SRKR AI couldn't answer right now. Please try again.": "SRKR AI ఇప్పుడు సమాధానం ఇవ్వలేకపోయింది. మళ్ళీ ప్రయత్నించండి.",

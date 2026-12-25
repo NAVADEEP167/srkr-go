@@ -1,14 +1,15 @@
 // "Ask SRKR AI": the campus assistant in SRKR Go.
 //
-// A student asks anything about the college. Claude answers from the app's
+// A student asks anything about the college. The AI answers from the app's
 // own campus data (data/ai-knowledge.md, built by scripts/build-ai-knowledge.js
 // and read from the main branch on GitHub, so a data update needs no redeploy) and,
-// when that isn't enough, searches the official site srkrec.ac.in. The answer
+// when that isn't enough, looks at the official site srkrec.ac.in. The answer
 // streams back to the app as server-sent events.
 //
 // Deployed to Supabase as the "srkr-ask" Edge Function with "Verify JWT" off.
-// Needs one secret, set in the Supabase dashboard (Edge Functions -> Secrets):
-//   ANTHROPIC_API_KEY  - from https://platform.claude.com (API keys)
+// Needs ONE of these secrets (Supabase dashboard -> Edge Functions -> Secrets):
+//   GEMINI_API_KEY     - free, from https://aistudio.google.com (Get API key)
+//   ANTHROPIC_API_KEY  - paid, from https://platform.claude.com (used if both are set)
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 
 // The versions are pinned here, not in a deno.json, so the function deploys
@@ -18,10 +19,15 @@ import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
 // deno-lint-ignore no-import-prefix
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const MODEL = "claude-haiku-5-5";
+const CLAUDE_MODEL = "claude-haiku-5-5";
 
-// Cost limits. Each question costs well under a rupee; a question that
-// searches the college website costs about a rupee more.
+// Gemini: the newest "flash" model is picked from Google's model list when the
+// function starts, so a renamed model doesn't break it. Set the GEMINI_MODEL
+// secret (e.g. a model id from that list) to choose one yourself.
+const GEMINI_API = Deno.env.get("GEMINI_BASE_URL") ?? "https://generativelanguage.googleapis.com";
+
+// Limits. On Gemini's free tier Google also limits requests per minute and per
+// day; on Claude these keep the bill small.
 const QUESTIONS_PER_PHONE_PER_DAY = 10;
 const QUESTIONS_PER_NETWORK_PER_DAY = 300; // the whole campus Wi-Fi shares one address
 const QUESTIONS_PER_DAY_FOR_EVERYONE = 500; // hard cap on the daily bill
@@ -125,20 +131,237 @@ function todayInIndia(): string {
   });
 }
 
+type Send = (event: Record<string, unknown>) => void;
+type Source = { url: string; title: string };
+
+/** The AI service is overloaded or its free limit is used up for now. */
+class BusyError extends Error {}
+
+const REFUSED = "\n\nSorry, I can't help with that one. Ask me anything about SRKR and campus life.";
+
+/* ---------------- Claude (paid) ---------------- */
+async function askClaude(KNOWLEDGE: string, messages: Anthropic.MessageParam[], send: Send): Promise<Source[]> {
+  const client = new Anthropic();
+  const sources = new Map<string, string>();
+  let container: string | undefined;
+  try {
+    for (let turn = 0; turn <= MAX_RESUMES; turn++) {
+      const response = client.messages.stream({
+        model: CLAUDE_MODEL,
+        max_tokens: 4000,
+        output_config: { effort: "medium" },
+        // The instructions and campus data never change between questions,
+        // so they are cached: later questions read them at a tenth of the price.
+        system: [
+          { type: "text", text: INSTRUCTIONS },
+          { type: "text", text: KNOWLEDGE, cache_control: { type: "ephemeral", ttl: "1h" } },
+        ],
+        tools: [
+          {
+            type: "web_search_20260318", name: "web_search", max_uses: 2, allowed_domains: [SITE],
+            user_location: { type: "approximate", city: "Bhimavaram", region: "Andhra Pradesh", country: "IN", timezone: "Asia/Kolkata" },
+          },
+          { type: "web_fetch_20260318", name: "web_fetch", max_uses: 2, allowed_domains: [SITE], max_content_tokens: 8000 },
+        ],
+        ...(container ? { container } : {}),
+        messages,
+      });
+
+      for await (const event of response) {
+        if (event.type === "content_block_start" && event.content_block.type === "server_tool_use") {
+          send({
+            type: "status",
+            text: event.content_block.name === "web_fetch" ? `Reading a page on ${SITE}…` : `Searching ${SITE}…`,
+          });
+        } else if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+          send({ type: "text", text: event.delta.text });
+        }
+      }
+
+      const message = await response.finalMessage();
+      if (message.container?.id) container = message.container.id;
+      for (const block of message.content) {
+        if (block.type !== "text" || !block.citations) continue;
+        for (const c of block.citations) {
+          if ("url" in c && typeof c.url === "string" && !sources.has(c.url)) {
+            sources.set(c.url, ("title" in c && c.title) || c.url);
+          }
+        }
+      }
+
+      if (message.stop_reason === "pause_turn") {
+        // A long search paused; send the turn back unchanged so it continues.
+        messages.push({ role: "assistant", content: message.content });
+        continue;
+      }
+      if (message.stop_reason === "refusal") send({ type: "text", text: REFUSED });
+      break;
+    }
+  } catch (error) {
+    if (error instanceof Anthropic.RateLimitError || error instanceof Anthropic.InternalServerError) {
+      throw new BusyError(String(error));
+    }
+    throw error;
+  }
+  return [...sources].map(([url, title]) => ({ url, title }));
+}
+
+/* ---------------- Gemini (free tier) ---------------- */
+let geminiModel = "";
+
+// Picks the newest stable "flash" model that can stream, e.g. models/gemini-N-flash.
+async function pickGeminiModel(key: string): Promise<string> {
+  const chosen = Deno.env.get("GEMINI_MODEL");
+  if (chosen) return chosen.startsWith("models/") ? chosen : `models/${chosen}`;
+  if (geminiModel) return geminiModel;
+  const res = await fetch(`${GEMINI_API}/v1beta/models?pageSize=1000`, {
+    headers: { "x-goog-api-key": key },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`Gemini model list: HTTP ${res.status} ${(await res.text()).slice(0, 300)}`);
+  const data = await res.json();
+  const names: string[] = (data.models ?? [])
+    .filter((m: { supportedGenerationMethods?: string[] }) =>
+      (m.supportedGenerationMethods ?? []).includes("streamGenerateContent"))
+    .map((m: { name: string }) => m.name);
+  const version = (n: string) => parseFloat((/gemini-(\d+(?:\.\d+)?)/.exec(n) ?? [])[1] ?? "0");
+  const newest = (list: string[]) => list.sort((a, b) => version(b) - version(a))[0];
+  const pick =
+    newest(names.filter((n) => /^models\/gemini-[\d.]+-flash$/.test(n))) ||
+    newest(names.filter((n) => /^models\/gemini-[\d.]+-flash-lite$/.test(n))) ||
+    newest(names.filter((n) => /^models\/gemini-.*flash/.test(n) && !/image|tts|audio|live|embed/.test(n)));
+  if (!pick) throw new Error("No Gemini flash model in the model list.");
+  console.log(`srkr-ask: using ${pick}`);
+  geminiModel = pick;
+  return pick;
+}
+
+// Google's search results link through a redirect; find the real page so the
+// app can show srkrec.ac.in sources (it hides anything else).
+async function realUrl(uri: string): Promise<string> {
+  try {
+    if (/(^|\.)srkrec\.ac\.in$/i.test(new URL(uri).hostname)) return uri;
+    const res = await fetch(uri, { method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(3000) });
+    return res.headers.get("location") || uri;
+  } catch {
+    return uri;
+  }
+}
+
+async function askGemini(key: string, KNOWLEDGE: string, messages: Anthropic.MessageParam[], send: Send): Promise<Source[]> {
+  const model = await pickGeminiModel(key);
+  const contents = messages.map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{ text: typeof m.content === "string" ? m.content : "" }],
+  }));
+  const request = (withTools: boolean) => ({
+    systemInstruction: {
+      parts: [{
+        text: INSTRUCTIONS +
+          `\n\nWhen you search the web, put site:${SITE} in the query, and only use pages on ${SITE}.` +
+          "\n\n# SRKR Go campus data\n\n" + KNOWLEDGE,
+      }],
+    },
+    contents,
+    ...(withTools ? { tools: [{ googleSearch: {} }, { urlContext: {} }] } : {}),
+    generationConfig: { maxOutputTokens: 4000, temperature: 0.3 },
+  });
+
+  // Website search may not be on every free plan; if Google refuses the
+  // request with tools, ask again without them (campus data only).
+  let res: Response | null = null;
+  for (const withTools of [true, false]) {
+    res = await fetch(`${GEMINI_API}/v1beta/${model}:streamGenerateContent?alt=sse`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify(request(withTools)),
+      signal: AbortSignal.timeout(90000),
+    });
+    if (res.ok) break;
+    const detail = (await res.text()).slice(0, 500);
+    console.error(`srkr-ask: Gemini HTTP ${res.status} (tools ${withTools}): ${detail}`);
+    if (res.status === 429 && !withTools) throw new BusyError("Gemini free limit reached");
+    if (res.status >= 500 && !withTools) throw new BusyError(`Gemini HTTP ${res.status}`);
+    if (!withTools) throw new Error(`Gemini HTTP ${res.status}`);
+  }
+  if (!res || !res.ok || !res.body) throw new Error("Gemini gave no answer.");
+
+  const found = new Map<string, string>();
+  let wrote = false;
+  let searching = false;
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += value;
+    const parts = buffer.split(/\r?\n\r?\n/);
+    buffer = parts.pop() ?? "";
+    for (const part of parts) {
+      const line = part.split(/\r?\n/).find((l) => l.startsWith("data:"));
+      if (!line) continue;
+      let chunk;
+      try {
+        chunk = JSON.parse(line.slice(5));
+      } catch {
+        continue;
+      }
+      if (chunk.promptFeedback?.blockReason) {
+        send({ type: "text", text: REFUSED.trim() });
+        return [];
+      }
+      const candidate = chunk.candidates?.[0];
+      if (!candidate) continue;
+      const meta = candidate.groundingMetadata;
+      if (meta?.webSearchQueries?.length && !searching && !wrote) {
+        searching = true;
+        send({ type: "status", text: `Searching ${SITE}…` });
+      }
+      for (const g of meta?.groundingChunks ?? []) {
+        if (g.web?.uri && !found.has(g.web.uri)) found.set(g.web.uri, g.web.title || "");
+      }
+      for (const p of candidate.content?.parts ?? []) {
+        if (typeof p.text === "string" && p.text && !p.thought) {
+          wrote = true;
+          send({ type: "text", text: p.text });
+        }
+      }
+      if (["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII"].includes(candidate.finishReason)) {
+        send({ type: "text", text: REFUSED });
+      }
+    }
+  }
+
+  // Google names each result by its site, so only srkrec.ac.in links are
+  // followed, all at once.
+  const college = [...found].filter(([uri, title]) => /srkrec\.ac\.in/i.test(title + " " + uri)).slice(0, 6);
+  const urls = await Promise.all(college.map(([uri]) => realUrl(uri)));
+  const sources: Source[] = [];
+  urls.forEach((url, i) => {
+    const title = college[i][1];
+    if (/^https:\/\/([a-z0-9-]+\.)*srkrec\.ac\.in\//i.test(url) && !sources.some((s) => s.url === url)) {
+      sources.push({ url, title: title && !/^[a-z0-9.-]+$/i.test(title) ? title : url.replace(/^https?:\/\/(www\.)?/, "") });
+    }
+  });
+  return sources;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return reply({ ok: false, message: "Use POST." }, 405);
 
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
   const SUPABASE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY");
-  if (!SUPABASE_URL || !SUPABASE_KEY || !Deno.env.get("ANTHROPIC_API_KEY")) {
+  const CLAUDE_KEY = Deno.env.get("ANTHROPIC_API_KEY");
+  const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY");
+  if (!SUPABASE_URL || !SUPABASE_KEY || (!CLAUDE_KEY && !GEMINI_KEY)) {
     // Names only, never values.
     const missing = [
       !SUPABASE_URL && "SUPABASE_URL",
       !SUPABASE_KEY && "SUPABASE_SERVICE_ROLE_KEY",
-      !Deno.env.get("ANTHROPIC_API_KEY") && "ANTHROPIC_API_KEY",
+      !CLAUDE_KEY && !GEMINI_KEY && "GEMINI_API_KEY (or ANTHROPIC_API_KEY)",
     ].filter(Boolean);
-    const similar = Object.keys(Deno.env.toObject()).filter((k) => /anthropic|claude|api_?key/i.test(k));
+    const similar = Object.keys(Deno.env.toObject()).filter((k) => /anthropic|claude|gemini|google|api_?key/i.test(k));
     console.error(`srkr-ask: missing ${missing.join(", ")}. Similar secret names: ${similar.join(", ") || "none"}`);
     return reply({ ok: false, message: "The assistant isn't set up yet. Please try again later." }, 503);
   }
@@ -200,84 +423,22 @@ Deno.serve(async (req: Request) => {
     },
   ];
 
-  const client = new Anthropic();
   const encoder = new TextEncoder();
-
   const stream = new ReadableStream({
     async start(controller) {
       const send = (event: Record<string, unknown>) =>
         controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
-      const sources = new Map<string, string>();
-      let container: string | undefined;
-
       try {
-        for (let turn = 0; turn <= MAX_RESUMES; turn++) {
-          const response = client.messages.stream({
-            model: MODEL,
-            max_tokens: 4000,
-            output_config: { effort: "medium" },
-            // The instructions and campus data never change between questions,
-            // so they are cached: later questions read them at a tenth of the price.
-            system: [
-              { type: "text", text: INSTRUCTIONS },
-              { type: "text", text: KNOWLEDGE, cache_control: { type: "ephemeral", ttl: "1h" } },
-            ],
-            tools: [
-              {
-                type: "web_search_20260318", name: "web_search", max_uses: 2, allowed_domains: [SITE],
-                user_location: { type: "approximate", city: "Bhimavaram", region: "Andhra Pradesh", country: "IN", timezone: "Asia/Kolkata" },
-              },
-              { type: "web_fetch_20260318", name: "web_fetch", max_uses: 2, allowed_domains: [SITE], max_content_tokens: 8000 },
-            ],
-            ...(container ? { container } : {}),
-            messages,
-          });
-
-          for await (const event of response) {
-            if (event.type === "content_block_start" && event.content_block.type === "server_tool_use") {
-              send({
-                type: "status",
-                text: event.content_block.name === "web_fetch"
-                  ? `Reading a page on ${SITE}…`
-                  : `Searching ${SITE}…`,
-              });
-            } else if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-              send({ type: "text", text: event.delta.text });
-            }
-          }
-
-          const message = await response.finalMessage();
-          if (message.container?.id) container = message.container.id;
-          for (const block of message.content) {
-            if (block.type !== "text" || !block.citations) continue;
-            for (const c of block.citations) {
-              if ("url" in c && typeof c.url === "string" && !sources.has(c.url)) {
-                sources.set(c.url, ("title" in c && c.title) || c.url);
-              }
-            }
-          }
-
-          if (message.stop_reason === "pause_turn") {
-            // A long search paused; send the turn back unchanged so it continues.
-            messages.push({ role: "assistant", content: message.content });
-            continue;
-          }
-          if (message.stop_reason === "refusal") {
-            send({ type: "text", text: "\n\nSorry, I can't help with that one. Ask me anything about SRKR and campus life." });
-          }
-          break;
-        }
-
-        if (sources.size) {
-          send({ type: "sources", items: [...sources].slice(0, 4).map(([url, title]) => ({ url, title })) });
-        }
+        const sources = CLAUDE_KEY
+          ? await askClaude(KNOWLEDGE, messages, send)
+          : await askGemini(GEMINI_KEY!, KNOWLEDGE, messages, send);
+        if (sources.length) send({ type: "sources", items: sources.slice(0, 4) });
         send({ type: "done" });
       } catch (error) {
-        console.error("srkr-ask: Claude request failed", error);
-        const busy = error instanceof Anthropic.RateLimitError || error instanceof Anthropic.InternalServerError;
+        console.error("srkr-ask: AI request failed", error);
         send({
           type: "error",
-          message: busy
+          message: error instanceof BusyError
             ? "The assistant is busy right now. Please try again in a minute."
             : "Sorry, something went wrong while answering. Please try again.",
         });

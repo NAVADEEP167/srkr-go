@@ -20,7 +20,7 @@ SRKR Go is a student-built campus navigation web app (PWA). Students, visitors a
 - 📱 **QR starting points**: start from a fixed spot with `?start=<location-id>`, or open straight into a route with `?go=<location-id>`.
 
 ### Tools tab
-- ✦ **Ask SRKR AI**: a chat where students ask anything about the college: rooms, faculty, food prices, buses, hostels, clubs, exams, admissions. It answers from SRKR Go's own campus data and, when that isn't enough, searches the official site srkrec.ac.in and links the pages it used. Answers stream in, follow-up questions work, and any campus place it names gets a **Navigate** button. It answers in Telugu too. Open it from the Tools tab, the home dashboard, the "Can't find it?" link under the place search, or a search that finds no place. 10 questions per phone per day.
+- ✦ **Ask SRKR AI**: a chat where students ask anything about the college: rooms, faculty, food prices, buses, hostels, clubs, exams, admissions. It answers from SRKR Go's own campus data and, when that isn't enough, looks at the official site srkrec.ac.in and links the pages it used. Answers stream in, follow-up questions work, and any campus place it names gets a **Navigate** button. It answers in Telugu too. Open it from the Tools tab, the home dashboard, the "Can't find it?" link under the place search, or a search that finds no place. 10 questions per phone per day.
 - 🧰 **Every tool in one place**: search box, group chips (Find, Campus info, My stuff, Help), a "Recently used" row and a one-tap **Need help now?** strip.
 - 🏫 **Campus info**, from the official college website:
   - Help & emergency numbers (anti-ragging, women helpline, grievances).
@@ -193,16 +193,21 @@ The `go-fan` Edge Function's code is in `supabase/functions/go-fan/`, and later 
 
 ### Ask SRKR AI (`srkr-ask`)
 
-The chat calls the `srkr-ask` Edge Function (`supabase/functions/srkr-ask/`), which asks Claude (model `claude-haiku-5-5`) through the official Anthropic SDK:
+The chat calls the `srkr-ask` Edge Function (`supabase/functions/srkr-ask/`). It works with either AI, chosen by which secret is set:
 
-- **What it knows:** `data/ai-knowledge.md`, about 100 KB of text built from the app's own data (places and what is near each, blocks and rooms, the faculty directory, menus and prices, the campus info cards, events). It is sent as a cached system prompt, so later questions cost much less. For anything else it may search and open pages on **srkrec.ac.in only** (at most 2 searches and 2 pages a question). It is told to say when it doesn't know instead of guessing.
+- **Google Gemini (free):** secret `GEMINI_API_KEY`, from https://aistudio.google.com ("Get API key"; no card needed). The function picks the newest Gemini "flash" model from Google's model list (or set `GEMINI_MODEL`). Google's free tier has its own per-minute and per-day limits, and, as far as we know, Google may use free-tier questions to improve its products, so the chat asks students not to type personal details.
+- **Claude (paid):** secret `ANTHROPIC_API_KEY`, from https://platform.claude.com. Uses `claude-haiku-5-5` through the official Anthropic SDK, with the campus data cached. If both secrets are set, Claude is used.
+
+For both:
+
+- **What it knows:** `data/ai-knowledge.md`, about 100 KB of text built from the app's own data (places and what is near each, blocks and rooms, the faculty directory, menus and prices, the campus info cards, events). It is sent with every question as the system prompt. For anything else it may search the web and open pages, limited to **srkrec.ac.in** (Claude enforces the domain; Gemini is told to use `site:srkrec.ac.in`, and the app shows only srkrec.ac.in sources). It is told to say when it doesn't know instead of guessing.
 - **When the app's data changes**, rebuild the knowledge and merge it to `main`. The function reads that file from GitHub (refreshed every hour), so it needs no redeploy:
   ```bash
   node scripts/build-ai-knowledge.js
   ```
-- **Setup:** deploy the function with "Verify JWT" off (see `supabase/config.toml`), and add the secret `ANTHROPIC_API_KEY` (from https://platform.claude.com) under Edge Functions → Secrets in the Supabase dashboard. Never put that key in the frontend or in git.
-- **Limits:** 10 questions per phone a day, 300 per network (the campus Wi-Fi) and 500 for everyone together, using the same `srkr_rate_limit_for_client` counter as GO FAN. A blocked question never reaches Claude, so it costs nothing.
-- **Privacy:** the question, the last few chat messages and the device key go to the function; the question and chat go to Anthropic to be answered. Nothing is stored by SRKR Go apart from the daily counters. The chat stays in the browser tab only (sessionStorage).
+- **Setup:** deploy the function with "Verify JWT" off (see `supabase/config.toml`), and add the key as a secret under Edge Functions → Secrets in the Supabase dashboard. Never put a key in the frontend or in git.
+- **Limits:** 10 questions per phone a day, 300 per network (the campus Wi-Fi) and 500 for everyone together, using the same `srkr_rate_limit_for_client` counter as GO FAN. A blocked question never reaches the AI.
+- **Privacy:** the question, the last few chat messages and the device key go to the function; the question and chat go to Google (Gemini) or Anthropic (Claude) to be answered. Nothing is stored by SRKR Go apart from the daily counters. The chat stays in the browser tab only (sessionStorage).
 
 ### Lockouts and limits on campus Wi-Fi
 

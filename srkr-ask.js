@@ -156,7 +156,7 @@
                 '<button type="submit" class="srkr-ask-send" aria-label="Send">➤</button>' +
             "</form>" +
             '<p class="srkr-ask-note">AI can make mistakes. Check fees, dates and rules with the college office. ' +
-                DAILY_LIMIT + " questions a day.</p>";
+                "Don't type personal details. " + DAILY_LIMIT + " questions a day.</p>";
         document.body.appendChild(dialog);
 
         log = dialog.querySelector(".srkr-ask-log");
