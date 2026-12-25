@@ -1,7 +1,8 @@
 // "Ask SRKR AI": the campus assistant in SRKR Go.
 //
 // A student asks anything about the college. Claude answers from the app's
-// own campus data (knowledge.ts, built by scripts/build-ai-knowledge.js) and,
+// own campus data (data/ai-knowledge.md, built by scripts/build-ai-knowledge.js
+// and read from the main branch on GitHub, so a data update needs no redeploy) and,
 // when that isn't enough, searches the official site srkrec.ac.in. The answer
 // streams back to the app as server-sent events.
 //
@@ -11,12 +12,11 @@
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 
 // The versions are pinned here, not in a deno.json, so the function deploys
-// as these two files.
+// as this one file.
 // deno-lint-ignore no-import-prefix
 import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
 // deno-lint-ignore no-import-prefix
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { KNOWLEDGE } from "./knowledge.ts";
 
 const MODEL = "claude-haiku-5-5";
 
@@ -32,6 +32,31 @@ const MAX_HISTORY_CHARS = 2500;
 const MAX_RESUMES = 3; // a long website search can pause; continue it at most this often
 
 const SITE = "srkrec.ac.in";
+
+// The campus data, as published in the repository. Kept in memory and
+// refreshed every hour, so a merged update reaches the assistant soon.
+const KNOWLEDGE_URL =
+  "https://raw.githubusercontent.com/NAVADEEP167/srkr-go/main/data/ai-knowledge.md";
+const KNOWLEDGE_MAX_AGE_MS = 60 * 60 * 1000;
+let knowledge = "";
+let knowledgeAt = 0;
+
+async function loadKnowledge(): Promise<string> {
+  if (knowledge && Date.now() - knowledgeAt < KNOWLEDGE_MAX_AGE_MS) return knowledge;
+  try {
+    const res = await fetch(KNOWLEDGE_URL, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = await res.text();
+    if (text.length < 1000) throw new Error("knowledge file looks empty");
+    knowledge = text;
+    knowledgeAt = Date.now();
+  } catch (error) {
+    // Keep the copy we have; if there is none, the caller says so.
+    console.error("srkr-ask: could not load campus knowledge", error);
+    if (knowledge) knowledgeAt = Date.now() - KNOWLEDGE_MAX_AGE_MS + 5 * 60 * 1000;
+  }
+  return knowledge;
+}
 
 const INSTRUCTIONS = `You are the SRKR Go assistant, the AI helper inside the SRKR Go campus app for S.R.K.R. Engineering College (Autonomous), Bhimavaram, Andhra Pradesh. Students, parents and visitors ask you about the college: finding places, rooms and labs, faculty, food and prices, hostels, transport, clubs, events, academics, exams, admissions, fees and placements.
 
@@ -124,6 +149,11 @@ Deno.serve(async (req: Request) => {
   const deviceRaw = clean(body.device_id, 40);
   const device = DEVICE_ID_PATTERN.test(deviceRaw) ? deviceRaw : null;
   if (!device) return reply({ ok: false, message: "Please reload SRKR Go and try again." }, 400);
+
+  const KNOWLEDGE = await loadKnowledge();
+  if (!KNOWLEDGE) {
+    return reply({ ok: false, message: "The assistant is starting up. Please try again in a minute." }, 503);
+  }
 
   // Daily limits: per phone, per network, and for everyone together.
   const db = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });

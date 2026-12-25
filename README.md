@@ -94,7 +94,7 @@ srkr-go/
 ├── nic/                      # NIC 2026 guide (page, data, indoor photo routes)
 ├── assets/                   # Images, icons, emblem
 ├── supabase/                 # Supabase edge functions (go-fan, srkr-ask) and database migrations
-├── scripts/                  # build-ai-knowledge.js: app data -> the AI's campus knowledge
+├── scripts/                  # build-ai-knowledge.js: app data -> data/ai-knowledge.md for the AI
 ├── tests/                    # Automated browser tests (npm test)
 ├── docs/                     # Guides, such as splitting script.js
 ├── LICENSE                   # MIT License
@@ -195,8 +195,8 @@ The `go-fan` Edge Function's code is in `supabase/functions/go-fan/`, and later 
 
 The chat calls the `srkr-ask` Edge Function (`supabase/functions/srkr-ask/`), which asks Claude (model `claude-haiku-5-5`) through the official Anthropic SDK:
 
-- **What it knows:** `knowledge.ts`, about 100 KB of text built from the app's own data (places and what is near each, blocks and rooms, the faculty directory, menus and prices, the campus info cards, events). It is sent as a cached system prompt, so later questions cost much less. For anything else it may search and open pages on **srkrec.ac.in only** (at most 2 searches and 2 pages a question). It is told to say when it doesn't know instead of guessing.
-- **When the app's data changes**, rebuild the knowledge and redeploy the function:
+- **What it knows:** `data/ai-knowledge.md`, about 100 KB of text built from the app's own data (places and what is near each, blocks and rooms, the faculty directory, menus and prices, the campus info cards, events). It is sent as a cached system prompt, so later questions cost much less. For anything else it may search and open pages on **srkrec.ac.in only** (at most 2 searches and 2 pages a question). It is told to say when it doesn't know instead of guessing.
+- **When the app's data changes**, rebuild the knowledge and merge it to `main`. The function reads that file from GitHub (refreshed every hour), so it needs no redeploy:
   ```bash
   node scripts/build-ai-knowledge.js
   ```
