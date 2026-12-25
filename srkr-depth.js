@@ -23,6 +23,9 @@
     var root = document.documentElement;
     var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     var finePointer = window.matchMedia("(pointer: fine)");
+    var coarsePointer = window.matchMedia("(pointer: coarse)");
+    /* Phones: tilting moves the world much more, like a window into 3D space. */
+    function gain() { return coarsePointer.matches ? (lite ? 1.4 : 2) : 1; }
     var lite = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3 ||
         !!(navigator.connection && navigator.connection.saveData);
 
@@ -146,11 +149,15 @@
         root.style.setProperty("--py", smooth.y.toFixed(3));
 
         var vh = window.innerHeight;
+        var g = gain();
         layers.forEach(function (l) {
-            var y = l.y * smooth.y - smooth.s * l.scroll;
+            var y = l.y * g * smooth.y - smooth.s * l.scroll;
             if (l.wrap) y = -((((-y) % vh) + vh) % vh); // keep inside the doubled layer
-            l.el.style.transform = "translate3d(" + (l.x * smooth.x).toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+            l.el.style.transform = "translate3d(" + (l.x * g * smooth.x).toFixed(1) + "px," + y.toFixed(1) + "px,0)";
         });
+
+        /* Warp: a fast scroll speeds the starfield up into light streaks (script.js). */
+        window.srkrWarp = 1 + Math.min(Math.abs(ds) / 5, lite ? 10 : 30);
         /* Flying over the floor: the grid slides one cell at a time. */
         /* The glow drifts after the pointer (or the tilt on phones). */
         var goalX = aimAt ? aimAt.x : 0.5 + input.x * 0.35;
@@ -183,6 +190,7 @@
             Math.abs(dsx) + Math.abs(dsy) < 0.002) still++;
         else still = 0;
         if (still < 20) raf = requestAnimationFrame(frame);
+        else window.srkrWarp = 1;
     }
 
     function wake() {
@@ -191,6 +199,7 @@
     }
 
     function rest() {
+        window.srkrWarp = 1;
         sections.forEach(function (el) { el.style.transform = ""; });
         root.style.setProperty("--px", "0");
         root.style.setProperty("--py", "0");
@@ -258,6 +267,39 @@
 
     document.addEventListener("pointerup", function () {
         if (hovered) hovered.classList.remove("is-pressed");
+    }, { passive: true });
+
+    /* ---------- Taps send out a glowing ripple and a few sparks ---------- */
+    var fx = null;
+
+    function ripple(x, y) {
+        if (!fx) {
+            fx = document.createElement("div");
+            fx.id = "srkrDepthFx";
+            fx.setAttribute("aria-hidden", "true");
+            document.body.appendChild(fx);
+        }
+        if (fx.childElementCount > 6) return; // a burst of taps: don't pile up
+        var burst = document.createElement("div");
+        burst.className = "dfx-burst";
+        burst.style.left = x + "px";
+        burst.style.top = y + "px";
+        var html = "<i class=\"dfx-ring\"></i>";
+        var sparks = lite ? 4 : 8;
+        for (var i = 0; i < sparks; i++) {
+            var angle = (360 / sparks) * i + Math.random() * 30;
+            var dist = 26 + Math.random() * 30;
+            html += "<i class=\"dfx-spark\" style=\"--a:" + angle.toFixed(0) + "deg;--r:" + dist.toFixed(0) +
+                "px;--c:var(--glow-" + (1 + (i % 3)) + ")\"></i>";
+        }
+        burst.innerHTML = html;
+        fx.appendChild(burst);
+        setTimeout(function () { burst.remove(); }, 750);
+    }
+
+    document.addEventListener("pointerdown", function (event) {
+        if (!active || navigating() || event.button > 0) return;
+        ripple(event.clientX, event.clientY);
     }, { passive: true });
 
     /* ---------- 3. Rise into view ---------- */

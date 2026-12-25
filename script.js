@@ -30128,7 +30128,7 @@ opacity: Math.random() * 0.42 + 0.28
             ctx.globalAlpha =
                 particle.opacity * twinkle;
 
-            ctx.fillStyle = "#D9A441";
+            ctx.fillStyle = "#C4B5FD";
 
             ctx.fill();
 
@@ -30149,10 +30149,13 @@ opacity: Math.random() * 0.42 + 0.28
         star.previousZ =
             star.z;
 
+        /* window.srkrWarp (srkr-depth.js) speeds stars up on a fast
+           scroll, which stretches their trails into light streaks. */
         star.z -=
             star.speed *
             delta *
-            0.12;
+            0.12 *
+            (window.srkrWarp || 1);
 
 
         /*

@@ -22,32 +22,38 @@
 :root {
   color-scheme: dark;
 
-  /* SRKR Navy & Gold — deep navy surfaces, gold for the main actions.
-     --ink is the text colour on top of --accent (dark on gold). */
-  --bg: #0A1120;
-  --solid: #101A2E;
-  --solid-2: #17233B;
+  /* Aurora Night: deep space indigo, with an iridescent violet -> sky ->
+     orchid gradient for the main actions and violet / cyan / pink glows.
+     --ink is the text colour on top of --accent (dark on the light gradient). */
+  --bg: #070A1A;
+  --solid: #10143A;
+  --solid-2: #181D4A;
 
-  --glass: rgba(16, 26, 46, .94);
-  --glass-panel: rgba(16, 26, 46, .97);
-  --glass-card: rgba(225, 235, 255, .035);
-  --field: rgba(6, 11, 22, .55);
+  --glass: rgba(16, 20, 58, .94);
+  --glass-panel: rgba(16, 20, 58, .97);
+  --glass-card: rgba(200, 190, 255, .045);
+  --field: rgba(5, 6, 22, .6);
 
-  --edge: rgba(238, 242, 248, .10);
-  --text: #EEF2F8;
-  --muted: #98A4B9;
+  --edge: rgba(200, 190, 255, .14);
+  --text: #EEF0FF;
+  --muted: #A3A8CC;
 
-  --accent: #F2B33D;
-  --accent-2: #F2B33D;
-  --accent-grad: #F2B33D;
-  --ink: #1B1404;
-  --soft: rgba(242, 179, 61, .13);
-  --danger: #F47C7C;
-  --warn: #F59E5B;
-  --ok: #5BC48E;
+  --accent: #B79CFF;
+  --accent-2: #67E8F9;
+  --accent-grad: linear-gradient(120deg, #B79CFF 0%, #8FD3FF 55%, #F5A8FF 100%);
+  --ink: #140B33;
+  --soft: rgba(183, 156, 255, .15);
+  --danger: #FF7B9C;
+  --warn: #FFB86B;
+  --ok: #5EEAB0;
 
-  --grid: rgba(238, 242, 248, .03);
-  --veil: rgba(4, 8, 18, .72);
+  /* the three glow colours of the depth world */
+  --glow-1: #8B5CFF;
+  --glow-2: #22D3EE;
+  --glow-3: #FF5FA2;
+
+  --grid: rgba(200, 190, 255, .035);
+  --veil: rgba(3, 4, 16, .74);
 
   --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 26px rgba(0, 0, 0, .35);
   --hl: inset 0 1px 0 rgba(255, 255, 255, .06);
@@ -60,30 +66,35 @@
 html[data-theme="light"] {
   color-scheme: light;
 
-  --bg: #F5F7FA;
+  /* Aurora Day: lavender white, violet -> blue actions with white text */
+  --bg: #F5F3FF;
   --solid: #FFFFFF;
-  --solid-2: #EBEFF5;
+  --solid-2: #ECE9FB;
 
   --glass: rgba(255, 255, 255, .95);
   --glass-panel: rgba(255, 255, 255, .97);
   --glass-card: #FFFFFF;
   --field: #FFFFFF;
 
-  --edge: rgba(15, 26, 46, .12);
-  --text: #0F1A2E;
-  --muted: #56637A;
+  --edge: rgba(40, 24, 110, .13);
+  --text: #16123A;
+  --muted: #5A577D;
 
-  --accent: #1C3B73;
-  --accent-2: #8A6210;
-  --accent-grad: #1C3B73;
+  --accent: #5B3FD9;
+  --accent-2: #0E7490;
+  --accent-grad: linear-gradient(120deg, #6D4AFF 0%, #4F46E5 50%, #2563EB 100%);
   --ink: #FFFFFF;
-  --soft: rgba(28, 59, 115, .08);
+  --soft: rgba(91, 63, 217, .09);
   --danger: #B42318;
   --warn: #9A4A00;
   --ok: #1F7A4D;
 
-  --grid: rgba(15, 26, 46, .045);
-  --veil: rgba(10, 18, 34, .42);
+  --glow-1: #8B5CFF;
+  --glow-2: #06B6D4;
+  --glow-3: #EC4899;
+
+  --grid: rgba(40, 24, 110, .05);
+  --veil: rgba(16, 12, 48, .42);
 
   --shadow: 0 1px 2px rgba(15, 26, 46, .06), 0 8px 22px rgba(15, 26, 46, .08);
   --hl: inset 0 1px 0 rgba(255, 255, 255, .85);
@@ -2636,7 +2647,7 @@ html[data-theme="dark"] .leaflet-tile-pane {
 }
 .leaflet-tile-pane { transition: filter .4s; }
 .leaflet-container .leaflet-control-attribution a { color: var(--accent); }
-html[data-theme="dark"] .leaflet-container .leaflet-control-attribution a { color: #1C3B73; }
+html[data-theme="dark"] .leaflet-container .leaflet-control-attribution a { color: #5B3FD9; }
 
 /* Elements that had no styling */
 .srkr-popup-close {
