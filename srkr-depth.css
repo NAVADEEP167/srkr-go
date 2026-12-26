@@ -15,6 +15,17 @@ html.srkr-depth-on[data-theme="light"] {
     --glass: rgba(255, 255, 255, .86);
     --glass-panel: rgba(255, 255, 255, .9);
 }
+/* ...but anything that opens over the page is fully solid, so the page's
+   text never shows through what you are reading. */
+html.srkr-depth-on body :is(
+  .srkr-feature-panel, .faculty-panel, .srkr-manual-panel, .srkr-checkpoint-card,
+  .srkr-fan-destination-dialog, .quick-facilities-panel, .quick-safety-panel,
+  .srkr-feedback-panel, .srkr-host-reply-panel, .developer-social-card,
+  .srkr-location-media-dialog, .srkr-navigation-panel, .ci-sheet, .srkr-tabbar,
+  .srkr-toast
+) {
+    background-color: var(--solid);
+}
 html.srkr-depth-on body *:not(.srkr-ask):not(dialog) {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;

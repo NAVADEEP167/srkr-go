@@ -29206,7 +29206,7 @@ facultyOverlay.innerHTML = `
         <div class="faculty-demo-notice">🚧 <strong>Prototype Demo</strong><br>
             Faculty information shown here is currently static. Live faculty availability or location sharing
             will only be considered after college approval.</div>
-        <input type="search" class="faculty-search" placeholder="Search faculty name..." autocomplete="off">
+        <input type="search" class="faculty-search" aria-label="Search faculty by name" placeholder="Search faculty name..." autocomplete="off">
         <div class="faculty-results"></div>
     </div>
 `;
@@ -30988,6 +30988,7 @@ if (!supabaseClient) {
                 <input
                     type="password"
                     class="srkr-host-password"
+                    aria-label="Host password"
                     placeholder="Host password"
                     autocomplete="current-password"
                 >
@@ -31021,6 +31022,7 @@ if (!supabaseClient) {
 
                 <textarea
                     class="srkr-host-message"
+                    aria-label="Your response"
                     maxlength="1200"
                     placeholder="Write your response..."
                 ></textarea>
@@ -31082,6 +31084,7 @@ hostDeleteOverlay.innerHTML = `
         <input
             type="password"
             class="srkr-host-delete-password"
+            aria-label="Host password"
             placeholder="Host password"
             autocomplete="current-password"
         >

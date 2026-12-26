@@ -59,19 +59,27 @@ test("outside scripts and styles are pinned and integrity-checked", () => {
     }
 });
 
-test("integrity hashes match the real library files", () => {
-    const expected = {
-        "unpkg.com/leaflet@1.9.4/dist/leaflet.js": sri("node_modules/leaflet/dist/leaflet.js"),
-        "unpkg.com/leaflet@1.9.4/dist/leaflet.css": sri("node_modules/leaflet/dist/leaflet.css"),
-        "supabase-js@2.120.1/dist/umd/supabase.js": sri("node_modules/@supabase/supabase-js/dist/umd/supabase.js")
+// Leaflet and supabase-js ship with the app in vendor/ (so a CDN outage or a
+// blocked CDN can't break the map, and they are cached for offline use).
+// They must be the exact released files, and every page's integrity hash
+// must match them.
+test("vendored libraries are the real released files", () => {
+    const files = {
+        "vendor/leaflet/leaflet.js": "node_modules/leaflet/dist/leaflet.js",
+        "vendor/leaflet/leaflet.css": "node_modules/leaflet/dist/leaflet.css",
+        "vendor/supabase.js": "node_modules/@supabase/supabase-js/dist/umd/supabase.js"
     };
-    for (const page of PAGES) {
-        const html = read(page);
-        for (const [url, hash] of Object.entries(expected)) {
-            const tag = (html.match(new RegExp(`<[^>]*${url.replace(/[.@/]/g, "\\$&")}[^>]*>`)) || [])[0];
-            if (tag) expect(tag, `${page} ${url}`).toContain(`integrity="${hash}"`);
+    for (const [vendored, original] of Object.entries(files)) {
+        const hash = sri(original);
+        expect(sri(vendored), vendored).toBe(hash);
+        for (const page of PAGES) {
+            const html = read(page);
+            const tag = (html.match(new RegExp(`<[^>]*${vendored.replace(/[./]/g, "\\$&")}[^>]*>`)) || [])[0];
+            if (tag) expect(tag, `${page} ${vendored}`).toContain(`integrity="${hash}"`);
         }
     }
+    const sw = read("service-worker.js");
+    for (const vendored of Object.keys(files)) expect(sw, "offline cache").toContain(`"./${vendored}"`);
 });
 
 test("index.html and the service worker use the same file version", () => {
@@ -89,7 +97,8 @@ test("index.html and the service worker use the same file version", () => {
     const local = tags
         .filter(t => !/<link\b/.test(t) || /rel="stylesheet"/.test(t))
         .map(t => (t.match(/\b(?:src|href)="([^"]+)"/) || [])[1])
-        .filter(url => url && !/^https?:/.test(url) && /\.(js|css)(\?|$)/.test(url));
+        .filter(url => url && !/^https?:/.test(url) && /\.(js|css)(\?|$)/.test(url))
+        .filter(url => !url.startsWith("vendor/"));  // released libraries never change
 
     expect(local.length).toBeGreaterThan(20);
     for (const url of local) {

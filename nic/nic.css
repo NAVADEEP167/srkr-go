@@ -220,7 +220,7 @@ button { font: inherit; color: inherit; }
 .brand small {
     display: block;
     font-family: var(--font-mono);
-    font-size: .68rem;
+    font-size: .7rem;
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: .08em;
@@ -315,7 +315,7 @@ html[data-theme="dark"] .hero::before { color: #6F86FF; opacity: .08; }
     background-clip: text;
     color: transparent;
 }
-.stats span { font-family: var(--font-mono); font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.stats span { font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 
 /* Starts tomorrow / Day 3 of 7 */
 .camp-status { margin: 0 auto 14px; max-width: 420px; }
@@ -338,7 +338,7 @@ html[data-theme="dark"] .hero::before { color: #6F86FF; opacity: .08; }
     background: var(--glass-card);
     line-height: 1.15;
 }
-.camp-days small { display: block; font-size: .6rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.camp-days small { display: block; font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .camp-days b { font-family: var(--font-display); font-size: 1rem; }
 .camp-days li.past { opacity: .45; }
 .camp-days li.today { border-color: var(--saffron); background: rgba(255, 153, 51, .16); box-shadow: 0 0 0 2px rgba(255, 153, 51, .25); }
@@ -400,7 +400,8 @@ html[data-theme="dark"] .hero::before { color: #6F86FF; opacity: .08; }
 
 .suggest { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .suggest button {
-    padding: 5px 10px;
+    min-height: 34px;
+    padding: 5px 12px;
     border-radius: var(--r-pill);
     border: 1px dashed var(--edge);
     background: none;
@@ -498,7 +499,7 @@ html[data-theme="dark"] .hero::before { color: #6F86FF; opacity: .08; }
     background: var(--glass-card);
     border: 1px solid var(--edge);
     font-family: var(--font-mono);
-    font-size: .66rem;
+    font-size: .7rem;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -514,7 +515,7 @@ html[data-theme="light"] .dest-tag { filter: brightness(.75); }
     background: var(--soft);
     border: 1px solid var(--edge);
     font-family: var(--font-mono);
-    font-size: .66rem;
+    font-size: .7rem;
 }
 
 .dest-actions {
@@ -633,7 +634,7 @@ html[data-theme="light"] .dest-tag { filter: brightness(.75); }
 .footer-motto strong { font-family: var(--font-display); color: var(--text); }
 
 .credit { max-width: 440px; margin: 16px auto; padding: 16px; }
-.credit-label { font-family: var(--font-mono); font-size: .66rem; text-transform: uppercase; letter-spacing: .12em; }
+.credit-label { font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .12em; }
 .credit-name {
     font-family: var(--font-display);
     font-weight: 800;
@@ -658,7 +659,7 @@ button.credit-name:hover { color: var(--accent); }
     border: 1px solid var(--accent);
     color: var(--accent);
     font-family: var(--font-mono);
-    font-size: .62rem;
+    font-size: .7rem;
     font-weight: 600;
     letter-spacing: .04em;
 }
@@ -743,11 +744,12 @@ button.credit-name:hover { color: var(--accent); }
     border-radius: var(--r-pill);
     border: 1px solid var(--edge);
     font-family: var(--font-mono);
-    font-size: .64rem;
+    font-size: .7rem;
 }
 
 .footer-links { display: flex; justify-content: center; align-items: center; gap: 8px; }
-.build { margin-top: 6px; font-family: var(--font-mono); font-size: .64rem; opacity: .7; }
+.footer-links a { min-height: 40px; display: inline-flex; align-items: center; padding: 0 6px; }
+.build { margin-top: 6px; font-family: var(--font-mono); font-size: .7rem; opacity: .7; }
 
 
 /* ---------------------------------------------------------
@@ -973,7 +975,7 @@ body.nic-manual-open { overflow: hidden; }
     transition: transform .18s var(--ease), border-color .18s, background .18s;
 }
 .fb-emoji { font-size: 1.7rem; line-height: 1; filter: grayscale(.6); transition: filter .18s, transform .18s var(--ease); }
-.fb-face small { font-size: .64rem; color: var(--muted); font-weight: 700; }
+.fb-face small { font-size: .7rem; color: var(--muted); font-weight: 700; }
 .fb-face:hover .fb-emoji { filter: none; transform: scale(1.1); }
 .fb-face.on { border-color: var(--saffron); background: rgba(255, 153, 51, .14); transform: translateY(-2px); }
 .fb-face.on .fb-emoji { filter: none; transform: scale(1.18); }
@@ -1008,7 +1010,7 @@ body.nic-manual-open { overflow: hidden; }
     resize: vertical;
 }
 .fb-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--soft); }
-.fb-count { margin-top: 4px; text-align: right; font-family: var(--font-mono); font-size: .66rem; color: var(--muted); }
+.fb-count { margin-top: 4px; text-align: right; font-family: var(--font-mono); font-size: .7rem; color: var(--muted); }
 
 .fb-submit {
     width: 100%;

@@ -57,6 +57,7 @@
         { id: "feedback", icon: "💬", label: "Feedback", desc: "Report a wrong spot or idea", group: "mine", keys: "report bug suggestion" },
 
         { id: "manual", icon: "📖", label: "User Manual", desc: "How SRKR Go works", group: "help", keys: "guide help how" },
+        { id: "intro", icon: "🎬", label: "Watch the intro", desc: "Replay the campus flight", group: "help", keys: "intro trailer welcome animation replay" },
         { id: "developer", icon: "🧑‍💻", label: "Developer", desc: "Who built SRKR Go", group: "help", keys: "about contact creator" }
     ];
 
@@ -244,6 +245,7 @@
     function toolAvailable(tool) {
         if (tool.info) return !!window.SRKRCampusInfo;
         if (tool.id === "ask-ai") return !!window.SRKRAsk;
+        if (tool.id === "intro") return !window.SRKR_NIC_MODE && !window.SRKR_EVENT_MODE;
         if (tool.id === "events") return !!window.SRKR_EVENTS && !window.SRKR_NIC_MODE && !window.SRKR_EVENT_MODE;
         if (tool.feature) return !!(window.SRKRFeatures && typeof window.SRKRFeatures.open === "function");
         return true;
@@ -294,6 +296,7 @@
                 case "feedback": clickIfExists(".srkr-feedback-trigger"); break;
                 case "developer": clickIfExists("#developerProfileButton"); break;
                 case "manual": openManual(); break;
+                case "intro": location.href = "./?intro=1"; break;
                 case "events": window.location.href = "events/"; break;
                 case "ask-ai": window.SRKRAsk.open(); break;
             }

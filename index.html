@@ -6,8 +6,8 @@
     <meta charset="UTF-8">
     <!-- Content-Security-Policy: the browser only loads scripts, styles and data
          from the sites listed here. Add a site here before the app uses it. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://ztyxinsabvxhpmgnumqf.supabase.co wss://ztyxinsabvxhpmgnumqf.supabase.co https://api.open-meteo.com https://admin.srkrec.ac.in; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-    <script src="srkr-error-report.js?v=39"></script>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://ztyxinsabvxhpmgnumqf.supabase.co wss://ztyxinsabvxhpmgnumqf.supabase.co https://api.open-meteo.com https://admin.srkrec.ac.in; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <script src="srkr-error-report.js?v=40"></script>
 
     <meta
         name="viewport"
@@ -34,28 +34,29 @@
 <!-- FONTS -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://unpkg.com">
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preconnect" href="https://a.tile.openstreetmap.org" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Archivo:wdth,wght@62..125,500..800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<!-- Loaded without holding up the first paint: the system font shows
+     until these arrive. (Archivo without its width axis: 34 KB, not 87 KB.) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Archivo:wght@500..800&family=JetBrains+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Archivo:wght@500..800&family=JetBrains+Mono:wght@400;500;600&display=swap"></noscript>
 
     <!-- MAIN CSS -->
 
 
 
-<link rel="stylesheet" href="style.css?v=39">
-<link rel="stylesheet" href="srkr-intro.css?v=39">
-<link rel="stylesheet" href="srkr-intro-aurora.css?v=39">
-<link rel="stylesheet" href="srkr-features.css?v=39">
+<link rel="stylesheet" href="style.css?v=40">
+<link rel="stylesheet" href="srkr-intro.css?v=40">
+<link rel="stylesheet" href="srkr-intro-aurora.css?v=40">
+<link rel="stylesheet" href="srkr-features.css?v=40">
 
 
     <!-- LEAFLET CSS -->
 
     <link
         rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"
+        href="vendor/leaflet/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H"
     >
-<link rel="stylesheet" href="user-manual.css?v=39">
+<link rel="stylesheet" href="user-manual.css?v=40">
 <script>
 (function () {
     try {
@@ -390,7 +391,19 @@
     </div>
     <p class="tr-sr" aria-live="polite"></p>
 </div>
-<script src="srkr-intro.js?v=39"></script>
+<script>
+/* The intro plays on the first visit only. After that SRKR Go opens straight
+   to the app (Tools → "Watch the intro" brings it back with ?intro=1). */
+(function () {
+    var seen = false;
+    try { seen = localStorage.getItem("srkrGoIntroSeen_v1") === "true"; } catch (error) { /* private mode */ }
+    if (seen && !/[?&]intro=1\b/.test(location.search)) {
+        var intro = document.getElementById("srkrWelcome");
+        if (intro) intro.remove();
+    }
+})();
+</script>
+<script src="srkr-intro.js?v=40"></script>
 <!-- =========================================================
      SRKR GO — USER MANUAL PANEL
 ========================================================= -->
@@ -960,6 +973,7 @@
     <input
         type="text"
         id="destinationSearch"
+        aria-label="Search buildings, classes, faculty and facilities"
         placeholder="Search buildings, classes, facilities..."
         autocomplete="off"
         spellcheck="false"
@@ -1456,40 +1470,62 @@
     <!-- LEAFLET JS -->
 
     <script
-        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous">
+        src="vendor/leaflet/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH">
     </script>
 
     <!-- OUR JAVASCRIPT -->
 
     
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="srkr-loaders.js?v=39"></script>
-<script src="data/menus.js?v=39"></script>
-<script src="script.js?v=39"></script>
-<script src="srkr-features.js?v=39"></script>
-<script src="parallax.js?v=39"></script>
-<script src="srkr-depth.js?v=39"></script>
-<link rel="stylesheet" href="srkr-depth.css?v=39">
-<script src="user-manual.js?v=39"></script>
-<script src="srkr-app-navigation.js?v=39"></script>
-<script src="srkr-tabbar.js?v=39"></script>
-<script src="nic/nic-data.js?v=39"></script>
-<script src="srkr-nic-mode.js?v=39"></script>
-<script src="events/events-data.js?v=39"></script>
-<script src="events/college-events.js?v=39"></script>
-<script src="srkr-events.js?v=39"></script>
-<script src="srkr-faculty-search.js?v=39"></script>
-<script src="srkr-campus-info.js?v=39"></script>
-<script src="srkr-ask.js?v=39"></script>
-<link rel="stylesheet" href="srkr-ask.css?v=39">
-<script src="srkr-i18n.js?v=39"></script>
-<script src="srkr-extras.js?v=39"></script>
-<link rel="stylesheet" href="srkr-extras.css?v=39">
-<script src="srkr-shell.js?v=39"></script>
+<script src="vendor/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"></script>
+<script>
+/* If the map library did not load (a broken download), say so plainly
+   instead of "Loading SRKR campus map..." forever. */
+(function () {
+    if (typeof window.L !== "undefined") return;
+    var box = document.getElementById("mapLoading");
+    var status = document.getElementById("statusMessage");
+    var text = "The map couldn't load. Check your internet, then reload.";
+    if (status) status.textContent = "⚠️ " + text;
+    if (!box) return;
+    box.innerHTML = "";
+    var p = document.createElement("span");
+    p.textContent = text;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "map-loading-retry";
+    b.textContent = "Reload";
+    b.addEventListener("click", function () { location.reload(); });
+    box.appendChild(p);
+    box.appendChild(b);
+})();
+</script>
+<script src="srkr-loaders.js?v=40"></script>
+<script src="data/menus.js?v=40"></script>
+<script src="script.js?v=40"></script>
+<script src="srkr-features.js?v=40"></script>
+<script src="parallax.js?v=40"></script>
+<script src="srkr-depth.js?v=40"></script>
+<link rel="stylesheet" href="srkr-depth.css?v=40">
+<script src="user-manual.js?v=40"></script>
+<script src="srkr-app-navigation.js?v=40"></script>
+<script src="srkr-tabbar.js?v=40"></script>
+<script src="nic/nic-data.js?v=40"></script>
+<script src="srkr-nic-mode.js?v=40"></script>
+<script src="events/events-data.js?v=40"></script>
+<script src="events/college-events.js?v=40"></script>
+<script src="srkr-events.js?v=40"></script>
+<script src="srkr-faculty-search.js?v=40"></script>
+<script src="srkr-campus-info.js?v=40"></script>
+<script src="srkr-ask.js?v=40"></script>
+<link rel="stylesheet" href="srkr-ask.css?v=40">
+<script src="srkr-i18n.js?v=40"></script>
+<script src="srkr-extras.js?v=40"></script>
+<link rel="stylesheet" href="srkr-extras.css?v=40">
+<script src="srkr-shell.js?v=40"></script>
 <!-- Responsive layer: last, so it applies on top of styles injected by scripts -->
-<link rel="stylesheet" href="srkr-responsive.css?v=39">
-<link rel="stylesheet" href="srkr-shell.css?v=39">
-<script src="srkr-responsive.js?v=39"></script>
+<link rel="stylesheet" href="srkr-responsive.css?v=40">
+<link rel="stylesheet" href="srkr-shell.css?v=40">
+<script src="srkr-responsive.js?v=40"></script>
 <script>
 
 /* =========================================================
@@ -1535,6 +1571,11 @@
 
     function launchExplore() {
         checkpoint.hidden = true;
+        try { localStorage.setItem("srkrGoIntroSeen_v1", "true"); } catch (error) { /* private mode */ }
+        /* drop ?intro=1 so a reload doesn't replay it */
+        if (/[?&]intro=1\b/.test(location.search) && history.replaceState) {
+            history.replaceState(history.state, "", location.pathname + location.hash);
+        }
         if (!welcomeScreen.isConnected) return;
         welcomeScreen.classList.add("is-closing");
 
@@ -1725,7 +1766,7 @@ window.SRKRDeveloperModal = {
 })();
 </script>
 
-    <script src="./srkr-voice-guidance.js?v=39"></script>
-    <script src="./pwa-register.js?v=39"></script>
+    <script src="./srkr-voice-guidance.js?v=40"></script>
+    <script src="./pwa-register.js?v=40"></script>
 </body>
 </html>

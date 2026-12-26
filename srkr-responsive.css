@@ -75,6 +75,27 @@
         font-size: 20px;
         margin: 6px 0 10px;
     }
+
+    /* A slimmer tab bar: icon and label side by side, so it covers less
+       of a short screen. */
+    :root { --srkr-tabbar-h: 44px; }
+    .srkr-tab { flex-direction: row; gap: 7px; font-size: 11px; }
+    .srkr-tab svg { width: 20px; height: 20px; }
+
+    /* The manual: a compact header and no footer (the ✕ still closes it),
+       so its sections get the room instead of a blank strip. */
+    .srkr-manual-panel {
+        height: 96dvh;
+        max-height: 96dvh;
+    }
+    .srkr-manual-header { padding: 10px 18px 6px; align-items: center; }
+    .srkr-manual-eyebrow,
+    .srkr-manual-heading-wrap p { display: none; }
+    .srkr-manual-heading-wrap h2 { margin: 0; font-size: 18px; }
+    .srkr-manual-searchbar { padding: 6px 18px 0; }
+    .srkr-manual-searchbar input { min-height: 38px; padding-top: 6px; padding-bottom: 6px; }
+    .srkr-manual-nav { padding: 8px 18px; }
+    .srkr-manual-footer { display: none; }
 }
 
 
@@ -197,4 +218,57 @@
         transform: none;
         transition: none;
     }
+}
+
+
+/* ---------------------------------------------------------
+   07  TOUCH TARGETS
+   Everything you tap is at least ~36px tall. Where the look
+   should not change, only the invisible tap area grows.
+--------------------------------------------------------- */
+.srkr-foot-col { gap: 0; }
+.srkr-foot-col a,
+.srkr-foot-col button {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+}
+.developer-profile-trigger { min-height: 36px; }
+.srkr-tools-search input { align-self: stretch; min-height: 46px; }
+.srkr-toast-action { min-height: 36px; padding: 0 14px; }
+
+/* the intro's scene dots and the lamp's pull string: bigger tap area only */
+.tr-dots button { position: relative; }
+.tr-dots button::after {
+    content: "";
+    position: absolute;
+    inset: -8px -16px;
+}
+.lamp-pull-string::after {
+    content: "";
+    position: absolute;
+    inset: 0 -9px;
+}
+
+@media (min-width: 1024px) {
+    .srkr-tabbar .srkr-tab { min-height: 36px; }
+}
+
+
+/* ---------------------------------------------------------
+   08  READABLE SMALL TEXT
+   Labels, eyebrows and badges: never under 11px.
+--------------------------------------------------------- */
+.footer-connect-label,
+.srkr-tools-eyebrow,
+.srkr-alerts-eyebrow,
+.srkr-manual-eyebrow,
+.srkr-shell-brand-tag,
+.ci-h,
+.tr-intro .intro-skip,
+.tr-intro .intro-eyebrow,
+.tr-intro kbd,
+.tr-hud-stop { font-size: 11px !important; }
+@media (max-width: 1023px) {
+    .srkr-tab { font-size: 11px; }
 }

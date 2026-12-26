@@ -389,6 +389,9 @@
                 return now - time < 8000;
             });
 
+            /* offline: the offline banner already says so */
+            if (navigator.onLine === false) return;
+
             if (tileErrors.length >= 6 && now - lastTileToast > 30000) {
                 lastTileToast = now;
 

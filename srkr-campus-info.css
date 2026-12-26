@@ -80,7 +80,7 @@
 }
 .ci-action:hover { border-color: var(--accent); }
 .ci-action > span:first-child { font-size: 1.1rem; }
-.ci-action > span:last-child { min-width: 0; display: flex; flex-direction: column; }
+.ci-action > span:nth-child(2) { min-width: 0; display: flex; flex-direction: column; }
 .ci-action b { font-size: 0.86rem; }
 .ci-action small { color: var(--muted); font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ci-call { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }

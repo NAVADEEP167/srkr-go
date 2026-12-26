@@ -1,6 +1,6 @@
 "use strict";
 
-const VERSION = "39";
+const VERSION = "40";
 const CACHE_NAME = `srkr-go-pwa-v${VERSION}`;
 
 // Map tiles the visitor has already seen, so the campus map still shows
@@ -67,7 +67,27 @@ const OTHER_FILES = [
     "./assets/srkr-emblem.png",
     "./assets/pwa-192.png",
     "./assets/pwa-512.png",
-    "./assets/apple-touch-icon.png"
+    "./assets/apple-touch-icon.png",
+    // The map and database libraries ship with the app (not from a CDN), so
+    // they are always cached for offline use. Their files never change.
+    "./vendor/leaflet/leaflet.css",
+    "./vendor/leaflet/leaflet.js",
+    "./vendor/leaflet/images/layers.png",
+    "./vendor/leaflet/images/layers-2x.png",
+    "./vendor/leaflet/images/marker-icon.png",
+    "./vendor/leaflet/images/marker-icon-2x.png",
+    "./vendor/leaflet/images/marker-shadow.png",
+    "./vendor/supabase.js",
+    // NIC 2026 page, so it opens offline even if never visited online
+    "./nic/",
+    "./nic/index.html",
+    "./nic/nic.css",
+    "./nic/indoor.css",
+    "./nic/nic.js",
+    "./nic/indoor.js",
+    "./nic/manual.js",
+    "./nic/feedback.js",
+    "./srkr-error-report.js"
 ];
 
 const APP_FILES = [

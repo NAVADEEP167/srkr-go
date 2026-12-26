@@ -1,9 +1,9 @@
 // Shared set-up for the browser tests.
 //
 // The tests must not depend on outside websites, so:
-// - Leaflet and Supabase are served from node_modules instead of the CDNs.
-//   They are the real files, so the browser still checks their
-//   integrity hashes (SRI) against the ones in our HTML.
+// - Leaflet and Supabase ship with the app in vendor/, so they load from
+//   the test server like every other file (the CDN routes below only catch
+//   any old page that still asks for them).
 // - Map tiles, weather, the college events feed and the database are blocked.
 //   The app must cope with that, just as it must on a bad network.
 const path = require("path");
