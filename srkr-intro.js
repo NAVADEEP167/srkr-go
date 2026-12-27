@@ -99,7 +99,7 @@
         }
         var fit = Math.min(vw / mapSvg.width.baseVal.value, vh / mapSvg.height.baseVal.value) * 1.1;
         var zoom = Math.exp(lerp(Math.log(a.z), Math.log(b.z), f)) * fit;
-        var tilt = lerp(a.t, b.t, f);
+        var tilt = 0; /* flat, top-down map: no 3D tilt */
         var x = lerp(a.x, b.x, f), y = lerp(a.y, b.y, f);
         cam.style.transform = "translate3d(" + (vw / 2).toFixed(1) + "px," + (vh * .56).toFixed(1) + "px,0) rotateX(" +
             tilt.toFixed(2) + "deg) scale(" + zoom.toFixed(4) + ") translate(" + (-x).toFixed(1) + "px," + (-y).toFixed(1) + "px)";

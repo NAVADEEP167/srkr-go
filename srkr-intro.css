@@ -962,3 +962,13 @@ body:has(#srkrWelcome:not(.is-closing)) .srkr-toast { display: none !important; 
 .tr-intro .tr-cta::before { display: none !important; }
 .tr-intro .tr-hud-stop,
 .tr-intro .tr-hud-count { display: none !important; }
+
+/* flat: no tilted phone, tiles or cards, no deep shadows */
+.tr-intro .tr-phone,
+.tr-intro .tr-flip .tr-phone,
+.tr-intro .tr-tiles { transform: none !important; animation: none !important; }
+.tr-intro .tr-phone { box-shadow: 0 0 0 1px var(--edge) !important; }
+.tr-intro .tr-card,
+.tr-intro .tr-content,
+.tr-intro .tr-wide { box-shadow: none !important; }
+.tr-intro .tr-hud-name { font-family: var(--font); letter-spacing: 0; text-transform: none; font-size: 14px; }

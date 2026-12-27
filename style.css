@@ -50,11 +50,11 @@
   --glow-2: #1C8FA3;
   --glow-3: #55688F;
 
-  --grid: rgba(148, 163, 184, .04);
+  --grid: transparent;
   --veil: rgba(4, 8, 16, .72);
 
-  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 26px rgba(0, 0, 0, .35);
-  --hl: inset 0 1px 0 rgba(255, 255, 255, .06);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3);
+  --hl: 0 0 transparent;
   --blur: blur(10px);
   --font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-display: "Archivo", "Inter", "Segoe UI", system-ui, sans-serif;
@@ -92,11 +92,11 @@ html[data-theme="light"] {
   --glow-2: #0EA5B7;
   --glow-3: #64748B;
 
-  --grid: rgba(15, 23, 42, .045);
+  --grid: transparent;
   --veil: rgba(15, 23, 42, .4);
 
-  --shadow: 0 1px 2px rgba(15, 26, 46, .06), 0 8px 22px rgba(15, 26, 46, .08);
-  --hl: inset 0 1px 0 rgba(255, 255, 255, .85);
+  --shadow: 0 1px 2px rgba(15, 23, 42, .06);
+  --hl: 0 0 transparent;
 }
 
 
@@ -113,10 +113,6 @@ body {
   color: var(--text);
   overflow-x: clip;
   background:
-    radial-gradient(700px 420px at 85% 8%, var(--soft), transparent 70%),
-    radial-gradient(800px 500px at 10% 95%, var(--soft), transparent 70%),
-    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 48px 48px,
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 48px 48px,
     var(--bg);
   background-attachment: fixed;
   transition: background-color .3s, color .3s;
@@ -2618,21 +2614,22 @@ html body .srkr-go-fan-delete {
   transition: fill-opacity .2s, stroke-width .2s;
 }
 .srkr-building:hover { fill-opacity: .6; stroke-width: 3; }
-.srkr-building--academic { --b: #5E7FB5; }
-.srkr-building--administration { --b: #C98A2B; }
-.srkr-building--campus-facilities { --b: #4E9384; }
-.srkr-building--food-refreshments { --b: #D2693A; }
-.srkr-building--sports-recreation { --b: #5E9E5A; }
-.srkr-building--parking-transport { --b: #7A7068; }
+/* natural map colours, like a printed campus map */
+.srkr-building--academic { --b: #4A6FA5; }
+.srkr-building--administration { --b: #B07A2A; }
+.srkr-building--campus-facilities { --b: #3F7F72; }
+.srkr-building--food-refreshments { --b: #C0603A; }
+.srkr-building--sports-recreation { --b: #4F8A43; }
+.srkr-building--parking-transport { --b: #7A746C; }
 .srkr-building--campus-entrance,
-.srkr-building--campus-landmark { --b: #B07D3A; }
+.srkr-building--campus-landmark { --b: #8C6A3F; }
 .srkr-building--construction { --b: #C9A227; stroke-dasharray: 6 5; fill-opacity: .22; }
 
 /* Campus boundary + glowing route, both follow the theme accent */
 .srkr-campus-boundary {
-  stroke: var(--accent); fill: var(--accent);
+  stroke: #5F6B7A; fill: #5F6B7A;
   stroke-width: 2; stroke-dasharray: 7 7;
-  stroke-opacity: .7; fill-opacity: .03;
+  stroke-opacity: .8; fill-opacity: .03;
 }
 .srkr-route-line {
   stroke: var(--accent); stroke-width: 6; stroke-opacity: .95;
@@ -2641,10 +2638,9 @@ html body .srkr-go-fan-delete {
 
 /* Dark map in dark mode */
 html[data-theme="dark"] .map-container,
-html[data-theme="dark"] .map-container .leaflet-container { background: #0F1A2B; }
-html[data-theme="dark"] .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6);
-}
+html[data-theme="dark"] .map-container .leaflet-container { background: #E8E4DC; }
+/* the map keeps its real colours in dark mode too */
+html[data-theme="dark"] .leaflet-tile-pane { filter: none; }
 .leaflet-tile-pane { transition: filter .4s; }
 .leaflet-container .leaflet-control-attribution a { color: var(--accent); }
 html[data-theme="dark"] .leaflet-container .leaflet-control-attribution a { color: #1F5BD8; }
