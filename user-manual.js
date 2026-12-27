@@ -28,8 +28,9 @@
 
 
         if (
+            /* openButton lives in the intro, which returning visitors
+               never get, so the manual must work without it */
             !panel ||
-            !openButton ||
             !closeButton ||
             !doneButton ||
             !content
@@ -142,7 +143,7 @@ document.dispatchEvent(
 
                 previousFocus.focus();
 
-            } else {
+            } else if (openButton && openButton.isConnected) {
 
                 openButton.focus();
 
@@ -576,10 +577,12 @@ window.SRKRManual = {
            BUTTON EVENTS
         ===================================================== */
 
-        openButton.addEventListener(
-            "click",
-            openManual
-        );
+        if (openButton) {
+            openButton.addEventListener(
+                "click",
+                openManual
+            );
+        }
 
 
         closeButton.addEventListener(

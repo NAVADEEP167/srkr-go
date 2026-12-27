@@ -59,3 +59,19 @@ test("the manual has room for its content on a landscape phone", async ({ browse
     expect(box.height).toBeGreaterThan(150);
     await context.close();
 });
+
+test("returning visitors (no intro) can open the manual from the tab bar", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await prepare(context);
+    await context.addInitScript(() => localStorage.setItem("srkrGoIntroSeen_v1", "true"));
+    const page = await context.newPage();
+    const problems = watchProblems(page);
+    await page.goto("/");
+    await expect(page.locator("#srkrWelcome")).toHaveCount(0);
+    await page.locator('.srkr-tab[data-tab="manual"]').click();
+    await expect(page.locator("#srkrUserManual")).toBeVisible();
+    await page.locator("#srkrCloseManual").click();
+    await expect(page.locator("#srkrUserManual")).toBeHidden();
+    expect(problems).toEqual([]);
+    await context.close();
+});

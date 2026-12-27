@@ -309,3 +309,24 @@ html body :is(
 .glow-two { display: none !important; }
 .srkr-radar-dot::before,
 .srkr-radar-dot::after { animation: none !important; opacity: 0; }
+
+/* Labels: the app's normal font, not a code font, at a calm weight */
+.srkr-manual-eyebrow,
+.srkr-checkpoint-eyebrow,
+.srkr-dash-date,
+.srkr-tools-eyebrow,
+.srkr-tools-heading,
+.srkr-foot-col h3,
+.footer-connect-label,
+.developer-social-eyebrow,
+.quick-facilities-eyebrow,
+.srkr-feedback-eyebrow,
+.srkr-shell-brand-tag {
+    font-family: var(--font) !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    font-weight: 600 !important;
+    font-size: 12px !important;
+}
+.srkr-tools-heading,
+.srkr-foot-col h3 { color: var(--muted); font-size: 13px !important; }
