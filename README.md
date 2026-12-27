@@ -57,7 +57,7 @@ SRKR Go is a student-built campus navigation web app (PWA). Students, visitors a
 - 🌐 **తెలుగు**: switch the whole app to Telugu from the top of the Tools tab: tab bar, Tools, the home card, Campus info sheets and every panel (feature panels, feedback, faculty finder, quick facilities, user manual).
 - 📴 **Installable and works offline**: a service worker caches the app, including the NIC 2026 page and the map and database libraries (Leaflet and supabase-js ship with the app in `vendor/`, so a blocked or slow CDN can't break the map). Map tiles you have already seen are saved, so the campus map still shows with weak or no network. If the map library ever fails to load, the page says so with a **Reload** button.
 - 🚀 **Home-screen shortcuts**: long-press the installed SRKR Go icon to jump to Find Faculty, Need help, Campus events or NIC 2026 (`?tool=<id>` and `?info=<card>` links).
-- 🌗 **Light and dark mode**: opens in a clean light theme; the sun / moon button at the top switches to dark mode (remembered on the device). The campus map keeps its real map colours in both, with buildings in natural, colour-coded tones.
+- 🌗 **Light and dark mode**: opens in a clean light theme; pull the string of the hanging lamp at the top to switch to dark mode (remembered on the device). The campus map keeps its real map colours in both, with buildings in natural, colour-coded tones.
 
 ## Built with
 

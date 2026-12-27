@@ -388,7 +388,7 @@
         "Academic, administration, sports, food and parking areas each have their own colour.": "అకడమిక్, పరిపాలన, క్రీడలు, ఆహారం, పార్కింగ్ ప్రాంతాలకు ఒక్కోదానికి ఒక్కో రంగు ఉంది.",
         "Install the app.": "యాప్ ఇన్‌స్టాల్ చేయండి.", "Add SRKR Go to your home screen. See the Install section.": "SRKR Go ని హోమ్ స్క్రీన్‌కి జోడించండి. ఇన్‌స్టాల్ విభాగం చూడండి.",
         "Search this manual.": "ఈ గైడ్‌లో వెతకండి.", "Use the search box above to jump to any topic.": "ఏ అంశానికైనా వెళ్లడానికి పైన ఉన్న సెర్చ్ బాక్స్ వాడండి.",
-        "Tap the sun / moon button at the top of the page.": "పేజీ పైన ఉన్న సూర్యుడు / చంద్రుడు బటన్‌ను నొక్కండి.",
+        "Pull the lamp string at the top of the page.": "పేజీ పైన ఉన్న దీపం తాడు లాగండి.",
         "Say or type things like \"take me to the library\" or \"where is the AICTE lab\". You can also search labs inside blocks, such as DBMS.": "\"take me to the library\" లేదా \"where is the AICTE lab\" లాగా చెప్పండి లేదా టైప్ చేయండి. బ్లాకుల లోపల ఉన్న DBMS లాంటి ల్యాబ్‌లను కూడా వెతకవచ్చు.",
         "Voice & smart search": "వాయిస్ & స్మార్ట్ సెర్చ్", "Light & dark mode": "లైట్ & డార్క్ మోడ్",
         "1. Find a destination": "1. గమ్యం కనుక్కోండి", "2. Explore SRKR Go features": "2. SRKR Go ఫీచర్లు చూడండి",
