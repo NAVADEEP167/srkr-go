@@ -921,3 +921,44 @@ body:has(#srkrWelcome:not(.is-closing)) .srkr-toast { display: none !important; 
   .tr-hud-count { bottom: 8px; right: 14px; }
   .tr-hud-count b { font-size: 15px; }
 }
+
+
+/* =========================================================
+   CALM, PROFESSIONAL INTRO
+   The camera flight over the campus plan and the scene cards
+   stay. Everything that blinks, floats, pulses or glows on its
+   own is switched off, and the big outline stop numbers and
+   the [ bracket ] buttons are gone.
+========================================================= */
+.tr-intro .tr-aurora,
+.tr-intro .tr-stars,
+.tr-intro .tr-fl-numeral { display: none !important; }
+
+.tr-intro .tr-ring,
+.tr-intro .tr-scroll-hint *,
+.tr-intro .tr-tile-sos,
+.tr-intro .tr-route-dot,
+.tr-intro .tr-mic,
+.tr-intro [class*="float"] { animation: none !important; }
+.tr-scene.is-active .tr-tiles .tr-tile-sos { animation: trTileIn .7s var(--tr-ease) forwards !important; }
+
+/* the title fades up instead of flipping letter by letter */
+.tr-hero.is-active .tr-word > span { animation: trCalmIn .6s ease-out both; animation-delay: .1s; }
+@keyframes trCalmIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.tr-intro .intro-next::before,
+.tr-intro .intro-next::after { content: none; }
+.tr-intro .intro-next,
+.tr-intro .intro-skip { font-family: inherit; letter-spacing: 0; text-transform: none; font-weight: 700; }
+.tr-intro .intro-next { font-size: 13px; }
+
+/* plain, flat text and cards */
+.tr-intro :is(h1, h2, .tr-go, .tr-go > span) { text-shadow: none !important; }
+.tr-intro .tr-card,
+.tr-intro .tr-content,
+.tr-intro .tr-wide { box-shadow: 0 8px 24px rgba(0, 0, 0, .25) !important; }
+.tr-intro .tr-content::before,
+.tr-intro .tr-wide::before,
+.tr-intro .tr-cta::before { display: none !important; }
+.tr-intro .tr-hud-stop,
+.tr-intro .tr-hud-count { display: none !important; }

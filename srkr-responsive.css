@@ -272,3 +272,40 @@
 @media (max-width: 1023px) {
     .srkr-tab { font-size: 11px; }
 }
+
+
+/* ---------------------------------------------------------
+   09  SOLID PANELS
+   Anything that opens over the page is fully solid, so the
+   page's text never shows through what you are reading.
+--------------------------------------------------------- */
+html body :is(
+  .srkr-feature-panel, .faculty-panel, .srkr-manual-panel, .srkr-checkpoint-card,
+  .srkr-fan-destination-dialog, .quick-facilities-panel, .quick-safety-panel,
+  .srkr-feedback-panel, .srkr-host-reply-panel, .developer-social-card,
+  .srkr-location-media-dialog, .srkr-navigation-panel, .ci-sheet,
+  .srkr-toast
+) {
+    background-color: var(--solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+
+/* ---------------------------------------------------------
+   10  CALM, PROFESSIONAL LOOK
+   One solid accent button, no glowing or pulsing decoration.
+--------------------------------------------------------- */
+#navigateButton,
+.map-loading-retry { background: var(--accent) !important; background-image: none !important; }
+#navigateButton::before,
+#navigateButton::after { display: none !important; }
+.srkr-logo-orbit::before,
+.srkr-logo-orbit::after,
+.header-decoration-one,
+.header-decoration-two,
+.header-route-line,
+.glow-one,
+.glow-two { display: none !important; }
+.srkr-radar-dot::before,
+.srkr-radar-dot::after { animation: none !important; opacity: 0; }
