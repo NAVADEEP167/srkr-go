@@ -40,8 +40,8 @@
         "Facilities": "సౌకర్యాలు", "Active now": "ఇప్పుడు యాక్టివ్", "Students used it": "వాడిన విద్యార్థులు",
         "Places mapped": "మ్యాప్‌లో ప్రదేశాలు", "Events this fortnight": "ఈ 2 వారాల ఈవెంట్స్",
         "Campus weather": "క్యాంపస్ వాతావరణం",
-        "Your campus, live. Search a place, find a teacher or catch what is happening today.":
-            "మీ క్యాంపస్, లైవ్‌గా. ప్రదేశం వెతకండి, టీచర్‌ను కనుగొనండి, ఈ రోజు ఏం జరుగుతోందో చూడండి.",
+        "Late for class? Don't panic. Search any room, find your teacher and see what's on today.":
+            "క్లాస్‌కి లేట్ అయ్యిందా? కంగారు వద్దు. ఏ గదినైనా వెతకండి, మీ టీచర్‌ని కనుగొనండి, ఈ రోజు ఏం జరుగుతోందో చూడండి.",
         "Explore": "అన్వేషించండి", "Campus": "క్యాంపస్", "Support": "సహాయం",
         "Quick facilities": "త్వరిత సౌకర్యాలు", "Explore campus": "క్యాంపస్ చూడండి",
         "Campus events": "క్యాంపస్ ఈవెంట్స్", "NIC 2026 camp": "NIC 2026 క్యాంప్",
@@ -232,10 +232,10 @@
         "Search classrooms and rooms from the verified SRKR campus directory.": "ధృవీకరించిన SRKR క్యాంపస్ డైరెక్టరీ నుంచి తరగతి గదులు, రూమ్‌లు వెతకండి.",
         "Search a room, lab or office and get the block it belongs to.": "రూమ్, ల్యాబ్ లేదా ఆఫీస్ వెతికి అది ఏ బ్లాక్‌లో ఉందో తెలుసుకోండి.",
         "Start typing to search the campus directory.": "క్యాంపస్ డైరెక్టరీ వెతకడానికి టైప్ చేయడం మొదలుపెట్టండి.",
-        "Freshers Mode": "ఫ్రెషర్స్ మోడ్", "🎓 FRESHERS MODE": "🎓 ఫ్రెషర్స్ మోడ్", "🎓 I'm New Here": "🎓 నేను కొత్తగా వచ్చాను",
+        "Freshers Mode": "ఫ్రెషర్స్ మోడ్", "🎓 Freshers mode": "🎓 ఫ్రెషర్స్ మోడ్", "🎓 I'm New Here": "🎓 నేను కొత్తగా వచ్చాను",
         "Welcome to SRKR": "SRKR కి స్వాగతం",
-        "A simple starting guide for new students.": "కొత్త విద్యార్థుల కోసం సులభమైన ప్రారంభ గైడ్.",
-        "New to campus? Start with the places students commonly need first.": "క్యాంపస్‌కి కొత్తా? విద్యార్థులకు మొదట అవసరమయ్యే ప్రదేశాలతో మొదలుపెట్టండి.",
+        "Week one, sorted. The spots every fresher needs first.": "మొదటి వారం సులువు. ప్రతి ఫ్రెషర్‌కి ముందుగా కావాల్సిన చోట్లు.",
+        "New here? No stress. Start with these and you'll know your way around by Friday.": "కొత్తగా వచ్చారా? టెన్షన్ వద్దు. వీటితో మొదలుపెట్టండి, శుక్రవారానికి క్యాంపస్ మొత్తం తెలిసిపోతుంది.",
         "One-tap routes to the places new students need first.": "కొత్త విద్యార్థులకు మొదట అవసరమయ్యే ప్రదేశాలకు ఒక్క నొక్కుతో దారి.",
         "Start here when entering campus.": "క్యాంపస్‌లోకి వచ్చినప్పుడు ఇక్కడి నుంచి మొదలుపెట్టండి.",
         "Find the main administration block.": "ప్రధాన పరిపాలన బ్లాక్ కనుక్కోండి.",
@@ -320,7 +320,7 @@
         /* feedback and host overlays */
         "Help Improve SRKR Go": "SRKR Go మెరుగుపరచడంలో సహాయం చేయండి", "✍️ Give Feedback": "✍️ అభిప్రాయం ఇవ్వండి",
         "Community Feedback": "కమ్యూనిటీ అభిప్రాయాలు", "👥 Community Feedback": "👥 కమ్యూనిటీ అభిప్రాయాలు",
-        "Report mistakes, campus issues, or suggest improvements.": "తప్పులు, క్యాంపస్ సమస్యలు చెప్పండి లేదా మెరుగుదలలు సూచించండి.",
+        "A wrong spot, a missing room or a cool idea? Tell us. We read every one.": "తప్పు చోటు, కనిపించని గది లేదా మంచి ఐడియా? చెప్పండి. ప్రతిదీ చదువుతాం.",
         "Report wrong information, facility problems or ideas, and see what others reported.": "తప్పు సమాచారం, సౌకర్యాల సమస్యలు లేదా ఆలోచనలు చెప్పండి, ఇతరులు చెప్పినవి చూడండి.",
         "See what other SRKR Go users reported.": "ఇతర SRKR Go వాడుకరులు చెప్పినవి చూడండి.",
         "What would you like to report?": "మీరు ఏమి తెలియజేయాలనుకుంటున్నారు?", "Describe the issue": "సమస్యను వివరించండి",
@@ -350,8 +350,8 @@
         "Deletion failed. Check the database permissions and try again.": "తొలగింపు విఫలమైంది. డేటాబేస్ అనుమతులు చూసి మళ్లీ ప్రయత్నించండి.",
 
         /* faculty finder */
-        "👨‍🏫 Faculty Finder": "👨‍🏫 అధ్యాపకుల శోధన", "Prototype Demo": "ప్రోటోటైప్ డెమో",
-        "Faculty information shown here is currently static. Live faculty availability or location sharing will only be considered after college approval.": "ఇక్కడ చూపే అధ్యాపకుల సమాచారం ప్రస్తుతం స్థిరమైనది. లైవ్ అందుబాటు లేదా స్థానం పంచుకోవడం కాలేజీ ఆమోదం తర్వాతే పరిగణిస్తాం.",
+        "👨‍🏫 Faculty Finder": "👨‍🏫 అధ్యాపకుల శోధన", "Department directory": "విభాగాల డైరెక్టరీ",
+        "Shows each teacher's department block, not where they are right now. Rooms can change, so check at the department office if you can't find them.": "ప్రతి అధ్యాపకుని విభాగం బ్లాక్ చూపిస్తుంది, వారు ఇప్పుడు ఎక్కడ ఉన్నారో కాదు. గదులు మారవచ్చు, కనిపించకపోతే విభాగం కార్యాలయంలో అడగండి.",
         "Search by name, department or block. This shows the faculty block, not a live personal location.": "పేరు, విభాగం లేదా బ్లాక్‌తో వెతకండి. ఇది అధ్యాపకుల బ్లాక్ చూపిస్తుంది, వ్యక్తిగత లైవ్ స్థానం కాదు.",
         "That department's block hasn't been surveyed on the map yet, so Show on Map and Navigate stay disabled.": "ఆ విభాగం బ్లాక్ ఇంకా మ్యాప్‌లో సర్వే కాలేదు, కాబట్టి మ్యాప్‌లో చూపించు, దారి చూపించు పనిచేయవు.",
         "Show on Map and Navigate are disabled until a valid campus destination is available.": "సరైన క్యాంపస్ గమ్యం అందుబాటులోకి వచ్చే వరకు మ్యాప్‌లో చూపించు, దారి చూపించు పనిచేయవు.",
@@ -427,7 +427,7 @@
 
         /* developer card */
         "SRKR GO • DEVELOPER": "SRKR GO • డెవలపర్", "Let's Connect": "కలుద్దాం",
-        "Choose your preferred platform to connect with me.": "నాతో కనెక్ట్ అవ్వడానికి మీకు నచ్చిన ప్లాట్‌ఫామ్ ఎంచుకోండి.",
+        "Ideas, bugs or just a hi. DMs are open.": "ఐడియాలు, బగ్‌లు లేదా ఒక హాయ్. DMలు ఓపెన్.",
         "Follow my updates": "నా అప్‌డేట్లు ఫాలో అవ్వండి", "Connect professionally": "ప్రొఫెషనల్‌గా కనెక్ట్ అవ్వండి",
         "Thanks for exploring SRKR Go!": "SRKR Go చూసినందుకు ధన్యవాదాలు!",
 

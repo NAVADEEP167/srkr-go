@@ -93,25 +93,28 @@
 @media (prefers-reduced-motion: reduce) { .event-card { transition: none; } }
 
 /* =========================================================
-   EVENTS HUB in SRKR Maroon (same look as the main app).
+   EVENTS HUB in Campus Navy (same look as the main app).
    Single event pages keep their own event colour.
 ========================================================= */
 body.events-hub {
-    --bg: #16110F; --mask: #16110F; --solid: #201916; --solid-2: #2A211D;
-    --glass: rgba(32, 25, 22, .94); --glass-card: rgba(255, 240, 225, .04);
-    --edge: rgba(243, 236, 228, .10); --grid: rgba(243, 236, 228, .035);
-    --text: #F3ECE4; --muted: #A89C92;
-    --accent: #CC4E34; --ink: #FFFFFF; --soft: rgba(204, 78, 52, .14);
-    --event: #CC4E34;
+    --bg: #0B1220; --mask: #0B1220; --solid: #121B2E; --solid-2: #1A2540;
+    --glass: rgba(18, 27, 46, .95); --glass-card: rgba(148, 163, 184, .05);
+    --edge: rgba(148, 163, 184, .17); --grid: transparent;
+    --text: #E7ECF5; --muted: #9AA6BC;
+    --accent: #6AA6FF; --ink: #0A1424; --soft: rgba(106, 166, 255, .14);
+    --event: #6AA6FF;
+    --font-mono: var(--font);
     --blur: blur(10px);
     background: var(--bg);
 }
 html[data-theme="light"] body.events-hub {
-    --bg: #F7F3EC; --mask: #F7F3EC; --solid: #FFFFFF; --solid-2: #F1EAE0;
-    --glass: rgba(255, 253, 249, .96); --glass-card: #FFFFFF;
-    --edge: rgba(60, 30, 20, .13); --grid: rgba(60, 30, 20, .05);
-    --text: #23160F; --muted: #6E5E52;
-    --accent: #8E1B1B; --ink: #FFFFFF; --soft: rgba(142, 27, 27, .08);
-    --event: #8E1B1B;
+    --bg: #F4F6FA; --mask: #F4F6FA; --solid: #FFFFFF; --solid-2: #EDF1F7;
+    --glass: rgba(255, 255, 255, .96); --glass-card: #FFFFFF;
+    --edge: rgba(15, 23, 42, .12); --grid: transparent;
+    --text: #0F172A; --muted: #4B5568;
+    --accent: #1F5BD8; --ink: #FFFFFF; --soft: rgba(31, 91, 216, .08);
+    --event: #1F5BD8;
 }
 body.events-hub .college-card { --event: #5E7FB5; }
+/* the hub is about events, not the camp: no turning chakra behind the title */
+body.events-hub .hero::before { display: none; }

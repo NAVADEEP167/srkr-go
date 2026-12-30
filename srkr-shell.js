@@ -115,7 +115,7 @@
                         now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }) +
                     "</span>" +
                     "<h2>" + greeting(now) + ' <span aria-hidden="true">👋</span></h2>' +
-                    "<p>Your campus, live. Search a place, find a teacher or catch what is happening today.</p>" +
+                    "<p>Late for class? Don't panic. Search any room, find your teacher and see what's on today.</p>" +
                 "</div>" +
                 '<div class="srkr-dash-actions">' +
                     '<button type="button" data-dash="search"><span aria-hidden="true">🔎</span>Find a place</button>' +
@@ -271,7 +271,7 @@
             "</nav>");
 
         var bottom = el("div", "srkr-foot-bottom",
-            "<span>SRKR Go · Built by a student, for students</span>" +
+            "<span>SRKR Go · Built by a student who got lost on day one, so you won't</span>" +
             '<span class="srkr-foot-badges">' +
                 '<span><i class="srkr-foot-dot"></i>All systems live</span>' +
                 "<span>🔒 Your location stays on your device</span>" +

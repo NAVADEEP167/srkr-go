@@ -77,7 +77,7 @@
             label: "Freshers Mode",
             title: "I'm New Here",
             subtitle:
-                "A simple starting guide for new students."
+                "Week one, sorted. The spots every fresher needs first."
         },
 
         {
@@ -2117,10 +2117,10 @@ if (navigateButton) {
                         class="srkr-feature-list-meta"
                     >
                         ${floorCount}
-                        floor${floorCount === 1 ? "" : "s"}
+                        floor${floorCount === 1 ? "" : "s"}${facilityCount ? `
                         ·
                         ${facilityCount}
-                        facilit${facilityCount === 1 ? "y" : "ies"}
+                        facilit${facilityCount === 1 ? "y" : "ies"}` : ""}
                     </span>
 
                 </span>
@@ -3188,7 +3188,7 @@ if (navigateButton) {
                 class="srkr-feature-badge success"
                 style="margin-bottom:10px;"
             >
-                🎓 FRESHERS MODE
+                🎓 Freshers mode
             </div>
 
             <h3 class="srkr-feature-card-title">
@@ -3196,9 +3196,7 @@ if (navigateButton) {
             </h3>
 
             <p class="srkr-feature-card-text">
-                New to campus? Start with the
-                places students commonly need
-                first.
+                New here? No stress. Start with these and you'll know your way around by Friday.
             </p>
 
         </div>

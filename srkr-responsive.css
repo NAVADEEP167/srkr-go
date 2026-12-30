@@ -342,3 +342,18 @@ html body :is(
 html body :is(.navigator-card, .srkr-dash-hero, .srkr-dash-stat, .srkr-tool, .ci-card, .srkr-feature-panel, .srkr-manual-panel, .college-header) {
     box-shadow: none;
 }
+
+
+/* ---------------------------------------------------------
+   12  CLEAN PANELS
+   No code-style font anywhere in the app, and no second copy
+   of a panel's title right under its header.
+--------------------------------------------------------- */
+:root,
+html[data-theme="light"],
+html[lang="te"] { --font-mono: var(--font); }
+
+/* intro cards that only repeat the panel's own title and subtitle */
+#srkrFeaturePanelBody > .srkr-feature-card:first-child:not(:has(input, button, a, select, .srkr-feature-badge)) { display: none; }
+.srkr-alerts-intro .srkr-alerts-heading-row { display: none; }
+.srkr-alerts-intro:not(:has(> :not(.srkr-alerts-heading-row))) { display: none; }

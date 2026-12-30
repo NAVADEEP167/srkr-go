@@ -29203,9 +29203,8 @@ facultyOverlay.innerHTML = `
             <h2 class="faculty-panel-title">👨‍🏫 Faculty Finder</h2>
             <button type="button" class="faculty-close" aria-label="Close Faculty Finder">×</button>
         </div>
-        <div class="faculty-demo-notice">🚧 <strong>Prototype Demo</strong><br>
-            Faculty information shown here is currently static. Live faculty availability or location sharing
-            will only be considered after college approval.</div>
+        <div class="faculty-demo-notice">ℹ️ <strong>Department directory</strong><br>
+            Shows each teacher's department block, not where they are right now. Rooms can change, so check at the department office if you can't find them.</div>
         <input type="search" class="faculty-search" aria-label="Search faculty by name" placeholder="Search faculty name..." autocomplete="off">
         <div class="faculty-results"></div>
     </div>
@@ -29391,7 +29390,7 @@ ${
         </span>
     </div>
 
-    <div>
+    ${isProvided(faculty.floor) ? `<div>
         <span class="faculty-location-label">
             Floor
         </span>
@@ -29399,9 +29398,9 @@ ${
         <span class="faculty-location-value">
             ${faculty.floor}
         </span>
-    </div>
+    </div>` : ""}
 
-    <div>
+    ${isProvided(faculty.room) ? `<div>
         <span class="faculty-location-label">
             Room
         </span>
@@ -29409,7 +29408,7 @@ ${
         <span class="faculty-location-value">
             ${faculty.room}
         </span>
-    </div>
+    </div>` : ""}
 
 </div>
             ${
@@ -29499,8 +29498,8 @@ function showFacultyOnMap(faculty) {
     statusMessage.innerHTML =
         `👨‍🏫 <strong>${escapeHTML(faculty.name)}</strong><br>` +
         `📍 ${escapeHTML(faculty.block)} · ` +
-        `${escapeHTML(faculty.floor)} · ` +
-        `Room ${escapeHTML(faculty.room)}<br>` +
+        (isProvided(faculty.floor) ? `${escapeHTML(faculty.floor)} · ` : "") +
+        (isProvided(faculty.room) ? `Room ${escapeHTML(faculty.room)}` : "") + "<br>" +
         "ℹ️ This shows the mapped faculty block, not a live " +
         "personal location. Exact room navigation requires verification.";
 }
@@ -30681,8 +30680,7 @@ if (!supabaseClient) {
                     </h2>
 
                     <p class="srkr-feedback-subtitle">
-                        Report mistakes, campus issues,
-                        or suggest improvements.
+                        A wrong spot, a missing room or a cool idea? Tell us. We read every one.
                     </p>
 
                 </div>
