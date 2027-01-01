@@ -19,7 +19,6 @@
     var toastEl = null;
     var toastTimer = null;
     var lastErrorToast = 0;
-    var lastTileToast = 0;
     var tileErrors = [];
 
     var offEl = null;
@@ -282,6 +281,18 @@
             }, 2400);
 
             refreshData();
+
+            /* reload an open panel that was waiting for the network */
+            try {
+                var open = window.SRKRFeatures && window.SRKRFeatures.getActiveId();
+                if (open && document.querySelector("#srkrFeaturePanelBody .srkr-state-offline")) {
+                    window.SRKRFeatures.open(open);
+                }
+            } catch (error) {
+                /* optional */
+            }
+
+            updateMapStatus();
         });
     }
 
@@ -302,7 +313,16 @@
             });
     }
 
-    window.addEventListener("offline", showOffline);
+    window.addEventListener("offline", function () {
+        showOffline();
+
+        /* the offline banner says it all: no "connection problem" toast under it */
+        hideToast();
+
+        /* anything still loading can't finish now */
+        document.querySelectorAll(".srkr-skel-holder").forEach(showOfflineState);
+        updateMapStatus();
+    });
 
     window.addEventListener("online", function () {
         if (offEl && offEl.classList.contains("is-off")) {
@@ -389,19 +409,71 @@
                 return now - time < 8000;
             });
 
-            /* offline: the offline banner already says so */
-            if (navigator.onLine === false) return;
-
-            if (tileErrors.length >= 6 && now - lastTileToast > 30000) {
-                lastTileToast = now;
-
-                toast("Map tiles are slow to load. Check your connection.", {
-                    tone: "warn"
-                });
-            }
+            /* shown on the map itself, not as a toast over the header */
+            updateMapStatus();
         },
         true
     );
+
+    /* =====================================================
+       MAP STATUS: a small note on the map itself
+       offline / slow tiles / still loading map details
+    ===================================================== */
+
+    var mapStatusEl = null;
+    var tilesPendingSince = 0;
+
+    function setMapStatus(text, tone) {
+        var host = document.getElementById("map");
+        if (!host) return;
+
+        if (!text) {
+            if (mapStatusEl) mapStatusEl.classList.remove("is-on");
+            return;
+        }
+
+        if (!mapStatusEl) {
+            mapStatusEl = make("div", "srkr-map-status");
+            mapStatusEl.setAttribute("role", "status");
+            mapStatusEl.setAttribute("aria-live", "polite");
+        }
+
+        if (mapStatusEl.parentNode !== host) host.appendChild(mapStatusEl);
+
+        mapStatusEl.className = "srkr-map-status is-on tone-" + (tone || "info");
+        mapStatusEl.textContent = text;
+    }
+
+    function updateMapStatus() {
+        var pane = document.querySelector("#map .leaflet-tile-pane");
+        if (!pane) return;
+
+        var pending = pane.querySelectorAll("img.leaflet-tile:not(.leaflet-tile-loaded)").length;
+        var now = Date.now();
+        var recentErrors = tileErrors.filter(function (time) { return now - time < 8000; }).length;
+
+        if (pending) {
+            if (!tilesPendingSince) tilesPendingSince = now;
+        } else {
+            tilesPendingSince = 0;
+        }
+
+        if (navigator.onLine === false) {
+            setMapStatus("Offline · showing the saved map", "warn");
+        } else if (recentErrors >= 6) {
+            setMapStatus("Slow network · map details still loading. Buildings and routes work already.", "warn");
+        } else if (pending && now - tilesPendingSince > 2500) {
+            setMapStatus("Loading map details…", "info");
+        } else {
+            setMapStatus("");
+        }
+    }
+
+    ready(function () {
+        setInterval(function () {
+            if (!document.hidden) updateMapStatus();
+        }, 1500);
+    });
 
     /* =====================================================
        SKELETON LOADERS
@@ -478,12 +550,43 @@
         if (!LOADING_TEXT.test(text) && !TE_BUSY_TEXT.test(text)) return;
 
         node.dataset.srkrSkel = "1";
+
+        /* Offline: say so plainly instead of loading bars that never end */
+        if (navigator.onLine === false) {
+            showOfflineState(node);
+            return;
+        }
+
         node.classList.add("srkr-skel-holder");
         node.setAttribute("aria-busy", "true");
 
         node.innerHTML =
             skeletonFor(node) +
             '<span class="srkr-sr-only">' + esc(text) + "</span>";
+
+        /* Slow network: after 9 s, add a line under the loading bars */
+        setTimeout(function () {
+            if (
+                node.isConnected &&
+                node.classList.contains("srkr-skel-holder") &&
+                !node.querySelector(".srkr-skel-slow")
+            ) {
+                node.insertAdjacentHTML(
+                    "beforeend",
+                    '<p class="srkr-skel-slow">Taking longer than usual. Your network seems slow.</p>'
+                );
+            }
+        }, 9000);
+    }
+
+    function showOfflineState(node) {
+        node.classList.remove("srkr-skel-holder");
+        node.classList.add("srkr-state-offline");
+        node.removeAttribute("aria-busy");
+        node.innerHTML =
+            '<span class="srkr-state-icon" aria-hidden="true">📡</span>' +
+            "<strong>You're offline</strong>" +
+            "<span>This needs internet. It will load by itself when you're back online.</span>";
     }
 
     function enhanceTree(root) {

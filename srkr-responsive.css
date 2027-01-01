@@ -357,3 +357,54 @@ html[lang="te"] { --font-mono: var(--font); }
 #srkrFeaturePanelBody > .srkr-feature-card:first-child:not(:has(input, button, a, select, .srkr-feature-badge)) { display: none; }
 .srkr-alerts-intro .srkr-alerts-heading-row { display: none; }
 .srkr-alerts-intro:not(:has(> :not(.srkr-alerts-heading-row))) { display: none; }
+
+
+/* ---------------------------------------------------------
+   13  LOADING STATES FOR EACH SITUATION
+   Map: a small note on the map (offline / slow / loading).
+   Panels: "You're offline" instead of endless loading bars,
+   and a "taking longer" line on slow networks.
+--------------------------------------------------------- */
+.srkr-map-status {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    z-index: 900;
+    max-width: calc(100% - 24px);
+    padding: 7px 12px;
+    border: 1px solid var(--edge);
+    border-radius: 999px;
+    background: var(--solid);
+    color: var(--text);
+    font: 600 12px/1.35 var(--font);
+    text-align: center;
+    transform: translate(-50%, 8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+}
+.srkr-map-status.is-on { opacity: 1; transform: translate(-50%, 0); }
+.srkr-map-status.tone-warn { border-color: color-mix(in srgb, var(--warn) 45%, var(--edge)); }
+.srkr-map-status.tone-warn::before { content: "● "; color: var(--warn); }
+
+.srkr-state-offline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 28px 18px;
+    border: 1px dashed var(--edge);
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+.srkr-state-offline strong { color: var(--text); font-size: 15px; }
+.srkr-state-icon { font-size: 26px; line-height: 1; }
+
+.srkr-skel-slow {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    text-align: center;
+}

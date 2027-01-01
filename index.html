@@ -7,7 +7,7 @@
     <!-- Content-Security-Policy: the browser only loads scripts, styles and data
          from the sites listed here. Add a site here before the app uses it. -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://ztyxinsabvxhpmgnumqf.supabase.co wss://ztyxinsabvxhpmgnumqf.supabase.co https://api.open-meteo.com https://admin.srkrec.ac.in; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-    <script src="srkr-error-report.js?v=45"></script>
+    <script src="srkr-error-report.js?v=46"></script>
 
     <meta
         name="viewport"
@@ -40,22 +40,35 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Archivo:wght@500..800&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Archivo:wght@500..800&display=swap"></noscript>
 
-    <!-- MAIN CSS -->
+    <!-- Boot splash: styled inline so it shows at once, before the
+         stylesheets (they are linked at the start of <body>). -->
+<style>
+.srkr-boot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;background:#F4F6FA;color:#0F172A;font:15px/1.5 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;opacity:0;animation:srkrBootIn .25s ease .35s forwards;transition:opacity .25s ease}
+html[data-theme="dark"] .srkr-boot{background:#0B1220;color:#E7ECF5}
+.srkr-boot.is-done{opacity:0!important;pointer-events:none}
+.srkr-boot-card{width:min(100%,320px);text-align:center}
+.srkr-boot-logo{width:56px;height:56px;margin:0 auto 14px;display:block}
+.srkr-boot-name{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.srkr-boot-name b{color:#1F5BD8}
+html[data-theme="dark"] .srkr-boot-name b{color:#6AA6FF}
+.srkr-boot-bar{position:relative;height:4px;margin:18px auto 14px;width:160px;border-radius:99px;overflow:hidden;background:rgba(100,116,139,.2)}
+.srkr-boot-bar span{position:absolute;inset:0;width:40%;border-radius:inherit;background:#1F5BD8;animation:srkrBootBar 1.3s ease-in-out infinite}
+html[data-theme="dark"] .srkr-boot-bar span{background:#6AA6FF}
+.srkr-boot.is-offline .srkr-boot-bar{display:none}
+.srkr-boot-msg{margin:0;font-weight:700}
+.srkr-boot-hint{margin:6px 0 0;min-height:1.5em;color:#4B5568;font-size:13px}
+html[data-theme="dark"] .srkr-boot-hint{color:#9AA6BC}
+.srkr-boot-retry{margin-top:16px;min-height:44px;padding:0 22px;border:0;border-radius:12px;background:#1F5BD8;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.srkr-boot-retry[hidden]{display:none}
+@keyframes srkrBootIn{to{opacity:1}}
+@keyframes srkrBootBar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.srkr-boot-bar span{animation-duration:3s}}
+</style>
 
 
 
-<link rel="stylesheet" href="style.css?v=45">
-<link rel="stylesheet" href="srkr-intro.css?v=45">
-<link rel="stylesheet" href="srkr-features.css?v=45">
 
 
-    <!-- LEAFLET CSS -->
-
-    <link
-        rel="stylesheet"
-        href="vendor/leaflet/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H"
-    >
-<link rel="stylesheet" href="user-manual.css?v=45">
 <script>
 (function () {
     try {
@@ -77,6 +90,71 @@
 
 
 <body>
+<div id="srkrBoot" class="srkr-boot" role="status" aria-live="polite">
+    <div class="srkr-boot-card">
+        <svg class="srkr-boot-logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#101827"/><path d="M32 7 L50 25 L32 57 L14 25 Z" fill="#5b8cff"/><circle cx="32" cy="25" r="8" fill="#fff"/><circle cx="32" cy="25" r="3" fill="#ff4d67"/></svg>
+        <div class="srkr-boot-name">SRKR <b>Go</b></div>
+        <div class="srkr-boot-bar" aria-hidden="true"><span></span></div>
+        <p class="srkr-boot-msg">Getting the campus ready…</p>
+        <p class="srkr-boot-hint"></p>
+        <button type="button" class="srkr-boot-retry" hidden>Try again</button>
+    </div>
+</div>
+<script>
+/* The splash says what is going on: normal, slow, very slow or offline.
+   It goes away as soon as the page has loaded (DOMContentLoaded). */
+(function () {
+    var boot = document.getElementById("srkrBoot");
+    if (!boot) return;
+    var msg = boot.querySelector(".srkr-boot-msg");
+    var hint = boot.querySelector(".srkr-boot-hint");
+    var retry = boot.querySelector(".srkr-boot-retry");
+    var timers = [];
+    function say(m, h) { msg.textContent = m; hint.textContent = h || ""; }
+    function offline() {
+        boot.classList.add("is-offline");
+        say("You're offline", "Connect to Wi-Fi or mobile data. After your first visit, SRKR Go works without internet.");
+        retry.hidden = false;
+    }
+    retry.addEventListener("click", function () { location.reload(); });
+    var conn = navigator.connection || {};
+    if (navigator.onLine === false) offline();
+    else if (/2g/.test(conn.effectiveType || "") || conn.saveData) {
+        say("Slow network detected", "Hang tight, the first visit takes the longest.");
+    }
+    timers.push(setTimeout(function () {
+        if (navigator.onLine !== false) say("Still loading… slow network", "Hang tight, almost there.");
+    }, 5000));
+    timers.push(setTimeout(function () {
+        if (navigator.onLine !== false) {
+            say("Your network is very slow", "The first visit is the slowest. After this, SRKR Go opens fast and even works offline.");
+            retry.hidden = false;
+        }
+    }, 15000));
+    window.addEventListener("offline", offline);
+    window.addEventListener("online", function () {
+        boot.classList.remove("is-offline");
+        say("Back online", "Loading…");
+        retry.hidden = true;
+    });
+    document.addEventListener("DOMContentLoaded", function () {
+        timers.forEach(clearTimeout);
+        boot.classList.add("is-done");
+        setTimeout(function () { if (boot.parentNode) boot.remove(); }, 300);
+    });
+})();
+</script>
+<!-- MAIN CSS -->
+<link rel="stylesheet" href="style.css?v=46">
+<link rel="stylesheet" href="srkr-intro.css?v=46">
+<link rel="stylesheet" href="srkr-features.css?v=46">
+    <!-- LEAFLET CSS -->
+
+    <link
+        rel="stylesheet"
+        href="vendor/leaflet/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H"
+    >
+<link rel="stylesheet" href="user-manual.css?v=46">
 
     <!-- =========================================================
      SRKR GO — WELCOME / ONBOARDING
@@ -402,7 +480,7 @@
     }
 })();
 </script>
-<script src="srkr-intro.js?v=45"></script>
+<script src="srkr-intro.js?v=46"></script>
 <!-- =========================================================
      SRKR GO — USER MANUAL PANEL
 ========================================================= -->
@@ -1492,30 +1570,30 @@
     box.appendChild(b);
 })();
 </script>
-<script src="srkr-loaders.js?v=45"></script>
-<script src="data/menus.js?v=45"></script>
-<script src="script.js?v=45"></script>
-<script src="srkr-features.js?v=45"></script>
-<script src="user-manual.js?v=45"></script>
-<script src="srkr-app-navigation.js?v=45"></script>
-<script src="srkr-tabbar.js?v=45"></script>
-<script src="nic/nic-data.js?v=45"></script>
-<script src="srkr-nic-mode.js?v=45"></script>
-<script src="events/events-data.js?v=45"></script>
-<script src="events/college-events.js?v=45"></script>
-<script src="srkr-events.js?v=45"></script>
-<script src="srkr-faculty-search.js?v=45"></script>
-<script src="srkr-campus-info.js?v=45"></script>
-<script src="srkr-ask.js?v=45"></script>
-<link rel="stylesheet" href="srkr-ask.css?v=45">
-<script src="srkr-i18n.js?v=45"></script>
-<script src="srkr-extras.js?v=45"></script>
-<link rel="stylesheet" href="srkr-extras.css?v=45">
-<script src="srkr-shell.js?v=45"></script>
+<script src="srkr-loaders.js?v=46"></script>
+<script src="data/menus.js?v=46"></script>
+<script src="script.js?v=46"></script>
+<script src="srkr-features.js?v=46"></script>
+<script src="user-manual.js?v=46"></script>
+<script src="srkr-app-navigation.js?v=46"></script>
+<script src="srkr-tabbar.js?v=46"></script>
+<script src="nic/nic-data.js?v=46"></script>
+<script src="srkr-nic-mode.js?v=46"></script>
+<script src="events/events-data.js?v=46"></script>
+<script src="events/college-events.js?v=46"></script>
+<script src="srkr-events.js?v=46"></script>
+<script src="srkr-faculty-search.js?v=46"></script>
+<script src="srkr-campus-info.js?v=46"></script>
+<script src="srkr-ask.js?v=46"></script>
+<link rel="stylesheet" href="srkr-ask.css?v=46">
+<script src="srkr-i18n.js?v=46"></script>
+<script src="srkr-extras.js?v=46"></script>
+<link rel="stylesheet" href="srkr-extras.css?v=46">
+<script src="srkr-shell.js?v=46"></script>
 <!-- Responsive layer: last, so it applies on top of styles injected by scripts -->
-<link rel="stylesheet" href="srkr-responsive.css?v=45">
-<link rel="stylesheet" href="srkr-shell.css?v=45">
-<script src="srkr-responsive.js?v=45"></script>
+<link rel="stylesheet" href="srkr-responsive.css?v=46">
+<link rel="stylesheet" href="srkr-shell.css?v=46">
+<script src="srkr-responsive.js?v=46"></script>
 <script>
 
 /* =========================================================
@@ -1756,7 +1834,7 @@ window.SRKRDeveloperModal = {
 })();
 </script>
 
-    <script src="./srkr-voice-guidance.js?v=45"></script>
-    <script src="./pwa-register.js?v=45"></script>
+    <script src="./srkr-voice-guidance.js?v=46"></script>
+    <script src="./pwa-register.js?v=46"></script>
 </body>
 </html>

@@ -75,3 +75,27 @@ test("returning visitors (no intro) can open the manual from the tab bar", async
     expect(problems).toEqual([]);
     await context.close();
 });
+
+test("the opening splash goes away once the page has loaded", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await prepare(context);
+    const page = await context.newPage();
+    await openHome(page);
+    await expect(page.locator("#srkrBoot")).toHaveCount(0);
+    await context.close();
+});
+
+test("offline: panels say so and the map shows an offline note", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await prepare(context);
+    await context.addInitScript(() => localStorage.setItem("srkrGoIntroSeen_v1", "true"));
+    const page = await context.newPage();
+    await page.goto("/");
+    await page.waitForFunction(() => document.querySelector("#map .leaflet-tile-pane"));
+    await context.setOffline(true);
+    await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+    await page.locator('.srkr-tab[data-tab="alerts"]').click();
+    await expect(page.locator("#srkrFeaturePanelBody .srkr-state-offline")).toBeVisible();
+    await expect(page.locator("#map .srkr-map-status")).toContainText("Offline");
+    await context.close();
+});
